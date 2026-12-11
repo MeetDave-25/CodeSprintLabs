@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const counts = await sql`
             SELECT

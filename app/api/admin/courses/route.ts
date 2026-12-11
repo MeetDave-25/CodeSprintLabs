@@ -6,6 +6,11 @@ import { getAuthUser } from '@/lib/auth-server';
 export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const rows = await sql`
             SELECT * FROM courses ORDER BY created_at DESC
@@ -27,6 +32,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const authUser = await getAuthUser();
         const body = await request.json().catch(() => ({}));

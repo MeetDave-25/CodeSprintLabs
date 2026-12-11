@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { getAuthUser } from '@/lib/auth-server';
 import { formatTask } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
@@ -8,6 +9,11 @@ export async function PUT(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const existing = await sql`

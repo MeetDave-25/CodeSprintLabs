@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { getAuthUser } from '@/lib/auth-server';
 import { formatCourse } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
@@ -8,6 +9,11 @@ export async function GET(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const rows = await sql`SELECT * FROM courses WHERE id = ${id} LIMIT 1`;
@@ -33,6 +39,11 @@ export async function PUT(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const body = await request.json().catch(() => ({}));
@@ -90,6 +101,11 @@ export async function DELETE(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const deleted = await sql`DELETE FROM courses WHERE id = ${id} RETURNING id`;

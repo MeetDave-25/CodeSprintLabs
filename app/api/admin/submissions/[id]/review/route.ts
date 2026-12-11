@@ -9,6 +9,11 @@ export async function PUT(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const authUser = await getAuthUser();

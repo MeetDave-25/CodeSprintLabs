@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const { searchParams } = new URL(request.url);
         const status = searchParams.get('status');

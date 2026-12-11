@@ -9,6 +9,11 @@ export async function GET(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const id = params.id;
         const rows = await sql`SELECT * FROM submissions WHERE id = ${id} LIMIT 1`;
@@ -34,6 +39,11 @@ export async function DELETE(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
+    const authUser = await getAuthUser();
+    if (!authUser || authUser.role !== 'admin') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const authUser = await getAuthUser();
         if (!authUser || authUser.role !== 'admin') {
