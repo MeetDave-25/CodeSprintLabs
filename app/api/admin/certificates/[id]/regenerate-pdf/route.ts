@@ -5,6 +5,7 @@ import { fetchEnrollment, buildCertificatePdf, pdfResponseHeaders } from '@/lib/
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
     try {

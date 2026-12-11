@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest, { params }: { params: { enrollmentId: string } }) {
     try {

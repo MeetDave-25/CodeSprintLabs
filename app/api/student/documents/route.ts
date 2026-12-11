@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema, gradeFor } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     try {

@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { formatCourse } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(
     request: NextRequest,

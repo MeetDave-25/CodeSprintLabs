@@ -36,6 +36,10 @@ const databaseUrl =
  * Neon Serverless SQL client.
  * Uses HTTP pipeline under the hood for ultra-fast, sub-100ms response times
  * and automatic connection pooling on Vercel without connection exhaustion.
+ *
+ * fetchOptions.cache = 'no-store': the driver queries over HTTP via fetch(), and Next.js
+ * caches fetch() by default inside route handlers. Without this, identical queries return
+ * STALE rows (e.g. newly added team members / data never appear). Never cache DB reads.
  */
-export const sql = neon(databaseUrl);
+export const sql = neon(databaseUrl, { fetchOptions: { cache: 'no-store' } });
 export default sql;

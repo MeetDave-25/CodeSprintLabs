@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 // GET — return URL to view the resume (opens in browser tab)
 export async function GET(

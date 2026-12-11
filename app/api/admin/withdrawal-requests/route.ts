@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema, ensureUserColumns } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 // GET /api/admin/withdrawal-requests
 export async function GET(request: NextRequest) {

@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 // GET — return redirect URL for the resume (Cloudinary or Google Drive)
 export async function GET(

@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { fetchEnrollment, buildCompletionLetterPdf, pdfResponseHeaders } from '@/lib/enrollment-documents';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest, { params }: { params: { enrollmentId: string } }) {
     try {

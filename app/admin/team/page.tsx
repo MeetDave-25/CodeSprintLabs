@@ -74,12 +74,55 @@ export default function AdminTeamPage() {
         bio: '',
         email: '',
         phone: '',
+        image: '',
         linkedin: '',
         github: '',
         twitter: '',
         gradient: 'from-purple-600 to-pink-600',
+        order: 0,
         isActive: true,
     });
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+    // Shrink the chosen image in the browser to a small square-ish JPEG data URL
+    // so the stored value stays well under a few tens of KB.
+    const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            alert('Please choose an image file (JPG, PNG, etc.)');
+            return;
+        }
+        if (file.size > 8 * 1024 * 1024) {
+            alert('Please choose an image under 8 MB.');
+            return;
+        }
+        setUploadingPhoto(true);
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new window.Image();
+            img.onload = () => {
+                const MAX = 400;
+                const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+                const w = Math.round(img.width * scale);
+                const h = Math.round(img.height * scale);
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) { setUploadingPhoto(false); return; }
+                ctx.drawImage(img, 0, 0, w, h);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                setFormData((prev) => ({ ...prev, image: dataUrl }));
+                setUploadingPhoto(false);
+            };
+            img.onerror = () => { alert('Could not read that image.'); setUploadingPhoto(false); };
+            img.src = reader.result as string;
+        };
+        reader.onerror = () => { alert('Could not read that file.'); setUploadingPhoto(false); };
+        reader.readAsDataURL(file);
+    };
 
     useEffect(() => {
         fetchTeamMembers();
@@ -120,10 +163,12 @@ export default function AdminTeamPage() {
                 bio: member.bio || '',
                 email: member.email || '',
                 phone: member.phone || '',
+                image: member.image || '',
                 linkedin: member.linkedin || '',
                 github: member.github || '',
                 twitter: member.twitter || '',
                 gradient: member.gradient,
+                order: member.order || 0,
                 isActive: member.isActive,
             });
         } else {
@@ -134,10 +179,12 @@ export default function AdminTeamPage() {
                 bio: '',
                 email: '',
                 phone: '',
+                image: '',
                 linkedin: '',
                 github: '',
                 twitter: '',
                 gradient: 'from-purple-600 to-pink-600',
+                order: 0,
                 isActive: true,
             });
         }
@@ -429,6 +476,38 @@ export default function AdminTeamPage() {
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            {/* Photo */}
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Photo</label>
+                                <div className="flex items-center gap-4">
+                                    <div className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center shrink-0 bg-gradient-to-br ${formData.gradient}`}>
+                                        {formData.image ? (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User size={32} className="text-white" />
+                                        )}
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="inline-flex items-center gap-2 px-3 py-2 bg-white/5 border border-white/10 rounded-lg cursor-pointer hover:bg-white/10 text-sm w-fit">
+                                            <Plus size={16} />
+                                            {uploadingPhoto ? 'Processing…' : formData.image ? 'Change photo' : 'Upload photo'}
+                                            <input type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden" disabled={uploadingPhoto} />
+                                        </label>
+                                        {formData.image && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormData({ ...formData, image: '' })}
+                                                className="text-xs text-red-400 hover:text-red-300 w-fit"
+                                            >
+                                                Remove photo
+                                            </button>
+                                        )}
+                                        <p className="text-xs text-gray-500">JPG or PNG. Resized automatically.</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="grid md:grid-cols-2 gap-4">
                                 <Input
                                     label="Name *"
@@ -519,17 +598,30 @@ export default function AdminTeamPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    id="isActive"
-                                    checked={formData.isActive}
-                                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                                    className="w-4 h-4 rounded border-white/10 bg-white/5 text-purple-600 focus:ring-purple-500"
-                                />
-                                <label htmlFor="isActive" className="text-sm">
-                                    Show on About page (Active)
-                                </label>
+                            <div className="flex flex-wrap items-center gap-6">
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        id="isActive"
+                                        checked={formData.isActive}
+                                        onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                                        className="w-4 h-4 rounded border-white/10 bg-white/5 text-purple-600 focus:ring-purple-500"
+                                    />
+                                    <label htmlFor="isActive" className="text-sm">
+                                        Show on About page (Active)
+                                    </label>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <label htmlFor="order" className="text-sm">Display order</label>
+                                    <input
+                                        type="number"
+                                        id="order"
+                                        value={formData.order}
+                                        onChange={(e) => setFormData({ ...formData, order: Number(e.target.value) || 0 })}
+                                        className="w-20 px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                        title="Lower numbers appear first"
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex gap-3 pt-4 border-t border-white/10">

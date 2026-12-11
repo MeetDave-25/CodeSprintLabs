@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema, withdrawalState } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 // This path segment is shared with the enroll route, where it is an internship id; here it is the enrollment id.
 export async function GET(request: NextRequest, { params }: { params: { internshipId: string } }) {

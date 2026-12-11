@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(
     request: NextRequest,
@@ -36,13 +37,15 @@ export async function PUT(
         }
 
         const body = await request.json().catch(() => ({}));
-        const { name, role, bio, image, linkedin, github, twitter, gradient, order, isActive } = body;
+        const { name, role, bio, email, phone, image, linkedin, github, twitter, gradient, order, isActive } = body;
 
         const updated = await sql`
             UPDATE team_members SET
                 name = COALESCE(${name ?? null}, name),
                 role = COALESCE(${role ?? null}, role),
                 bio = COALESCE(${bio ?? null}, bio),
+                email = COALESCE(${email ?? null}, email),
+                phone = COALESCE(${phone ?? null}, phone),
                 image = COALESCE(${image ?? null}, image),
                 linkedin = COALESCE(${linkedin ?? null}, linkedin),
                 github = COALESCE(${github ?? null}, github),

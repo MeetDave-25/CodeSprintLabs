@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function PUT(
     request: NextRequest,

@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { safeJson, formatInternship } from '@/lib/data-formatters';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function POST(
     request: NextRequest,
