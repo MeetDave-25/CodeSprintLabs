@@ -15,25 +15,37 @@ export async function GET(request: NextRequest) {
         const { searchParams } = new URL(request.url);
         const months = Math.min(12, Math.max(1, parseInt(searchParams.get('months') || '6')));
 
-        const monthlyData = [];
         const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+        const since = start.toISOString();
 
+        // One grouped query per metric, run in parallel (was months x 3 sequential queries).
+        const [students, submissions, revenue] = await Promise.all([
+            sql`SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS m, COUNT(*)::int AS n
+                FROM users WHERE role = 'student' AND created_at >= ${since} GROUP BY 1`,
+            sql`SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS m, COUNT(*)::int AS n
+                FROM submissions WHERE created_at >= ${since} GROUP BY 1`,
+            sql`SELECT to_char(date_trunc('month', COALESCE("paymentDate", created_at)), 'YYYY-MM') AS m,
+                    COALESCE(SUM(amount), 0)::float AS n
+                FROM payments
+                WHERE status IN ('paid', 'completed') AND COALESCE("paymentDate", created_at) >= ${since}
+                GROUP BY 1`,
+        ]);
+
+        const toMap = (rows: any[]) => new Map<string, number>(rows.map((r) => [r.m, Number(r.n) || 0]));
+        const s = toMap(students);
+        const sub = toMap(submissions);
+        const rev = toMap(revenue);
+
+        const monthlyData = [];
         for (let i = months - 1; i >= 0; i--) {
-            const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
-            const monthName = start.toLocaleString('en-US', { month: 'short' });
-
-            const [studentsRes, submissionsRes, revenueRes] = await Promise.all([
-                sql`SELECT COUNT(*) as count FROM users WHERE role = 'student' AND created_at BETWEEN ${start.toISOString()} AND ${end.toISOString()}`,
-                sql`SELECT COUNT(*) as count FROM submissions WHERE created_at BETWEEN ${start.toISOString()} AND ${end.toISOString()}`,
-                sql`SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE status IN ('paid', 'completed') AND COALESCE("paymentDate", created_at) BETWEEN ${start.toISOString()} AND ${end.toISOString()}`,
-            ]);
-
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
             monthlyData.push({
-                month: monthName,
-                students: Number(studentsRes[0]?.count) || 0,
-                submissions: Number(submissionsRes[0]?.count) || 0,
-                revenue: Number(revenueRes[0]?.total) || 0,
+                month: d.toLocaleString('en-US', { month: 'short' }),
+                students: s.get(key) || 0,
+                submissions: sub.get(key) || 0,
+                revenue: rev.get(key) || 0,
             });
         }
 
@@ -42,4 +54,3 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
     }
 }
-

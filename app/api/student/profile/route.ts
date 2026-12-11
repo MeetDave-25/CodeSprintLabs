@@ -13,20 +13,6 @@ export async function GET(request: NextRequest) {
         }
 
         // Add extended profile columns if they don't exist yet
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS location TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS city TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS skills TEXT[]`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "collegeName" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS course TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "enrollmentNumber" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "rollNumber" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "resumePath" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "resumeOriginalName" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "resumeGoogleDriveUrl" TEXT`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "resumeUpdatedAt" TIMESTAMPTZ`.catch(() => {});
-        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "joinedDate" TIMESTAMPTZ`.catch(() => {});
 
         const users = await sql`
             SELECT

@@ -3,47 +3,12 @@ import sql from '@/lib/db';
 /** Enrollment statuses in which a student already has (or had) an approved enrollment. */
 export const DOC_STATUSES = ['approved', 'completion_requested', 'completed', 'withdrawn'];
 
-let ensured = false;
-
 /** Adds every lifecycle column / table the completion + withdrawal flows rely on. Safe to call repeatedly. */
-export async function ensureLifecycleSchema() {
-    if (ensured) return;
-    try {
-        await sql`
-            ALTER TABLE enrollment_requests
-                ADD COLUMN IF NOT EXISTS "approvedAt" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "startDate" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "endDate" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "mouGenerated" BOOLEAN DEFAULT false,
-                ADD COLUMN IF NOT EXISTS "offerLetterGenerated" BOOLEAN DEFAULT false,
-                ADD COLUMN IF NOT EXISTS "completionRequestedAt" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS marks INTEGER,
-                ADD COLUMN IF NOT EXISTS feedback TEXT,
-                ADD COLUMN IF NOT EXISTS "reviewedAt" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "certificateId" TEXT,
-                ADD COLUMN IF NOT EXISTS "withdrawalRequested" BOOLEAN DEFAULT false,
-                ADD COLUMN IF NOT EXISTS "withdrawalStatus" TEXT,
-                ADD COLUMN IF NOT EXISTS "withdrawalReason" TEXT,
-                ADD COLUMN IF NOT EXISTS "withdrawalRequestedAt" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "withdrawalApprovedAt" TIMESTAMPTZ,
-                ADD COLUMN IF NOT EXISTS "withdrawalApprovedBy" TEXT,
-                ADD COLUMN IF NOT EXISTS "withdrawalAdminNote" TEXT
-        `;
-        ensured = true;
-    } catch (error) {
-        console.error('ensureLifecycleSchema failed:', error);
-    }
-}
+/** Lifecycle columns already exist in the database; kept as a no-op so callers stay valid. */
+export async function ensureLifecycleSchema() {}
 
-let userColumnsEnsured = false;
-export async function ensureUserColumns() {
-    if (userColumnsEnsured) return;
-    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`.catch(() => {});
-    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "collegeName" TEXT`.catch(() => {});
-    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS course TEXT`.catch(() => {});
-    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "enrollmentNumber" TEXT`.catch(() => {});
-    userColumnsEnsured = true;
-}
+/** User profile columns already exist in the database; kept as a no-op so callers stay valid. */
+export async function ensureUserColumns() {}
 
 export function gradeFor(marks: number): string {
     const pct = (marks / 50) * 100;

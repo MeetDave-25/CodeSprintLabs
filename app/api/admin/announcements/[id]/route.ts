@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { notifyAnnouncement } from '@/lib/notify';
 import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
@@ -61,13 +62,7 @@ export async function PUT(
 
         // If just published, send notifications
         if (wasInactive && announcement.isActive) {
-            const users = await sql`SELECT id FROM users WHERE status = 'active'`;
-            for (const user of users) {
-                await sql`
-                    INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-                    VALUES (${user.id}, ${announcement.title}, ${announcement.content.substring(0, 100) + '...'}, 'announcement', false, NOW())
-                `.catch(() => {});
-            }
+            await notifyAnnouncement(announcement);
         }
 
         return NextResponse.json({ status: 'success', message: 'Announcement updated successfully', data: announcement });

@@ -15,22 +15,6 @@ export async function POST(
             return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
         }
 
-        // Ensure table exists and ID columns are TEXT (not UUID) so integer internship IDs work
-        await sql`
-            CREATE TABLE IF NOT EXISTS enrollment_requests (
-                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                "userId" TEXT NOT NULL,
-                "internshipId" TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'pending',
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-            )
-        `.catch(() => {});
-        // If the table was previously created with UUID columns, convert them to TEXT
-        await sql`ALTER TABLE enrollment_requests ALTER COLUMN "userId" TYPE TEXT USING "userId"::text`.catch(() => {});
-        await sql`ALTER TABLE enrollment_requests ALTER COLUMN "internshipId" TYPE TEXT USING "internshipId"::text`.catch(() => {});
-        await sql`ALTER TABLE enrollment_requests ADD COLUMN IF NOT EXISTS "coverLetter" TEXT`.catch(() => {});
-        await sql`ALTER TABLE enrollment_requests ADD COLUMN IF NOT EXISTS "resumeGoogleDriveUrl" TEXT`.catch(() => {});
 
         const internshipId = params.internshipId;
 

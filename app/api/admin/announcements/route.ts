@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { notifyAnnouncement } from '@/lib/notify';
 import { getAuthUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
@@ -83,24 +84,5 @@ export async function POST(request: NextRequest) {
 }
 
 async function sendAnnouncementNotifications(announcement: any) {
-    try {
-        let users;
-        if (announcement.targetAudience === 'students') {
-            users = await sql`SELECT id FROM users WHERE role = 'student' AND status = 'active'`;
-        } else if (announcement.targetAudience === 'admins') {
-            users = await sql`SELECT id FROM users WHERE role = 'admin'`;
-        } else {
-            users = await sql`SELECT id FROM users WHERE status = 'active'`;
-        }
-
-        for (const user of users) {
-            await sql`
-                INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-                VALUES (${user.id}, ${announcement.title}, ${announcement.content.substring(0, 100) + '...'}, 'announcement', false, NOW())
-            `.catch(() => {}); // Ignore individual notification errors
-        }
-    } catch (err) {
-        console.error('sendAnnouncementNotifications error:', err);
-    }
+    await notifyAnnouncement(announcement);
 }
-
