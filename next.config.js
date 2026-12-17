@@ -45,16 +45,11 @@ const nextConfig = {
         ];
     },
 
+    // Domain canonicalization (www <-> apex) is handled entirely by the host (Vercel).
+    // Do NOT add a www<->apex redirect here: if the app and Vercel redirect in opposite
+    // directions it causes an infinite loop (ERR_TOO_MANY_REDIRECTS).
     async redirects() {
-        return [
-            // Redirect www to non-www (adjust if you use www as canonical)
-            {
-                source: '/:path*',
-                has: [{ type: 'host', value: 'www.codesprintlabs.com' }],
-                destination: 'https://codesprintlabs.com/:path*',
-                permanent: true,
-            },
-        ];
+        return [];
     },
 
     // Rewrites: local app/api/* routes execute first; unmigrated endpoints proxy cleanly without browser CORS
