@@ -615,7 +615,7 @@ export default function InternshipDetailPage() {
                         </div>
 
                         <p className="text-xs text-gray-500 text-center mt-4">
-                            Once approved, you will receive your MOU and Offer Letter automatically.
+                            Once approved, you will receive your MOU and No Objection Certificate (NOC) automatically.
                         </p>
                     </div>
                 </div>

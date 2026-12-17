@@ -24,7 +24,7 @@ export async function GET(
         return new NextResponse(new Uint8Array(pdf), {
             headers: {
                 'Content-Type': 'application/pdf',
-                'Content-Disposition': `attachment; filename="Offer_Letter_${(e.studentName || 'student').replace(/\s+/g, '_')}.pdf"`,
+                'Content-Disposition': `attachment; filename="No_Objection_Certificate_${(e.studentName || 'student').replace(/\s+/g, '_')}.pdf"`,
             },
         });
     } catch (error: any) {
