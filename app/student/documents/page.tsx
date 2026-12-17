@@ -136,8 +136,8 @@ export default function StudentDocumentsPage() {
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
         } catch (error: any) {
-            console.error('Failed to download NOC:', error);
-            alert('Failed to download the NOC. Please try again.');
+            console.error('Failed to download Offer Letter:', error);
+            alert('Failed to download Offer Letter. Please try again.');
         } finally {
             setDownloadingId(null);
         }
@@ -335,7 +335,7 @@ export default function StudentDocumentsPage() {
                                 <FileText size={40} className="mx-auto mb-3 text-gray-600" />
                                 <h3 className="text-lg font-bold mb-2">No Documents Yet</h3>
                                 <p className="text-gray-400 text-sm mb-4">
-                                    Once your enrollment is approved, your MOU and No Objection Certificate (NOC) will appear here.
+                                    Once your enrollment is approved, your MOU and Offer Letter will appear here.
                                 </p>
                                 <Button variant="primary" onClick={() => router.push('/internships')}>
                                     Browse Internships
@@ -387,7 +387,7 @@ export default function StudentDocumentsPage() {
                                                 )}
                                                 {doc.hasOfferLetter && (
                                                     <Button variant="outline" size="sm" onClick={() => handleDownloadOfferLetter(doc.id, doc.internshipTitle)} isLoading={downloadingId === doc.id + '-offer'}>
-                                                        <Download size={13} className="mr-1" />NOC
+                                                        <Download size={13} className="mr-1" />Offer Letter
                                                     </Button>
                                                 )}
                                                 {doc.hasCompletionLetter && (

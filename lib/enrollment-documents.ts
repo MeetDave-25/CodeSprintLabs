@@ -76,74 +76,83 @@ const COMPUTER_FOOTER = [
     'For queries: codesprintlabs@gmail.com  |  +91-8160901481',
 ];
 
-/**
- * No Objection Certificate (NOC): issued by the student's College to CodeSprint Labs
- * (the Organisation), certifying the student is bonafide and the College has no objection
- * to the internship. Mirrors the demo NOC, with CodeSprint Labs as the addressed organisation.
- * Exported as buildOfferLetterPdf too, for routes still importing the old name.
- */
-export function buildNocPdf(e: any): Buffer<ArrayBuffer> {
+export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
     const doc = new PdfDoc({ serif: true });
-    const name = e.studentName || 'the Student';
-    const college = e.studentCollege || 'The Student’s College';
-    const field = e.internshipDomain || e.internshipTitle || 'technology';
+    const title = e.internshipTitle || 'Internship';
+    const name = e.studentName || 'Candidate';
+    const start = fmt(e.startDate, 'To be confirmed');
 
-    // College letterhead (only the college name is on record in the system).
-    doc.text(college, { size: 20, bold: true, align: 'center', gap: 2 });
-    doc.text('Issued on the request of the student for internship purposes only.', { size: 9.5, italic: true, color: MUTED, align: 'center', gap: 3 });
-    doc.rule(NAVY, 1.2, 6);
+    doc.serifLetterhead();
+    doc.rowLR(`Ref. No.: ${refNo(e, 'OFR')}`, `Date: ${fmt(e.approvedAt || new Date())}`, { gap: 12 });
 
-    doc.rowLR(`Ref. No.: ${refNo(e, 'NOC')}`, `Date: ${fmt(e.approvedAt || new Date())}`, { gap: 12 });
-    doc.text('NO OBJECTION CERTIFICATE', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
+    doc.text('INTERNSHIP OFFER LETTER', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
 
     doc.text('To,', { gap: 0 });
-    doc.text('The Internship Coordinator', { bold: true, gap: 0 });
-    doc.text('CodeSprint Labs', { gap: 0 });
-    doc.text('Ahmedabad, Gujarat, India', { gap: 8 });
+    doc.text(name.toUpperCase(), { bold: true, gap: 0 });
+    if (e.studentCollege) doc.text(e.studentCollege, { gap: 0 });
+    if (e.studentCourse) doc.text(e.studentCourse, { gap: 0 });
+    if (e.studentEmail) doc.text(`Email: ${e.studentEmail}`, { gap: 0 });
+    doc.spacer(8);
 
-    doc.text(`Subject: No Objection Certificate for the internship of ${name}`, { bold: true, gap: 8 });
-    doc.text('Respected Sir/Madam,', { gap: 6 });
+    doc.text(`Subject: Offer of internship in ${title}`, { bold: true, gap: 8 });
+    doc.text(`Dear ${name},`, { gap: 6 });
     doc.text(
-        `This is to certify that ${name} is a bonafide student of ${college}${e.studentCourse ? `, studying in ${e.studentCourse}` : ''}. The student’s details are as follows:`,
+        `We are pleased to offer you an internship with CodeSprint Labs in the role of ${title}${e.internshipDomain ? ` (${e.internshipDomain})` : ''}. This offer is made with reference to your application and the selection process for our internship programme.`,
+        { align: 'justify', gap: 6 }
+    );
+    doc.text(
+        'We were impressed by your academic background, technical skills and enthusiasm. We believe this internship will give you valuable, industry-oriented experience. The details of your internship are set out below.',
         { align: 'justify', gap: 10 }
     );
 
+    doc.text('Internship Details', { bold: true, gap: 6 });
     doc.detailsTable([
         ['Name', name],
-        ['Programme', e.studentCourse || '-'],
-        ...(e.studentEnrollmentNo ? [['Roll / Enrollment No.', e.studentEnrollmentNo] as [string, string]] : []),
-        ...(e.studentPhone ? [['Mobile', e.studentPhone] as [string, string]] : []),
-        ...(e.studentEmail ? [['Email', e.studentEmail] as [string, string]] : []),
-        ['Internship', `${e.internshipTitle || 'Internship'} at CodeSprint Labs`],
-        ['Duration', `${e.internshipDuration || 'As per programme'} (${fmt(e.startDate, 'start to be confirmed')} to ${fmt(e.endDate, 'on completion')})`],
+        ['Role', title],
+        ['Domain', e.internshipDomain || '-'],
+        ['Duration', e.internshipDuration || 'As per programme'],
+        ['Start Date', start],
+        ['End Date', fmt(e.endDate)],
+        ['Location / Mode', e.internshipLocation || e.internshipType || 'Remote'],
+        ['Stipend', e.internshipStipend ? String(e.internshipStipend) : 'Unpaid (learning internship)'],
+        ['Reporting To', 'Mentor assigned by CodeSprint Labs'],
     ]);
 
-    doc.text(
-        `The college has no objection to the student undertaking the above internship at CodeSprint Labs as part of their learning in the field of ${field}, subject to the following conditions:`,
-        { align: 'justify', gap: 6 }
-    );
+    const resp = toList(e.internshipResponsibilities);
+    if (resp.length) {
+        doc.text('Key Responsibilities', { bold: true, gap: 6 });
+        doc.bullets(resp);
+    }
+
+    doc.text('Terms and Conditions', { bold: true, gap: 6 });
     doc.numbered([
-        'The student shall complete all academic work and assessments missed during the internship.',
-        'Attendance consideration shall be given on submission of the attendance/participation record from your organisation.',
-        'The student shall follow the rules, discipline and confidentiality requirements of your organisation.',
-        'No training fee or other fee shall be charged. Any administrative cost for documentation, if any, shall not be borne by the college.',
+        'This internship is for the duration stated above and is a learning engagement; it does not constitute an offer of employment.',
+        'You will report to the mentor or supervisor assigned by CodeSprint Labs and follow the applicable guidelines and schedule.',
+        'You shall maintain strict confidentiality of all information, data, code and materials of CodeSprint Labs, both during and after the internship.',
+        'Regular participation and timely completion of assigned tasks are expected.',
+        'Either party may discontinue the internship by giving seven (7) days’ prior written notice.',
+        'On successful completion, CodeSprint Labs will issue a Certificate of Completion.',
+        'Any work produced during the internship using the resources of CodeSprint Labs shall belong to CodeSprint Labs, unless agreed otherwise in writing.',
     ]);
+
+    doc.spacer(2);
+    doc.text(`Please confirm your acceptance by signing the acknowledgement below and returning a copy of this letter by ${start}.`, { align: 'justify', gap: 6 });
+    doc.text('We look forward to welcoming you to CodeSprint Labs and wish you a productive internship.', { align: 'justify', gap: 20 });
+    doc.text('For CodeSprint Labs', { gap: 34 });
+    doc.text('Authorised Signatory', { bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
+
+    doc.rule(undefined, 0.8, 6);
+    doc.text('ACCEPTANCE BY THE INTERN', { bold: true, gap: 4 });
     doc.text(
-        'We request you to kindly permit the student to undergo the internship and to issue a completion certificate stating the work done and the duration completed.',
-        { align: 'justify', gap: 26 }
+        `I, ${name}, accept the internship offered by CodeSprint Labs on the terms and conditions stated above.`,
+        { align: 'justify', gap: 0 }
     );
+    doc.signatures('Signature of Intern', 'Date');
 
-    doc.text(`For ${college}`, { gap: 38 });
-    doc.text('_______________________________', { gap: 0 });
-    doc.text('Authorised Signatory / Director', { bold: true, gap: 0 });
-    doc.text('(Name, designation & seal)', { size: 9, italic: true, color: MUTED, gap: 10 });
-
-    doc.footer(['Issued on the request of the student for internship purposes only.']);
+    doc.footer(COMPUTER_FOOTER);
     return doc.build();
 }
-
-/** @deprecated The "offer letter" document is now a No Objection Certificate. */
-export const buildOfferLetterPdf = buildNocPdf;
 
 export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     const doc = new PdfDoc({ serif: true });

@@ -262,8 +262,8 @@ export default function AdminEnrollmentRequestsPage() {
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
         } catch (error: any) {
-            console.error('Failed to download NOC:', error);
-            alert('Failed to download NOC');
+            console.error('Failed to download Offer Letter:', error);
+            alert('Failed to download Offer Letter');
         }
     };
 
@@ -274,7 +274,7 @@ export default function AdminEnrollmentRequestsPage() {
                 note: actionNote
             });
             if (response.data.status === 'success') {
-                alert('Enrollment approved! MOU and NOC have been generated.');
+                alert('Enrollment approved! MOU and Offer Letter have been generated.');
                 setShowDetailModal(false);
                 setActionNote('');
                 fetchRequests();
@@ -471,7 +471,7 @@ export default function AdminEnrollmentRequestsPage() {
                                             <Badge variant="success"><FileText size={11} className="mr-1" />MOU</Badge>
                                         )}
                                         {request.status === 'approved' && request.offerLetterGenerated && (
-                                            <Badge variant="success"><FileText size={11} className="mr-1" />NOC</Badge>
+                                            <Badge variant="success"><FileText size={11} className="mr-1" />Offer Letter</Badge>
                                         )}
                                     </div>
 
@@ -490,7 +490,7 @@ export default function AdminEnrollmentRequestsPage() {
                                                 <Button variant="outline" size="sm" onClick={() => handleDownloadMOU(request.id, request.studentName)} title="Download MOU">
                                                     <Download size={14} className="mr-1" />MOU
                                                 </Button>
-                                                <Button variant="outline" size="sm" onClick={() => handleDownloadOfferLetter(request.id, request.studentName)} title="Download NOC">
+                                                <Button variant="outline" size="sm" onClick={() => handleDownloadOfferLetter(request.id, request.studentName)} title="Download Offer Letter">
                                                     <FileText size={14} className="mr-1" />Offer
                                                 </Button>
                                             </>
@@ -622,7 +622,7 @@ export default function AdminEnrollmentRequestsPage() {
                                             <XCircle size={15} className="mr-1.5" />Reject
                                         </Button>
                                     </div>
-                                    <p className="text-xs text-gray-500 mt-2 text-center">Approval auto-generates MOU & NOC.</p>
+                                    <p className="text-xs text-gray-500 mt-2 text-center">Approval auto-generates MOU & Offer Letter.</p>
                                 </CardContent>
                             </Card>
                         )}
@@ -642,14 +642,14 @@ export default function AdminEnrollmentRequestsPage() {
                                     </div>
                                     <div className="flex flex-wrap gap-2 mb-3">
                                         {selectedRequest.mouGenerated && <Badge variant="success"><FileText size={11} className="mr-1" />MOU Generated</Badge>}
-                                        {selectedRequest.offerLetterGenerated && <Badge variant="success"><FileText size={11} className="mr-1" />NOC Generated</Badge>}
+                                        {selectedRequest.offerLetterGenerated && <Badge variant="success"><FileText size={11} className="mr-1" />Offer Letter Generated</Badge>}
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         <Button variant="outline" size="sm" onClick={() => handleDownloadMOU(selectedRequest.id, selectedRequest.studentName)}>
                                             <Download size={13} className="mr-1" />Download MOU
                                         </Button>
                                         <Button variant="outline" size="sm" onClick={() => handleDownloadOfferLetter(selectedRequest.id, selectedRequest.studentName)}>
-                                            <Download size={13} className="mr-1" />Download NOC
+                                            <Download size={13} className="mr-1" />Download Offer Letter
                                         </Button>
                                     </div>
                                 </CardContent>
