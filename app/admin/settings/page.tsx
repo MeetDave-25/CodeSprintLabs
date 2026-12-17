@@ -37,7 +37,7 @@ export default function AdminSettingsPage() {
     const [settings, setSettings] = useState<PlatformSettings>({
         siteName: 'CodeSprint Labs',
         siteEmail: 'admin@codesprintlabs.com',
-        supportEmail: 'support@codesprintlabs.com',
+        supportEmail: 'contact@codesprintlabs.com',
         phone: '',
         address: '',
         enableNotifications: true,

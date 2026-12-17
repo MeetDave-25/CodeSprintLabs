@@ -78,8 +78,8 @@ function ThankYouContent() {
 
                     <p className="mt-8 text-sm text-gray-500">
                         Questions?{' '}
-                        <a href="mailto:support@codesprintlabs.com" className="text-brand-400 hover:underline inline-flex items-center gap-1">
-                            <Mail size={14} /> support@codesprintlabs.com
+                        <a href="mailto:contact@codesprintlabs.com" className="text-brand-400 hover:underline inline-flex items-center gap-1">
+                            <Mail size={14} /> contact@codesprintlabs.com
                         </a>
                     </p>
                 </motion.div>

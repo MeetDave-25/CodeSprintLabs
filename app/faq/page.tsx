@@ -87,7 +87,7 @@ const faqs: { category: string; items: FaqItem[] }[] = [
                 question: 'How do I reset my password?',
                 answer: (
                     <>
-                        Use the &quot;Forgot password?&quot; link on the <Link href="/auth/login" className="text-brand-400 hover:underline">sign-in page</Link>, or contact us at <a href="mailto:support@codesprintlabs.com" className="text-brand-400 hover:underline">support@codesprintlabs.com</a>.
+                        Use the &quot;Forgot password?&quot; link on the <Link href="/auth/login" className="text-brand-400 hover:underline">sign-in page</Link>, or contact us at <a href="mailto:contact@codesprintlabs.com" className="text-brand-400 hover:underline">contact@codesprintlabs.com</a>.
                     </>
                 ),
             },
@@ -95,7 +95,7 @@ const faqs: { category: string; items: FaqItem[] }[] = [
                 question: 'How do I delete my account?',
                 answer: (
                     <>
-                        Email <a href="mailto:support@codesprintlabs.com" className="text-brand-400 hover:underline">support@codesprintlabs.com</a> with the subject &quot;Delete my account&quot;. We will process your request within 7 business days.
+                        Email <a href="mailto:contact@codesprintlabs.com" className="text-brand-400 hover:underline">contact@codesprintlabs.com</a> with the subject &quot;Delete my account&quot;. We will process your request within 7 business days.
                     </>
                 ),
             },

@@ -442,7 +442,7 @@ export class PdfDoc {
     letterhead() {
         this.text('CodeSprint Labs', { size: 28, bold: true, color: CYAN, align: 'center', gap: 0 });
         this.text('Empowering Future Tech Leaders', { size: 11.5, color: MUTED, align: 'center', gap: 0 });
-        this.text('Email: codesprintlabs@gmail.com  |  Phone: +91-8160901481', { size: 9.5, color: MUTED, align: 'center', gap: 2 });
+        this.text('Email: contact@codesprintlabs.com  |  Phone: +91-8160901481', { size: 9.5, color: MUTED, align: 'center', gap: 2 });
         this.rule(CYAN, 1.6, 6);
         this.spacer(4);
     }
@@ -451,7 +451,7 @@ export class PdfDoc {
     serifLetterhead() {
         this.text('CodeSprint Labs', { size: 26, bold: true, color: NAVY, align: 'center', gap: 1, family: 'serif' });
         this.text('Empowering Future Tech Leaders', { size: 11, italic: true, color: MUTED, align: 'center', gap: 0, family: 'serif' });
-        this.text('Ahmedabad, Gujarat, India  |  codesprintlabs@gmail.com  |  +91-8160901481', { size: 9.5, color: MUTED, align: 'center', gap: 3, family: 'serif' });
+        this.text('Ahmedabad, Gujarat, India  |  contact@codesprintlabs.com  |  +91-8160901481', { size: 9.5, color: MUTED, align: 'center', gap: 3, family: 'serif' });
         this.rule(NAVY, 1.4, 5);
         this.spacer(2);
     }

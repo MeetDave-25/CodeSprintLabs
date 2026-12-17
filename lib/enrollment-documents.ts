@@ -73,7 +73,7 @@ function studentBlock(doc: PdfDoc, e: any, compact = false) {
 
 const COMPUTER_FOOTER = [
     'This is a computer-generated document and does not require a physical signature from CodeSprint Labs.',
-    'For queries: codesprintlabs@gmail.com  |  +91-8160901481',
+    'For queries: contact@codesprintlabs.com  |  +91-8160901481',
 ];
 
 export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
@@ -286,7 +286,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
         ['', 'For the College', 'For the Organisation'],
         ['Name', '(College representative)', 'Authorised Signatory'],
         ['Entity', college, 'CodeSprint Labs, Ahmedabad'],
-        ['Contact', '(As per College records)', 'codesprintlabs@gmail.com  |  +91-8160901481'],
+        ['Contact', '(As per College records)', 'contact@codesprintlabs.com  |  +91-8160901481'],
     ], { header: true, boldFirstCol: true });
 
     articles.slice(splitAt).forEach(renderArticle);
@@ -307,7 +307,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
 
     doc.footer([
         'This is a computer-generated document issued by CodeSprint Labs.',
-        'For queries: codesprintlabs@gmail.com  |  +91-8160901481',
+        'For queries: contact@codesprintlabs.com  |  +91-8160901481',
     ]);
     return doc.build();
 }

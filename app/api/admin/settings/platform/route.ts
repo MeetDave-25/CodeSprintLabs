@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 
 const DEFAULTS = {
     siteName: 'CodeSprint Labs',
-    siteEmail: 'codesprintlabs@gmail.com',
-    supportEmail: 'codesprintlabs@gmail.com',
+    siteEmail: 'contact@codesprintlabs.com',
+    supportEmail: 'contact@codesprintlabs.com',
     phone: '+91 81609 01481',
     address: 'Ahmedabad, Gujarat, India',
     enableNotifications: true,

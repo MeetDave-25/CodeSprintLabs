@@ -6,7 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 
 const LAST_UPDATED = '13 November 2025';
-const CONTACT_EMAIL = 'support@codesprintlabs.com';
+const CONTACT_EMAIL = 'contact@codesprintlabs.com';
 
 const cookieTypes = [
     {
