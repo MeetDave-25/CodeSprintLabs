@@ -1,5 +1,5 @@
 import sql from '@/lib/db';
-import { PdfDoc, CYAN, MUTED, INK } from '@/lib/pdf-generator';
+import { PdfDoc, CYAN, MUTED, INK, NAVY } from '@/lib/pdf-generator';
 import {
     DOC_STATUSES, ensureLifecycleSchema, ensureUserColumns, getProgress, gradeFor, Progress,
 } from '@/lib/enrollment-lifecycle';
@@ -77,127 +77,233 @@ const COMPUTER_FOOTER = [
 ];
 
 export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
-    const doc = new PdfDoc();
+    const doc = new PdfDoc({ serif: true });
     const title = e.internshipTitle || 'Internship';
     const name = e.studentName || 'Candidate';
     const start = fmt(e.startDate, 'To be confirmed');
 
-    doc.letterhead();
-    doc.text(`Date: ${fmt(e.approvedAt || new Date())}`, { gap: 0 });
-    doc.text(`Ref No: ${refNo(e)}`, { gap: 10 });
-    studentBlock(doc, e);
-    doc.spacer(10);
+    doc.serifLetterhead();
+    doc.rowLR(`Ref. No.: ${refNo(e, 'OFR')}`, `Date: ${fmt(e.approvedAt || new Date())}`, { gap: 12 });
 
-    doc.text(`OFFER LETTER - ${title}`, { size: 13.5, bold: true, align: 'center', underline: true, gap: 8 });
-    doc.text(`Dear ${name},`, { size: 11.5, gap: 6 });
+    doc.text('INTERNSHIP OFFER LETTER', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
+
+    doc.text('To,', { gap: 0 });
+    doc.text(name.toUpperCase(), { bold: true, gap: 0 });
+    if (e.studentCollege) doc.text(e.studentCollege, { gap: 0 });
+    if (e.studentCourse) doc.text(e.studentCourse, { gap: 0 });
+    if (e.studentEmail) doc.text(`Email: ${e.studentEmail}`, { gap: 0 });
+    doc.spacer(8);
+
+    doc.text(`Subject: Offer of internship in ${title}`, { bold: true, gap: 8 });
+    doc.text(`Dear ${name},`, { gap: 6 });
     doc.text(
-        `We are pleased to inform you that you have been selected for the position of ${title} at CodeSprint Labs. This is in reference to your application for the internship program.`,
+        `We are pleased to offer you an internship with CodeSprint Labs in the role of ${title}${e.internshipDomain ? ` (${e.internshipDomain})` : ''}. This offer is made with reference to your application and the selection process for our internship programme.`,
         { align: 'justify', gap: 6 }
     );
     doc.text(
-        'We were impressed by your academic credentials, technical skills, and enthusiasm. We believe you will be a valuable addition to our team and that this internship will give you excellent learning opportunities in the field of technology.',
+        'We were impressed by your academic background, technical skills and enthusiasm. We believe this internship will give you valuable, industry-oriented experience. The details of your internship are set out below.',
         { align: 'justify', gap: 10 }
     );
 
-    doc.box('Internship Details', [
-        ['Position', title],
-        ['Duration', e.internshipDuration || 'As per program'],
-        ['Type', e.internshipType || 'Remote'],
-        ['Stipend', e.internshipStipend ? String(e.internshipStipend) : 'Unpaid'],
-        ['Expected Start Date', start],
+    doc.text('Internship Details', { bold: true, gap: 6 });
+    doc.detailsTable([
+        ['Name', name],
+        ['Role', title],
+        ['Domain', e.internshipDomain || '-'],
+        ['Duration', e.internshipDuration || 'As per programme'],
+        ['Start Date', start],
         ['End Date', fmt(e.endDate)],
-        ['Location', e.internshipLocation || 'Ahmedabad'],
+        ['Location / Mode', e.internshipLocation || e.internshipType || 'Remote'],
+        ['Stipend', e.internshipStipend ? String(e.internshipStipend) : 'Unpaid (learning internship)'],
+        ['Reporting To', 'Mentor assigned by CodeSprint Labs'],
     ]);
 
     const resp = toList(e.internshipResponsibilities);
     if (resp.length) {
-        doc.heading('Key Responsibilities:', 11);
+        doc.text('Key Responsibilities', { bold: true, gap: 6 });
         doc.bullets(resp);
     }
-    const skills = toList(e.internshipSkills);
-    if (skills.length) {
-        doc.heading('Required Skills:', 11);
-        doc.text(skills.join(', '), { align: 'justify', x: 74, gap: 6 });
-    }
 
-    doc.heading('Terms and Conditions:', 11);
+    doc.text('Terms and Conditions', { bold: true, gap: 6 });
     doc.numbered([
-        'This internship is for a fixed duration as mentioned above.',
-        'You will report to the designated mentor/supervisor assigned by CodeSprint Labs.',
-        'You are required to maintain confidentiality of all company information and projects.',
-        'Regular attendance and timely completion of assigned tasks are expected.',
-        'The internship may be terminated by either party with a notice period of 7 days.',
-        'A certificate of completion will be provided upon successful completion of the internship.',
-        'Outstanding performance may lead to a full-time employment opportunity.',
+        'This internship is for the duration stated above and is a learning engagement; it does not constitute an offer of employment.',
+        'You will report to the mentor or supervisor assigned by CodeSprint Labs and follow the applicable guidelines and schedule.',
+        'You shall maintain strict confidentiality of all information, data, code and materials of CodeSprint Labs, both during and after the internship.',
+        'Regular participation and timely completion of assigned tasks are expected.',
+        'Either party may discontinue the internship by giving seven (7) days’ prior written notice.',
+        'On successful completion, CodeSprint Labs will issue a Certificate of Completion.',
+        'Any work produced during the internship using the resources of CodeSprint Labs shall belong to CodeSprint Labs, unless agreed otherwise in writing.',
     ]);
 
-    doc.spacer(4);
-    doc.text(`Please confirm your acceptance of this offer by signing and returning a copy of this letter by ${start}.`, { align: 'justify', gap: 6 });
-    doc.text('We look forward to your joining and wish you a productive and enriching internship experience.', { gap: 14 });
-    doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('CodeSprint Labs', { size: 12, bold: true, gap: 0 });
-    doc.text('Human Resources Department', { gap: 8 });
+    doc.spacer(2);
+    doc.text(`Please confirm your acceptance by signing the acknowledgement below and returning a copy of this letter by ${start}.`, { align: 'justify', gap: 6 });
+    doc.text('We look forward to welcoming you to CodeSprint Labs and wish you a productive internship.', { align: 'justify', gap: 20 });
+    doc.text('For CodeSprint Labs', { gap: 34 });
+    doc.text('Authorised Signatory', { bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
 
-    doc.rule();
-    doc.heading('ACCEPTANCE', 12);
+    doc.rule(undefined, 0.8, 6);
+    doc.text('ACCEPTANCE BY THE INTERN', { bold: true, gap: 4 });
     doc.text(
-        `I, ${name}, hereby accept the above offer for the position of ${title} at CodeSprint Labs under the terms and conditions mentioned in this letter.`,
-        { gap: 0 }
+        `I, ${name}, accept the internship offered by CodeSprint Labs on the terms and conditions stated above.`,
+        { align: 'justify', gap: 0 }
     );
-    doc.signatures('Signature', 'Date');
+    doc.signatures('Signature of Intern', 'Date');
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
 }
 
 export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
-    const doc = new PdfDoc();
-    const name = e.studentName || 'Intern';
+    const doc = new PdfDoc({ serif: true });
+    const name = e.studentName || 'the Intern';
+    const college = e.studentCollege || 'The Student’s College';
+    const field = e.internshipDomain || e.internshipTitle || 'technology';
+    const duration = e.internshipDuration || 'the agreed period';
+    const effective = fmt(e.approvedAt || new Date());
+    const start = fmt(e.startDate, 'the agreed start date');
+    const end = fmt(e.endDate, 'the completion of the Internship');
+    const mode = e.internshipType || e.internshipLocation || 'as per the working mode of the Organisation';
 
-    doc.letterhead();
-    doc.text(`Date: ${fmt(e.approvedAt || new Date())}`, { gap: 0 });
-    doc.text(`Ref No: ${refNo(e)}`, { gap: 12 });
+    const idbits: string[] = [];
+    if (e.studentCourse) idbits.push(e.studentCourse);
+    if (e.studentEnrollmentNo) idbits.push(`Enrollment No. ${e.studentEnrollmentNo}`);
+    if (e.studentPhone) idbits.push(`Mobile: ${e.studentPhone}`);
+    if (e.studentEmail) idbits.push(`Email: ${e.studentEmail}`);
+    const idStr = idbits.length ? ` (${idbits.join('; ')})` : '';
 
-    doc.text('MEMORANDUM OF UNDERSTANDING (MOU)', { size: 14, bold: true, align: 'center', underline: true, gap: 10 });
-    doc.text(`This Memorandum of Understanding is entered into on ${fmt(e.approvedAt || new Date())} between:`, { align: 'justify', gap: 8 });
+    const shortCollege = college.length > 42 ? college.slice(0, 40).trim() + '…' : college;
+    doc.setPageFooter(`MOU for the Internship of ${name} — ${shortCollege} and CodeSprint Labs`);
 
-    doc.box('Party 1 - Organization', [
-        ['Name', 'CodeSprint Labs'],
-        ['Address', 'Ahmedabad, Gujarat, India'],
-        ['Email', 'codesprintlabs@gmail.com'],
-        ['Phone', '+91-8160901481'],
-    ]);
-    doc.box('Party 2 - Intern', [
-        ['Name', name],
-        ['Email', e.studentEmail || '-'],
-        ...(e.studentPhone ? [['Phone', e.studentPhone] as [string, string]] : []),
-        ...(e.studentCollege ? [['College', e.studentCollege] as [string, string]] : []),
-        ...(e.studentCourse ? [['Course', e.studentCourse] as [string, string]] : []),
-        ...(e.studentEnrollmentNo ? [['Enrollment No', e.studentEnrollmentNo] as [string, string]] : []),
-    ]);
-    doc.box('Internship Details', [
-        ['Program', e.internshipTitle || '-'],
-        ['Domain', e.internshipDomain || '-'],
-        ['Duration', e.internshipDuration || '-'],
-        ['Start Date', fmt(e.startDate, 'To be confirmed')],
-        ['End Date', fmt(e.endDate)],
-    ]);
+    // Title block
+    doc.text('MEMORANDUM OF UNDERSTANDING', { size: 16, bold: true, align: 'center', gap: 3 });
+    doc.text('BETWEEN', { size: 10.5, italic: true, align: 'center', gap: 2 });
+    doc.text(college.toUpperCase(), { size: 12, bold: true, align: 'center', gap: 2 });
+    doc.text('AND', { size: 10.5, italic: true, align: 'center', gap: 2 });
+    doc.text('CODESPRINT LABS, AHMEDABAD', { size: 12, bold: true, align: 'center', gap: 4 });
+    doc.text(`for the Internship of ${name}${e.internshipDomain ? ` in the field of ${e.internshipDomain}` : ''}`, { size: 10.5, italic: true, align: 'center', gap: 4 });
+    doc.rule(NAVY, 1.2, 6);
 
-    doc.heading('Terms and Conditions:', 11);
-    doc.numbered([
-        'The intern agrees to complete all assigned tasks diligently and on time during the internship period.',
-        'CodeSprint Labs agrees to provide structured learning, mentorship, and task reviews throughout the program.',
-        'The intern will maintain confidentiality of any proprietary information shared during the program.',
-        'Upon successful completion, CodeSprint Labs will issue an Internship Completion Certificate.',
-        'This MOU is non-transferable and applies solely to the intern named above.',
-    ]);
+    doc.text(`This Memorandum of Understanding (the “MOU”) is made and executed at Ahmedabad on ${effective} (the “Effective Date”),`, { align: 'justify', gap: 6 });
+    doc.text('BY AND BETWEEN', { bold: true, align: 'center', gap: 6 });
+    doc.text(`${college}, an educational institution committed to providing its students with practical and industry-oriented exposure, acting through its authorised signatory (hereinafter referred to as the “College”) of the FIRST PART;`, { align: 'justify', gap: 4 });
+    doc.text('AND', { bold: true, align: 'center', gap: 6 });
+    doc.text('CODESPRINT LABS, having its office at Ahmedabad, Gujarat, India, engaged in software development, technology services and structured, mentor-led internships, acting through its authorised representative (hereinafter referred to as the “Organisation”) of the SECOND PART.', { align: 'justify', gap: 4 });
+    doc.text('The College and the Organisation are hereinafter individually referred to as a “Party” and collectively as the “Parties”.', { align: 'justify', gap: 8 });
 
-    doc.spacer(4);
-    doc.rule();
-    doc.heading('SIGNATURES', 12);
-    doc.signatures('For CodeSprint Labs - Authorized Signatory', `Intern - ${name}`);
-    doc.spacer(10);
-    doc.text(`Date: ${fmt(new Date())}`, { gap: 0 });
+    doc.text('WHEREAS:', { bold: true, gap: 4 });
+    doc.clause('(A)', 'The College is engaged in imparting education and is committed to providing its students with practical and industry-oriented exposure as part of their academic development;', { hang: 28 });
+    doc.clause('(B)', 'The Organisation is engaged, inter alia, in software development, training and technology services, and provides structured, mentor-led internships to students;', { hang: 28 });
+    doc.clause('(C)', `${name}, a bonafide student of the College, has applied for an internship with the Organisation in the field of ${field}, and the Organisation has agreed to offer the said internship;`, { hang: 28 });
+    doc.clause('(D)', 'The Parties wish to record the terms and conditions governing the said internship in this MOU;', { hang: 28, gap: 6 });
+    doc.text('NOW, THEREFORE, THIS MOU WITNESSETH that, in consideration of the mutual covenants and understandings set out herein, the Parties hereby agree as follows:', { align: 'justify', gap: 4 });
+
+    const articles: [string, [string, string][]][] = [
+        ['ARTICLE 1 — DEFINITIONS AND INTERPRETATION', [
+            ['1.1', `“Intern” means ${name}, a bonafide student of the College${idStr};`],
+            ['1.2', '“Internship” means the internship, training and practical exposure offered by the Organisation to the Intern under this MOU;'],
+            ['1.3', '“Confidential Information” means all information, data, documents, code, software, methods and materials of the Organisation, in any form, that the Intern or the College receives or comes to know in connection with this MOU.'],
+        ]],
+        ['ARTICLE 2 — OBJECTIVES', [
+            ['2.1', `To provide the Intern with hands-on exposure to ${field} in a real working environment.`],
+            ['2.2', 'To bridge the gap between academic learning and professional practice.'],
+            ['2.3', 'To enable the Intern to apply classroom learning to practical work under expert guidance.'],
+        ]],
+        ['ARTICLE 3 — SCOPE OF THE MOU', [
+            ['3.1', 'This MOU is limited to the Internship of the Intern named in Article 1 only. It does not cover any other student or any other activity between the Parties.'],
+            ['3.2', `The Intern may be assigned work related to ${field}, as decided by the Organisation.`],
+            ['3.3', 'Any internship of another student, or any other collaboration between the Parties, shall require a separate written agreement.'],
+        ]],
+        ['ARTICLE 4 — INTERNSHIP DETAILS', [
+            ['4.1', `The Internship shall be in the field of ${field} for a duration of ${duration}, expected to run from ${start} to ${end}.`],
+            ['4.2', `The Internship shall be conducted ${mode}, as per the schedule and guidelines of the Organisation.`],
+            ['4.3', 'The Organisation shall maintain a record of the Intern’s participation and, on successful completion, shall issue a certificate of completion stating the work done.'],
+        ]],
+        ['ARTICLE 5 — OBLIGATIONS OF THE COLLEGE', [
+            ['5.1', 'To confirm that the Intern is a bonafide student of the College for the whole period of the Internship.'],
+            ['5.2', 'To brief the Intern, before joining, on the discipline, conduct and confidentiality required under this MOU.'],
+            ['5.3', 'To grant attendance and academic consideration to the Intern on submission of the participation record issued by the Organisation.'],
+            ['5.4', 'To ensure that the Intern completes all academic work and assessments missed during the internship period.'],
+        ]],
+        ['ARTICLE 6 — OBLIGATIONS OF THE ORGANISATION', [
+            ['6.1', 'To assign a mentor or supervisor to guide and supervise the Intern.'],
+            ['6.2', 'To assign work to the Intern that is suited to the Intern’s academic level.'],
+            ['6.3', 'To provide a safe working and learning environment to the Intern during the internship.'],
+            ['6.4', 'To inform the College in writing of any misconduct, prolonged absence or discontinuation of the Intern.'],
+        ]],
+        ['ARTICLE 7 — CODE OF CONDUCT OF THE INTERN', [
+            ['7.1', 'The Intern shall follow the rules, timings, security procedures and lawful instructions of the Organisation.'],
+            ['7.2', 'The Organisation may suspend or end the Internship of the Intern, and shall inform the College of the same in writing.'],
+        ]],
+        ['ARTICLE 8 — CONFIDENTIALITY AND DATA PROTECTION', [
+            ['8.1', 'The College and the Intern shall keep all Confidential Information strictly confidential and shall not copy, record, store, share, publish or post any part of it, during or after the internship.'],
+            ['8.2', 'The Intern shall not remove any document, device, storage media or data from the premises or systems of the Organisation.'],
+            ['8.3', 'The Parties shall comply with all applicable laws, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, in respect of any data handled under this MOU.'],
+            ['8.4', 'The obligations under this Article shall survive the expiry or termination of this MOU.'],
+        ]],
+        ['ARTICLE 9 — INTELLECTUAL PROPERTY', [
+            ['9.1', 'Each Party shall remain the owner of its own intellectual property, data and materials.'],
+            ['9.2', 'Any tool, report or material prepared by the Intern using the resources or information of the Organisation shall belong to the Organisation, unless agreed otherwise in writing.'],
+        ]],
+        ['ARTICLE 10 — FINANCIAL ARRANGEMENTS', [
+            ['10.1', 'This MOU is non-commercial in nature. No training fee or internship fee of any kind shall be charged for the Internship.'],
+            ['10.2', 'No stipend shall be payable to the Intern unless the Organisation decides otherwise in writing.'],
+            ['10.3', 'The College shall not bear any cost, expense or financial liability of any kind in respect of the Internship or this MOU.'],
+        ]],
+        ['ARTICLE 11 — LIABILITY', [
+            ['11.1', 'Neither Party shall be liable to the other for any indirect or consequential loss arising out of this MOU.'],
+            ['11.2', 'The Intern shall travel to and from the premises of the Organisation at the Intern’s own risk and cost.'],
+        ]],
+        ['ARTICLE 13 — TERM', [
+            ['13.1', 'This MOU shall come into force on the Effective Date and shall remain valid until the Intern completes the Internship and the certificate of completion is issued, unless terminated earlier under Article 14.'],
+        ]],
+        ['ARTICLE 14 — TERMINATION', [
+            ['14.1', 'Either Party may terminate this MOU by giving seven (7) days’ prior written notice to the other Party.'],
+            ['14.2', 'The Organisation may terminate this MOU with immediate effect in the event of misconduct, breach of confidentiality or breach of any law by the Intern.'],
+        ]],
+        ['ARTICLE 15 — GOVERNING LAW AND DISPUTE RESOLUTION', [
+            ['15.1', 'Any dispute arising out of this MOU shall first be resolved amicably through mutual discussion between the Parties within thirty (30) days.'],
+            ['15.2', 'This MOU shall be governed by the laws of India, and the courts at Ahmedabad, Gujarat shall have exclusive jurisdiction.'],
+        ]],
+        ['ARTICLE 16 — MISCELLANEOUS', [
+            ['16.1', 'This MOU does not create any partnership, joint venture, agency or employment relationship between the Parties, or between the Organisation and the Intern.'],
+            ['16.2', 'Any amendment to this MOU shall be valid only if made in writing and signed by the authorised representatives of both Parties.'],
+            ['16.3', 'If any provision of this MOU is held invalid, the remaining provisions shall continue in full force and effect.'],
+            ['16.4', 'This MOU constitutes the entire understanding between the Parties on its subject matter and supersedes all prior discussions.'],
+        ]],
+    ];
+    const renderArticle = ([h, items]: [string, [string, string][]]) => {
+        doc.articleHeading(h);
+        for (const [n, t] of items) doc.clause(n, t, { hang: n.length > 3 ? 34 : 28 });
+    };
+    // Articles 1–11, then Article 12 (coordinators table), then 13–16 — keeps numeric order.
+    const splitAt = articles.findIndex(([h]) => h.startsWith('ARTICLE 13'));
+    articles.slice(0, splitAt).forEach(renderArticle);
+
+    doc.articleHeading('ARTICLE 12 — COORDINATORS');
+    doc.clause('12.1', 'The Parties nominate the following Coordinators to manage the day-to-day working of the Internship:', { hang: 34, gap: 6 });
+    doc.table([86, 196, 201], [
+        ['', 'For the College', 'For the Organisation'],
+        ['Name', '(College representative)', 'Authorised Signatory'],
+        ['Entity', college, 'CodeSprint Labs, Ahmedabad'],
+        ['Contact', '(As per College records)', 'codesprintlabs@gmail.com  |  +91-8160901481'],
+    ], { header: true, boldFirstCol: true });
+
+    articles.slice(splitAt).forEach(renderArticle);
+
+    // Execution
+    doc.articleHeading('IN WITNESS WHEREOF');
+    doc.text('the Parties hereto have set their respective hands on this MOU through their authorised representatives, on the day, month and year first written above at Ahmedabad.', { align: 'justify', gap: 10 });
+    doc.signatureColumns(
+        ['SIGNED AND DELIVERED', 'for and on behalf of', college.toUpperCase()], '',
+        ['(Name & Designation)', 'Place: Ahmedabad', `Date: ${effective}`],
+        ['SIGNED AND DELIVERED', 'for and on behalf of', 'CODESPRINT LABS'], '',
+        ['Authorised Signatory', 'Place: Ahmedabad', `Date: ${effective}`]
+    );
+
+    doc.articleHeading('ACKNOWLEDGEMENT BY THE INTERN');
+    doc.text(`I, ${name}, have read and understood this MOU, and I agree to abide by its terms, especially the confidentiality and code of conduct provisions.`, { align: 'justify', gap: 2 });
+    doc.signatures(`${name} (Intern)`, 'Date');
 
     doc.footer([
         'This is a computer-generated document issued by CodeSprint Labs.',
