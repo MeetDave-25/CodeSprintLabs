@@ -43,7 +43,7 @@ export function DashboardCard({ className }: { className?: string }) {
                 <div>
                     <div className="text-xs text-white/50">Web Development · Week 3 of 8</div>
                     <div className="mt-1 flex items-end justify-between">
-                        <div className="text-2xl font-semibold tracking-[-0.02em]">Good morning, Aarav</div>
+                        <div className="text-2xl font-semibold tracking-[-0.02em]">Good morning, Meet</div>
                         <div className="text-sm text-white/60">62%</div>
                     </div>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
