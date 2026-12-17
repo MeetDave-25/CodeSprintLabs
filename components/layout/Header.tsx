@@ -12,6 +12,7 @@ import { cn, getInitials } from '@/lib/utils';
 const navLinks = [
     { href: '/internships', label: 'Internships' },
     { href: '/courses', label: 'Courses' },
+    { href: '/programs', label: 'Workshops & FDP' },
     { href: '/verify-certificate', label: 'Verify certificate' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },

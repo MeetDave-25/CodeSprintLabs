@@ -18,6 +18,7 @@ import {
     UsersRound,
     ShieldCheck,
     BarChart2,
+    Presentation,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
@@ -45,6 +46,7 @@ const sections: NavSection[] = [
             { href: '/admin/tasks', label: 'Task Library', icon: CheckCircle },
             { href: '/admin/submissions', label: 'Submissions', icon: FileText },
             { href: '/admin/courses', label: 'Courses', icon: GraduationCap },
+            { href: '/admin/programs', label: 'Workshops & FDP', icon: Presentation },
         ],
     },
     {
