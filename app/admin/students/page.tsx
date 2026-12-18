@@ -15,13 +15,22 @@ interface Student {
     name: string;
     email: string;
     phone?: string;
-    created_at: string;
+    createdAt?: string;
+    created_at?: string;
     enrolledInternships?: string[];
     coursesEnrolled?: number;
     coursesCompleted?: number;
     tasksCompleted?: number;
     totalPoints?: number;
     status: 'active' | 'inactive' | 'blocked';
+}
+
+function formatJoined(s: Student): string {
+    const raw = s.createdAt || s.created_at;
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 interface Stats {
@@ -48,6 +57,19 @@ export default function AdminStudentsPage() {
         fetchStudents();
         fetchStats();
     }, [statusFilter, internshipFilter, searchQuery]);
+
+    // Lock background scroll and allow Escape to close while the detail sheet is open.
+    useEffect(() => {
+        if (!selectedStudent) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedStudent(null); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = prev;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [selectedStudent]);
 
     const fetchStudents = async () => {
         try {
@@ -353,48 +375,64 @@ export default function AdminStudentsPage() {
 
             {/* Student Detail Modal */}
             {selectedStudent && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                <div
+                    className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm sm:p-4"
+                    onClick={() => setSelectedStudent(null)}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`${selectedStudent.name} details`}
+                >
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="max-w-2xl w-full"
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        onClick={(e) => e.stopPropagation()}
+                        data-lenis-prevent
+                        className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border border-white/10 bg-[#111111] shadow-2xl"
                     >
-                        <Card>
-                            <CardHeader>
-                                <div className="flex items-center justify-between">
-                                    <CardTitle>{selectedStudent.name}</CardTitle>
-                                    <button onClick={() => setSelectedStudent(null)} className="text-gray-400 hover:text-white">
-                                        <X size={20} />
-                                    </button>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div>
+                        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/10 bg-[#111111] px-5 py-4 sm:px-6">
+                            <div className="min-w-0">
+                                <h3 className="text-lg font-semibold text-white break-words">{selectedStudent.name}</h3>
+                                <p className="text-sm text-gray-400 break-all">{selectedStudent.email}</p>
+                            </div>
+                            <button
+                                onClick={() => setSelectedStudent(null)}
+                                className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="space-y-5 px-5 py-5 sm:px-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="min-w-0">
                                         <div className="text-sm text-gray-400 mb-1">Email</div>
-                                        <div className="flex items-center gap-2">
-                                            <Mail size={16} className="text-brand-400" />
-                                            {selectedStudent.email}
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <Mail size={16} className="shrink-0 text-brand-400" />
+                                            <span className="break-all">{selectedStudent.email}</span>
                                         </div>
                                     </div>
                                     <div>
                                         <div className="text-sm text-gray-400 mb-1">Phone</div>
                                         <div className="flex items-center gap-2">
-                                            <Phone size={16} className="text-brand-400" />
-                                            {selectedStudent.phone || 'Not provided'}
+                                            <Phone size={16} className="shrink-0 text-brand-400" />
+                                            {selectedStudent.phone ? (
+                                                <a href={`tel:${selectedStudent.phone}`} className="hover:text-brand-300">{selectedStudent.phone}</a>
+                                            ) : (
+                                                <span className="text-gray-500">Not provided</span>
+                                            )}
                                         </div>
                                     </div>
                                     <div>
                                         <div className="text-sm text-gray-400 mb-1">Joined Date</div>
                                         <div className="flex items-center gap-2">
-                                            <Calendar size={16} className="text-brand-400" />
-                                            {new Date(selectedStudent.created_at).toLocaleDateString()}
+                                            <Calendar size={16} className="shrink-0 text-brand-400" />
+                                            {formatJoined(selectedStudent)}
                                         </div>
                                     </div>
                                     <div>
                                         <div className="text-sm text-gray-400 mb-1">Total Points</div>
                                         <div className="flex items-center gap-2">
-                                            <Award size={16} className="text-brand-400" />
+                                            <Award size={16} className="shrink-0 text-brand-400" />
                                             {selectedStudent.totalPoints || 0}
                                         </div>
                                     </div>
@@ -415,18 +453,18 @@ export default function AdminStudentsPage() {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
+                                <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-white/10">
                                     <div className="text-center">
-                                        <div className="text-2xl font-bold text-brand-400">{selectedStudent.coursesEnrolled || 0}</div>
-                                        <div className="text-sm text-gray-400">Courses Enrolled</div>
+                                        <div className="text-xl sm:text-2xl font-bold text-brand-400">{selectedStudent.coursesEnrolled || 0}</div>
+                                        <div className="text-xs sm:text-sm text-gray-400">Courses Enrolled</div>
                                     </div>
                                     <div className="text-center">
-                                        <div className="text-2xl font-bold text-green-400">{selectedStudent.coursesCompleted || 0}</div>
-                                        <div className="text-sm text-gray-400">Courses Completed</div>
+                                        <div className="text-xl sm:text-2xl font-bold text-green-400">{selectedStudent.coursesCompleted || 0}</div>
+                                        <div className="text-xs sm:text-sm text-gray-400">Courses Completed</div>
                                     </div>
                                     <div className="text-center">
-                                        <div className="text-2xl font-bold text-yellow-400">{selectedStudent.tasksCompleted || 0}</div>
-                                        <div className="text-sm text-gray-400">Tasks Completed</div>
+                                        <div className="text-xl sm:text-2xl font-bold text-yellow-400">{selectedStudent.tasksCompleted || 0}</div>
+                                        <div className="text-xs sm:text-sm text-gray-400">Tasks Completed</div>
                                     </div>
                                 </div>
 
@@ -450,8 +488,7 @@ export default function AdminStudentsPage() {
                                         </Button>
                                     </div>
                                 </div>
-                            </CardContent>
-                        </Card>
+                        </div>
                     </motion.div>
                 </div>
             )}

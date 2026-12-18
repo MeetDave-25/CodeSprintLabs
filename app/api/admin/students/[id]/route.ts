@@ -16,7 +16,7 @@ export async function GET(
         }
 
         const users = await sql`
-            SELECT id, name, email, role, avatar, status,
+            SELECT id, name, email, role, avatar, status, phone,
                 "totalPoints", "tasksCompleted", "coursesCompleted", created_at as "createdAt"
             FROM users
             WHERE id = ${params.id} AND role = 'student'
