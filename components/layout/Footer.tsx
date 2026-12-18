@@ -12,6 +12,7 @@ const columns = [
         title: 'Services',
         links: [
             { label: 'IT Services', href: '/services' },
+            { label: 'Our work', href: '/projects' },
             { label: 'Start a project', href: '/services#enquiry' },
             { label: 'Workshops & FDP', href: '/programs' },
         ],

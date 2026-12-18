@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
 
     const rows = await sql`SELECT "resumePath" FROM users WHERE id::text = ${String(authUser.id)} LIMIT 1`;
     const id = fileIdFromPath(rows[0]?.resumePath);
-    const file = id ? await loadStoredFile(id) : null;
+    const file = id ? await loadStoredFile(id, 'resume') : null;
     if (!file) return NextResponse.json({ message: 'No uploaded resume' }, { status: 404 });
     return fileResponse(file, request.nextUrl.searchParams.get('download') === '1');
 }

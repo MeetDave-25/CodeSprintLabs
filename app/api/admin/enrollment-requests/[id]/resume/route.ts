@@ -29,7 +29,7 @@ export async function GET(
         const r = rows[0];
         const fileId = fileIdFromPath(r.resumePath);
         if (fileId) {
-            const file = await loadStoredFile(fileId);
+            const file = await loadStoredFile(fileId, 'resume');
             if (file) return fileResponse(file, true);
         }
         const url = r.resumeGoogleDriveUrl || r.resumeCloudinaryUrl;

@@ -12,6 +12,7 @@ import {
     FolderKanban,
     GitBranch,
     Github,
+    Globe,
     Pencil,
     Plus,
     RefreshCw,
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
+import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import type { Timeline } from '@/lib/internship-timeline';
 
@@ -130,6 +132,7 @@ const emptyDraft = (): Draft => ({
 });
 
 export default function InternshipWorkspace({ internshipId }: { internshipId: string }) {
+    const router = useRouter();
     const [tab, setTab] = useState<'projects' | 'progress'>('projects');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -220,6 +223,15 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
             await load();
         } catch (e: any) {
             alert(e?.response?.data?.message || 'Could not delete the project.');
+        }
+    };
+
+    const publishToWebsite = async (p: Project) => {
+        try {
+            const res = await api.post('/admin/portfolio', { fromInternshipProject: p.id });
+            router.push(`/admin/portfolio?edit=${res.data.data.id}`);
+        } catch (e: any) {
+            alert(e?.response?.data?.message || 'Could not create the portfolio entry.');
         }
     };
 
@@ -324,6 +336,9 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                     <h3 className="mt-2 truncate text-lg font-semibold">{p.title}</h3>
                                                 </div>
                                                 <div className="flex shrink-0 gap-1">
+                                                    <button onClick={() => publishToWebsite(p)} className="rounded-md p-1.5 text-gray-400 hover:bg-white/10 hover:text-brand-300" aria-label="Publish to website" title="Show on the public Our Work page">
+                                                        <Globe size={15} />
+                                                    </button>
                                                     <button onClick={() => openEdit(p)} className="rounded-md p-1.5 text-gray-400 hover:bg-white/10 hover:text-white" aria-label="Edit project">
                                                         <Pencil size={15} />
                                                     </button>

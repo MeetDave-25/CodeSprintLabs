@@ -66,6 +66,33 @@ function safeName(name: string) {
     return name.replace(/[^\w.\- ()]+/g, '_').slice(0, 120) || 'resume';
 }
 
+/** Images up to 3 MB (portfolio covers). Checked by magic bytes. */
+export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+
+export function checkImage(bytes: Uint8Array): { mime: string } | { error: string } {
+    if (bytes.length === 0) return { error: 'The file is empty' };
+    if (bytes.length > MAX_IMAGE_BYTES) return { error: 'Image must be 3 MB or smaller' };
+    const b = bytes;
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { mime: 'image/png' };
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { mime: 'image/jpeg' };
+    if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
+        return { mime: 'image/webp' };
+    }
+    return { error: 'Image must be a PNG, JPG or WebP file' };
+}
+
+/** Stores a public portfolio image and returns the URL it is served from. */
+export async function savePublicImage(userId: string, name: string, bytes: Uint8Array, mime: string) {
+    await ensureStoredFilesSchema();
+    const id = randomUUID();
+    await sql`
+        INSERT INTO stored_files (id, "userId", kind, "originalName", "mimeType", size, data)
+        VALUES (${id}, ${userId}, 'portfolio-image', ${safeName(name)}, ${mime}, ${bytes.length},
+                ${Buffer.from(bytes).toString('base64')})
+    `;
+    return `/api/public/files/${id}`;
+}
+
 /** Stores a resume and returns its `db:<id>` path. */
 export async function saveResume(userId: string, name: string, bytes: Uint8Array, mime: string) {
     await ensureStoredFilesSchema();
@@ -79,9 +106,13 @@ export async function saveResume(userId: string, name: string, bytes: Uint8Array
     return { path: `${DB_FILE_PREFIX}${id}`, originalName };
 }
 
-export async function loadStoredFile(id: string) {
+export async function loadStoredFile(id: string, kind?: string) {
     await ensureStoredFilesSchema();
-    const rows = await sql`SELECT * FROM stored_files WHERE id = ${id} LIMIT 1`;
+    const rows = await sql`
+        SELECT * FROM stored_files
+        WHERE id = ${id} AND (${kind ?? null}::text IS NULL OR kind = ${kind ?? null}::text)
+        LIMIT 1
+    `;
     if (rows.length === 0) return null;
     const r = rows[0];
     return {
