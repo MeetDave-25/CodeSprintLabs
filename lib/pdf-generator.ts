@@ -70,16 +70,22 @@ function resFor(f: Font): string {
     return f.bold ? 'F2' : 'F1';
 }
 
+// Typographic characters mapped to their WinAnsiEncoding codes (the fonts use /WinAnsiEncoding),
+// so documents keep real dashes, curly quotes and ellipses instead of ASCII stand-ins.
+const WINANSI: Record<string, string> = {
+    '—': '\x97', '–': '\x96', '‘': '\x91', '’': '\x92',
+    '“': '\x93', '”': '\x94', '…': '\x85', '•': '\x95',
+};
+// Approximate widths (1/1000 em) for those codes; close for both Times and Helvetica.
+const WINANSI_WIDTH: Record<number, number> = { 0x97: 1000, 0x96: 520, 0x91: 300, 0x92: 300, 0x93: 420, 0x94: 420, 0x85: 1000, 0x95: 350 };
+
 function clean(s: string): string {
     return String(s ?? '')
-        .replace(/[–—]/g, '-')
-        .replace(/[‘’]/g, "'")
-        .replace(/[“”]/g, '"')
-        .replace(/•/g, '-')
+        .replace(/[—–‘’“”…•]/g, (c) => WINANSI[c])
         .replace(/€/g, 'EUR')
         .replace(/ /g, ' ')
         .replace(/[\r\n\t]+/g, ' ')
-        .replace(/[^\x20-\x7E\xA1-\xFF]/g, '?');
+        .replace(/[^\x20-\x7E\x85\x91-\x97\xA1-\xFF]/g, '?');
 }
 
 function esc(s: string): string {
@@ -95,7 +101,7 @@ function measure(s: string, size: number, f: Font): number {
     let w = 0;
     for (let i = 0; i < s.length; i++) {
         const c = s.charCodeAt(i);
-        w += c >= 32 && c <= 126 ? table[c - 32] : table[0];
+        w += c >= 32 && c <= 126 ? table[c - 32] : WINANSI_WIDTH[c] ?? table[0];
     }
     return (w * size) / 1000;
 }
@@ -438,6 +444,28 @@ export class PdfDoc {
         this.y = Math.min(yL, yR) - 12;
     }
 
+    /** "IN THE PRESENCE OF WITNESSES" block: two numbered columns with signature, name and address lines. */
+    witnesses() {
+        const colW = (this.cw - 30) / 2;
+        this.ensure(130);
+        this.spacer(4);
+        this.text('IN THE PRESENCE OF WITNESSES:', { size: 10.5, bold: true, gap: 4 });
+        const startY = this.y;
+        const blank = '_________________________________';
+        const drawCol = (x: number, n: string) => {
+            let y = startY;
+            y -= 15; this.put(n, x, y, 10.5, { bold: true, family: this.family }, INK);
+            y -= 34; this.put(blank, x, y, 10, { family: this.family }, INK);
+            y -= 13; this.put('Signature', x, y, 9, { italic: true, family: this.family }, MUTED);
+            y -= 18; this.put('Name: ___________________________', x, y, 10, { family: this.family }, INK);
+            y -= 18; this.put('Address: _________________________', x, y, 10, { family: this.family }, INK);
+            return y;
+        };
+        const yL = drawCol(MARGIN, '1.');
+        const yR = drawCol(MARGIN + colW + 30, '2.');
+        this.y = Math.min(yL, yR) - 12;
+    }
+
     /** Centered brand header used at the top of the first page (sans/brand style). */
     letterhead() {
         this.text('CodeSprint Labs', { size: 28, bold: true, color: CYAN, align: 'center', gap: 0 });
@@ -476,7 +504,7 @@ export class PdfDoc {
         let left = clean(cfg.left);
         const maxLeft = this.cw / 2 - 20;
         while (left.length > 4 && measure(left, 8, { italic: true, family: this.family }) > maxLeft) left = left.slice(0, -2);
-        if (left !== clean(cfg.left)) left = left.replace(/\s+\S*$/, '') + '…';
+        if (left !== clean(cfg.left)) left = left.replace(/\s+\S*$/, '') + WINANSI['\u2026'];
         out.push(this.emit(left, MARGIN, y, 8, { italic: true, family: this.family }, MUTED));
         const mid = `Page ${page} of ${total}`;
         out.push(this.emit(mid, (this.pw - measure(mid, 8, { family: this.family })) / 2, y, 8, { family: this.family }, MUTED));
