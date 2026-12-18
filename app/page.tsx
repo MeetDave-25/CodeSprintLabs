@@ -7,6 +7,7 @@ import Story from '@/components/home/Story';
 import HeroIntro from '@/components/home/HeroIntro';
 import { ClosingCTA, Features, Founder, Stats, Ticker, Tracks, Verify } from '@/components/home/HomeSections';
 import { Services } from '@/components/home/Services';
+import LiveLab from '@/components/home/LiveLab';
 import { publicService } from '@/lib/services';
 import { Course } from '@/types';
 
@@ -63,6 +64,7 @@ export default function HomePage() {
             <Ticker items={(stats?.domains ?? []).map((d) => d.name)} />
             <Stats stats={displayStats} />
             <Services />
+            <LiveLab />
             <Story />
             <Features />
             <Tracks domains={stats?.domains ?? []} courses={featuredCourses} />

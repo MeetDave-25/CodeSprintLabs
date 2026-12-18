@@ -341,6 +341,11 @@
   animation: pulse-glow 2.4s ease-in-out infinite;
 }
 
+@keyframes hb-scan {
+  from { left: -6rem; }
+  to { left: 100%; }
+}
+
 /* ==========================================================================
    Accessibility: respect reduced motion
    ========================================================================== */
