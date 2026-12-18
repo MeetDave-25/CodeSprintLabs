@@ -266,9 +266,6 @@ export function Founder() {
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-cream-muted">Founder & CEO</div>
                         <div className="mt-1 text-[28px] font-bold tracking-[-0.03em] text-ink-950">{FOUNDER.name}</div>
                         <p className="mt-1.5 text-[15px] leading-relaxed text-cream-muted">{FOUNDER.role}</p>
-                        <a href={FOUNDER.portfolio} target="_blank" rel="noopener noreferrer" className="group mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-950 underline underline-offset-4">
-                            Read his story <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                        </a>
                     </div>
                 </FadeIn>
             </div>

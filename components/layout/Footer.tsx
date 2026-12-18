@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FACILITY, FOUNDER } from '@/components/home/facility';
+import { FACILITY } from '@/components/home/facility';
 import { Brand } from '@/components/layout/Header';
 import { cn } from '@/lib/utils';
 
@@ -30,7 +30,6 @@ const columns = [
             { label: 'About', href: '/about' },
             { label: 'Contact', href: '/contact' },
             { label: 'FAQ', href: '/faq' },
-            { label: 'Founder', href: FOUNDER.portfolio, external: true },
         ],
     },
     {
@@ -75,11 +74,7 @@ const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) 
                                 <ul className="mt-4 space-y-3">
                                     {col.links.map((l) => (
                                         <li key={l.label}>
-                                            {'external' in l && l.external ? (
-                                                <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-sm text-white/70 transition-colors hover:text-white">{l.label}</a>
-                                            ) : (
-                                                <Link href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">{l.label}</Link>
-                                            )}
+                                            <Link href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">{l.label}</Link>
                                         </li>
                                     ))}
                                 </ul>

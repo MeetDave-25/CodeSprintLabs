@@ -15,5 +15,4 @@ export const FACILITY = {
 export const FOUNDER = {
     name: 'Parth D. Joshi',
     role: 'Founder & CEO of CodeSprint Labs',
-    portfolio: 'https://parth-joshi-portfolio.vercel.app/',
 };
