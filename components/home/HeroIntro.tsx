@@ -55,8 +55,9 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
                         </span>
                     </h1>
 
-                    <p className="mt-5 max-w-md text-[17px] leading-relaxed text-cream-muted md:text-[18px]">
-                        CodeSprint Labs is an IT company building websites, SaaS products, custom AI (generative &amp; agentic), Shopify stores and mobile apps — and training the next generation of developers through internships, courses, workshops and FDP.
+                    <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-cream-muted md:text-[18px]">
+                        CodeSprint Labs is an IT company building websites, SaaS products, custom AI (generative &amp; agentic), AI-generated brand content, Shopify stores and mobile apps. We are also a{' '}
+                        <span className="font-medium text-ink-950">knowledge &amp; skill development partner</span> — training the next generation of developers through internships, courses, workshops and FDP.
                     </p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-3">

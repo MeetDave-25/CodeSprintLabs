@@ -62,7 +62,7 @@ export default function ServicesPage() {
                         </h1>
                         <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-cream-muted md:text-[18px]">
                             CodeSprint Labs is an IT company in Ahmedabad. We design and build websites, SaaS products, custom AI solutions (generative and
-                            agentic AI), Shopify stores, custom software and mobile apps for businesses, startups and founders — and we train the next generation of developers through our
+                            agentic AI), AI-generated images, video and audio for your brand, Shopify stores, custom software and mobile apps for businesses, startups and founders — and we train the next generation of developers through our
                             internships, courses, workshops and FDP.
                         </p>
                         <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -86,7 +86,7 @@ export default function ServicesPage() {
             {/* Services grid */}
             <section className="pb-24">
                 <div className={container}>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-flow-row-dense gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {SITE_SERVICES.map((s, i) => (
                             <ServiceCard key={s.slug} service={s} index={i} detailed />
                         ))}

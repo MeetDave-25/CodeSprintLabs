@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Globe, ShoppingCart, Code2, Smartphone, PenTool, TrendingUp, Layers, Sparkles, Bot, ArrowUpRight, Check } from 'lucide-react';
+import { Globe, ShoppingCart, Code2, Smartphone, PenTool, TrendingUp, Layers, Sparkles, Bot, WandSparkles, Image as ImageIcon, Video, AudioLines, ArrowUpRight, Check } from 'lucide-react';
 import { SITE_SERVICES, type SiteService } from '@/lib/site-services';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +19,56 @@ const ICONS = {
     layers: Layers,
     sparkles: Sparkles,
     bot: Bot,
+    wand: WandSparkles,
 } as const;
+
+const MEDIA = [
+    { label: 'Image', icon: ImageIcon },
+    { label: 'Video', icon: Video },
+    { label: 'Audio', icon: AudioLines },
+];
+
+function FeaturedServiceCard({ service, index }: { service: SiteService; index: number }) {
+    const Icon = ICONS[service.icon];
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.4, delay: index * 0.06 }}
+            className="relative overflow-hidden rounded-[28px] bg-ink-950 p-7 text-white sm:col-span-2 md:p-10 lg:col-span-3"
+        >
+            <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(198,255,46,0.35),transparent)]" />
+            <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+                <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-400 text-ink-950">
+                            <Icon size={21} />
+                        </span>
+                        <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-brand-400">New · AI studio</span>
+                    </div>
+                    <h3 className="mt-5 text-[28px] font-bold leading-[1.05] tracking-[-0.03em] md:text-[36px]">{service.title}</h3>
+                    <p className="mt-2 text-[15px] font-medium text-brand-400">{service.tagline}</p>
+                    <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/65 md:text-[16px]">{service.description}</p>
+                    <div className="mt-6 flex flex-wrap gap-2">
+                        {MEDIA.map(({ label, icon: M }) => (
+                            <span key={label} className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-4 py-2 text-[13px] font-medium">
+                                <M size={15} className="text-brand-400" /> {label}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+                <ul className="grid content-center gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                    {service.bullets.map((b) => (
+                        <li key={b} className="flex items-start gap-2.5 rounded-2xl bg-white/[0.05] px-4 py-3 text-[14px] text-white/85">
+                            <Check size={15} className="mt-0.5 shrink-0 rounded-full bg-brand-400 p-0.5 text-ink-950" strokeWidth={3} /> {b}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </motion.div>
+    );
+}
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
     return (
@@ -30,6 +79,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export function ServiceCard({ service, index = 0, detailed = false }: { service: SiteService; index?: number; detailed?: boolean }) {
+    if (service.featured) return <FeaturedServiceCard service={service} index={index} />;
     const Icon = ICONS[service.icon];
     return (
         <motion.div
@@ -76,11 +126,11 @@ export function Services({ className }: { className?: string }) {
                         </h2>
                     </div>
                     <p className="max-w-xs text-[16px] leading-relaxed text-cream-muted">
-                        Websites, SaaS products, custom AI, Shopify stores and apps — built for businesses, startups and founders.
+                        Websites, SaaS products, custom AI, AI brand content, Shopify stores and apps — built for businesses, startups and founders.
                     </p>
                 </motion.div>
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-flow-row-dense gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {SITE_SERVICES.map((s, i) => (
                         <ServiceCard key={s.slug} service={s} index={i} />
                     ))}

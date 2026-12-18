@@ -9,7 +9,9 @@ export interface SiteService {
     tagline: string;
     description: string;
     bullets: string[];
-    icon: 'globe' | 'cart' | 'code' | 'phone' | 'pen' | 'trend' | 'layers' | 'sparkles' | 'bot';
+    icon: 'globe' | 'cart' | 'code' | 'phone' | 'pen' | 'trend' | 'layers' | 'sparkles' | 'bot' | 'wand';
+    /** Rendered as a full-width highlight card. */
+    featured?: boolean;
 }
 
 export const SITE_SERVICES: SiteService[] = [
@@ -39,6 +41,23 @@ export const SITE_SERVICES: SiteService[] = [
             'Custom AI built on your data — chatbots, assistants, content and document generation — for education, healthcare, retail, finance and any other field.',
         bullets: ['AI chatbots & assistants on your data (RAG)', 'Education: AI tutors, quiz & content generation', 'Healthcare: report summaries & patient support', 'LLM integration into existing apps'],
         icon: 'sparkles',
+    },
+    {
+        slug: 'ai-content-generation',
+        title: 'AI Image, Video & Audio Generation',
+        tagline: 'Brand content, created with AI',
+        description:
+            'On-brand visuals, video and sound produced with the latest generative AI — product shoots, ad creatives, explainer videos, voice-overs and jingles, at a fraction of the time and cost of a traditional studio.',
+        bullets: [
+            'AI product photos, posters & social creatives',
+            'Logo concepts, brand kits and visual identity',
+            'AI video ads, reels and explainer videos',
+            'AI avatars and presenter videos',
+            'Voice-overs in multiple languages',
+            'Brand jingles, background music & sound',
+        ],
+        icon: 'wand',
+        featured: true,
     },
     {
         slug: 'agentic-ai',
