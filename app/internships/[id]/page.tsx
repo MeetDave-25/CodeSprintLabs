@@ -56,6 +56,8 @@ export default function InternshipDetailPage() {
     const [isEnrolling, setIsEnrolling] = useState(false);
     const [enrolled, setEnrolled] = useState(false);
     const [requestPending, setRequestPending] = useState(false);
+    // Latest application for this internship was rejected: the student may apply again.
+    const [previousRejection, setPreviousRejection] = useState<{ at?: string; note?: string } | null>(null);
     const [showRequestModal, setShowRequestModal] = useState(false);
     const [enrollMessage, setEnrollMessage] = useState('');
     const [applicant, setApplicant] = useState<ApplicantProfile>(EMPTY_APPLICANT);
@@ -171,22 +173,24 @@ export default function InternshipDetailPage() {
                 });
             }
 
-            const pendingRequest = requests.find(
-                (req: any) => req.internshipId === internshipId && req.status === 'pending'
-            );
+            // Requests come newest first; compare ids as strings (they may be numbers or text).
+            const forThis = requests.filter((req: any) => String(req.internshipId) === String(internshipId));
 
-            if (pendingRequest) {
+            if (forThis.some((req: any) => req.status === 'pending')) {
                 setRequestPending(true);
             }
 
-            // Check if approved (already enrolled through request)
-            const approvedRequest = requests.find(
-                (req: any) => req.internshipId === internshipId && req.status === 'approved'
-            );
-
-            if (approvedRequest) {
+            // Approved (already enrolled through request)
+            if (forThis.some((req: any) => ['approved', 'completion_requested', 'completed'].includes(req.status))) {
                 setEnrolled(true);
             }
+
+            const latest = forThis[0];
+            setPreviousRejection(
+                latest?.status === 'rejected'
+                    ? { at: latest.rejectedAt || latest.updated_at, note: latest.adminNote || '' }
+                    : null
+            );
         } catch (err) {
             console.error('Error checking enrollment status:', err);
         }
@@ -251,6 +255,7 @@ export default function InternshipDetailPage() {
             const res = await api.post(`/student/enrollment-requests/${internshipId}`, payload);
             if (res.data.status === 'success') {
                 setRequestPending(true);
+                setPreviousRejection(null);
                 setShowRequestModal(false);
                 setEnrollMessage('');
                 setResumeFile(null);
@@ -457,12 +462,26 @@ export default function InternshipDetailPage() {
                                                 {internship.enrolled === 1 ? 'student has' : 'students have'} enrolled in this internship
                                             </div>
                                         </div>
+                                        {previousRejection && (
+                                            <div className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm ring-1 ring-red-500/25">
+                                                <div className="font-semibold text-red-300">
+                                                    Your previous application was not approved
+                                                    {previousRejection.at && !Number.isNaN(new Date(previousRejection.at).getTime())
+                                                        ? ` (${new Date(previousRejection.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })})`
+                                                        : ''}
+                                                </div>
+                                                {previousRejection.note && (
+                                                    <p className="mt-1 text-gray-300">Reason: {previousRejection.note}</p>
+                                                )}
+                                                <p className="mt-1 text-gray-400">You can update your details and apply again.</p>
+                                            </div>
+                                        )}
                                         <Button
                                             variant="primary"
                                             className="w-full"
                                             onClick={() => setShowRequestModal(true)}
                                         >
-                                            Request Enrollment
+                                            {previousRejection ? 'Apply Again' : 'Request Enrollment'}
                                         </Button>
                                         <p className="text-xs text-gray-500 text-center mt-2">
                                             Your request will be reviewed by an admin

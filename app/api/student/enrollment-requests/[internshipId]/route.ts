@@ -32,17 +32,23 @@ export async function POST(
             return NextResponse.json({ message: 'This internship is no longer accepting applications' }, { status: 400 });
         }
 
-        // Check already applied
+        // Check already applied. A rejected application does not block a new one:
+        // the student may apply again (the old request stays as history).
         const existing = await sql`
             SELECT id, status FROM enrollment_requests
-            WHERE "userId" = ${String(authUser.id)} AND "internshipId" = ${String(internshipId)}
+            WHERE "userId"::text = ${String(authUser.id)} AND "internshipId"::text = ${String(internshipId)}
+              AND status <> 'rejected'
+            ORDER BY created_at DESC
             LIMIT 1
         `;
 
         if (existing && existing.length > 0) {
-            return NextResponse.json({
-                message: `You already have a ${existing[0].status} application for this internship`,
-            }, { status: 400 });
+            const st = existing[0].status;
+            const message =
+                st === 'pending' ? 'You already have a pending request for this internship. Please wait for the admin to review it.'
+                    : ['approved', 'completion_requested', 'completed'].includes(st) ? 'You are already enrolled in this internship.'
+                        : `You already have a ${st} application for this internship`;
+            return NextResponse.json({ message }, { status: 400 });
         }
 
         const body = await request.json().catch(() => ({}));
