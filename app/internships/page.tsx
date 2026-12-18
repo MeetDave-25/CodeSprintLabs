@@ -177,7 +177,7 @@ function InternshipsPageContent() {
                                             </div>
                                             <div className="flex items-center text-gray-400 text-sm">
                                                 <Users size={16} className="mr-2" />
-                                                <span>{internship.enrolled} / {internship.maxStudents} enrolled</span>
+                                                <span>{internship.enrolled} {internship.enrolled === 1 ? 'student' : 'students'} enrolled</span>
                                             </div>
                                             <div className="flex items-center text-gray-400 text-sm">
                                                 <Code size={16} className="mr-2" />
@@ -185,15 +185,6 @@ function InternshipsPageContent() {
                                             </div>
                                         </div>
 
-                                        {/* Progress Bar */}
-                                        <div className="mt-4">
-                                            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                                                <div
-                                                    className="h-full bg-brand-400 on-neon hover:bg-brand-300"
-                                                    style={{ width: `${(internship.enrolled / internship.maxStudents) * 100}%` }}
-                                                />
-                                            </div>
-                                        </div>
                                     </CardContent>
 
                                     <CardFooter>

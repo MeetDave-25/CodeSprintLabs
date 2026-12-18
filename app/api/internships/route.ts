@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatInternship } from '@/lib/data-formatters';
+import { enrolledCounts } from '@/lib/enrollment-counts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -55,7 +56,9 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const data = filtered.map((row: any) => formatInternship(row));
+        // Show the real number of enrolled students, not the stored counter.
+        const counts = await enrolledCounts(filtered.map((r: any) => r.id));
+        const data = filtered.map((row: any) => formatInternship({ ...row, enrolled: counts.get(String(row.id)) ?? 0 }));
 
         return NextResponse.json({
             status: 'success',

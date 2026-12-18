@@ -322,7 +322,7 @@ export default function InternshipDetailPage() {
                         </div>
                         <div className="flex items-center gap-2">
                             <Users size={16} />
-                            <span>{internship.enrolled} / {internship.maxStudents} enrolled</span>
+                            <span>{internship.enrolled} {internship.enrolled === 1 ? 'student' : 'students'} enrolled</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <Code size={16} />
@@ -449,17 +449,12 @@ export default function InternshipDetailPage() {
                                             <div className="text-3xl font-bold gradient-text mb-2">
                                                 {internship.price ? `₹${internship.price}` : 'FREE'}
                                             </div>
-                                            <div className="text-sm text-gray-400">Limited spots available</div>
                                         </div>
-                                        <div className="mb-4">
-                                            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-2">
-                                                <div
-                                                    className="h-full bg-brand-400 on-neon hover:bg-brand-300"
-                                                    style={{ width: `${(internship.enrolled / internship.maxStudents) * 100}%` }}
-                                                />
-                                            </div>
-                                            <div className="text-sm text-gray-400 text-center">
-                                                {internship.maxStudents - internship.enrolled} spots remaining
+                                        <div className="mb-5 flex items-center justify-center gap-3 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                                            <Users size={18} className="text-brand-400" />
+                                            <div className="text-sm text-gray-300">
+                                                <span className="text-xl font-bold text-white">{internship.enrolled}</span>{' '}
+                                                {internship.enrolled === 1 ? 'student has' : 'students have'} enrolled in this internship
                                             </div>
                                         </div>
                                         <Button

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatInternship } from '@/lib/data-formatters';
+import { enrolledCounts } from '@/lib/enrollment-counts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,8 @@ export async function GET(
             ORDER BY "dayNumber" ASC, created_at ASC
         `;
 
-        const data = formatInternship(internship, tasks || []);
+        const counts = await enrolledCounts([internship.id]);
+        const data = formatInternship({ ...internship, enrolled: counts.get(String(internship.id)) ?? 0 }, tasks || []);
 
         return NextResponse.json({
             status: 'success',
