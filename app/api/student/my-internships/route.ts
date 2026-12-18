@@ -22,7 +22,10 @@ export async function GET(request: NextRequest) {
                 e.id as "enrollmentId", e.status as "enrollmentStatus",
                 e."startDate", e."endDate", e."approvedAt",
                 e."withdrawalStatus", e."withdrawalRequestedAt",
-                i.id, i.title, i.description, i."companyName", i.type, i.location,
+                COALESCE(i.id::text, e."internshipId"::text) AS id,
+                COALESCE(i.title, e."internshipTitle", 'Internship no longer available') AS title,
+                (i.id IS NULL) AS "internshipRemoved",
+                i.description, i."companyName", i.type, i.location,
                 i.stipend, i.duration, i.domain,
                 (SELECT COUNT(*) FROM tasks t
                     WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true)::int as "totalTasks",

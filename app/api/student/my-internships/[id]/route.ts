@@ -25,13 +25,16 @@ export async function GET(
             SELECT
                 e.id as "enrollmentId", e.status as "enrollmentStatus",
                 e."startDate", e."endDate", e."plannedEndDate", e."approvedAt",
-                i.id, i.title, i.description, i."companyName", i.type,
+                COALESCE(i.id::text, e."internshipId"::text) AS id,
+                COALESCE(i.title, e."internshipTitle", 'Internship no longer available') AS title,
+                (i.id IS NULL) AS "internshipRemoved",
+                i.description, i."companyName", i.type,
                 i.location, i.stipend, i.duration, i.domain
             FROM enrollment_requests e
             LEFT JOIN internships i ON i.id::text = e."internshipId"::text
             WHERE e."userId"::text = ${uid}
               AND e.status = ANY(${DOC_STATUSES})
-              AND i.id::text = ${iid}
+              AND e."internshipId"::text = ${iid}
             ORDER BY e.created_at DESC
             LIMIT 1
         `;

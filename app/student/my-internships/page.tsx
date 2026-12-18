@@ -65,7 +65,7 @@ export default function MyInternshipsPage() {
                 const data = response.data.data.map((item: any) => ({
                     id: item.id || item._id || item.internshipId,
                     enrollmentId: item.enrollmentId,
-                    title: item.title || item.internshipTitle,
+                    title: item.title || item.internshipTitle || 'Internship',
                     domain: item.domain || item.internshipDomain,
                     description: item.description || '',
                     duration: item.duration,
@@ -112,7 +112,7 @@ export default function MyInternshipsPage() {
 
     const filteredInternships = internships.filter(internship => {
         // Search filter
-        const matchesSearch = internship.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        const matchesSearch = (internship.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
             internship.domain?.toLowerCase().includes(searchQuery.toLowerCase());
         
         // Status filter

@@ -470,9 +470,9 @@ export default function AdminInternshipDetailPage() {
                                                 await api.delete(`/admin/internships/${internshipId}`);
                                                 alert('Internship deleted successfully!');
                                                 router.push('/admin/internships');
-                                            } catch (error) {
+                                            } catch (error: any) {
                                                 console.error('Failed to delete internship:', error);
-                                                alert('Failed to delete internship');
+                                                alert(error?.response?.data?.message || 'Failed to delete internship');
                                             }
                                         }
                                     }}
@@ -1001,7 +1001,23 @@ export default function AdminInternshipDetailPage() {
                                     {internship.isActive ? 'Active' : 'Inactive'}
                                 </Badge>
                                 <div className="mt-4 space-y-2">
-                                    <Button variant="outline" className="w-full">
+                                    <Button
+                                        variant="outline"
+                                        className="w-full"
+                                        onClick={async () => {
+                                            const next = !internship.isActive;
+                                            if (!next && !confirm('Deactivate this internship? It will be hidden from new applicants; enrolled students keep their access and documents.')) return;
+                                            try {
+                                                // Only isActive is sent, so tasks and other details are left untouched.
+                                                const res = await api.put(`/admin/internships/${internshipId}`, { isActive: next });
+                                                if (res.data.status === 'success') {
+                                                    setInternship({ ...internship, isActive: next });
+                                                }
+                                            } catch (error: any) {
+                                                alert(error?.response?.data?.message || 'Failed to update status');
+                                            }
+                                        }}
+                                    >
                                         {internship.isActive ? 'Deactivate' : 'Activate'}
                                     </Button>
                                 </div>

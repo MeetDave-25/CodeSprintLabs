@@ -237,6 +237,26 @@ export async function DELETE(
     try {
         const id = params.id;
 
+        // Never delete an internship that has (or had) students: their MOUs, letters,
+        // certificates and progress all point at it. Deactivate it instead.
+        const linked = await sql`
+            SELECT
+                (SELECT COUNT(*) FROM enrollment_requests
+                    WHERE "internshipId"::text = ${String(id)}
+                      AND status IN ('pending', 'approved', 'completion_requested', 'completed', 'withdrawn'))::int AS enrollments,
+                (SELECT COUNT(*) FROM certificates WHERE "internshipId"::text = ${String(id)})::int AS certificates
+        `;
+        const { enrollments, certificates } = linked[0] || { enrollments: 0, certificates: 0 };
+        if (enrollments > 0 || certificates > 0) {
+            return NextResponse.json(
+                {
+                    status: 'error',
+                    message: `This internship has ${enrollments} enrollment(s) and ${certificates} certificate(s), so it can't be deleted. Deactivate it instead to hide it from new applicants.`,
+                },
+                { status: 409 },
+            );
+        }
+
         // Delete associated tasks
         await sql`
             DELETE FROM tasks
