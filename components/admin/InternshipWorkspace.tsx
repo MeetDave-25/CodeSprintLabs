@@ -53,6 +53,7 @@ interface Cell {
 }
 interface Student {
     userId: string;
+    enrollmentId?: string | number;
     enrollmentStatus: string;
     name: string;
     email: string | null;
@@ -108,6 +109,85 @@ function TimelineCell({ t }: { t: Timeline | null }) {
             </div>
             <div className="mt-1 text-[10px] text-gray-500">
                 {fmtDate(t.startDate)} → {fmtDate(t.endDate)}
+            </div>
+        </div>
+    );
+}
+
+const toDayInput = (d: string | null | undefined) => {
+    if (!d) return '';
+    const x = new Date(d);
+    if (Number.isNaN(x.getTime())) return '';
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+};
+
+/** Lets the admin move one student's start / end date (extend or shorten their internship). */
+function StudentDatesEditor({ student, onSaved }: { student: Student; onSaved: () => void | Promise<void> }) {
+    const t = student.timeline;
+    const [open, setOpen] = useState(false);
+    const [start, setStart] = useState(toDayInput(t?.startDate));
+    const [end, setEnd] = useState(toDayInput(t?.endDate));
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+
+    if (!student.enrollmentId) return null;
+
+    const save = async () => {
+        setError('');
+        if (!end) { setError('Choose an end date.'); return; }
+        if (start && end <= start) { setError('End date must be after the start date.'); return; }
+        setSaving(true);
+        try {
+            await api.patch(`/admin/enrollment-requests/${student.enrollmentId}/dates`, {
+                startDate: start || undefined,
+                endDate: end,
+            });
+            setOpen(false);
+            await onSaved();
+        } catch (err: any) {
+            setError(err?.response?.data?.message || 'Could not update the dates.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (!open) {
+        return (
+            <button
+                type="button"
+                onClick={() => { setStart(toDayInput(t?.startDate)); setEnd(toDayInput(t?.endDate)); setOpen(true); }}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-200 ring-1 ring-white/10 hover:bg-white/10"
+            >
+                <CalendarClock size={14} /> Change dates
+            </button>
+        );
+    }
+
+    return (
+        <div className="mt-3 space-y-3 rounded-lg bg-black/30 p-3 ring-1 ring-white/10">
+            <div className="grid grid-cols-2 gap-2">
+                <label className="text-xs text-gray-400">
+                    Start date
+                    <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={`${inputCls} mt-1 [color-scheme:dark]`} />
+                </label>
+                <label className="text-xs text-gray-400">
+                    End date
+                    <input type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} className={`${inputCls} mt-1 [color-scheme:dark]`} />
+                </label>
+            </div>
+            <p className="text-[11px] text-gray-500">
+                {student.enrollmentStatus === 'completed'
+                    ? 'Already completed: this corrects the period shown on their certificate.'
+                    : 'Updates their timeline, the 50% minimum period and their documents.'}
+            </p>
+            {error && <p className="text-xs text-red-400">{error}</p>}
+            <div className="flex gap-2">
+                <Button size="sm" variant="primary" onClick={save} disabled={saving}>
+                    {saving ? 'Saving…' : 'Save dates'}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setOpen(false)} disabled={saving}>
+                    Cancel
+                </Button>
             </div>
         </div>
     );
@@ -650,6 +730,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                             {' '}You can complete them yourself at any time.
                                         </p>
                                     )}
+                                    <StudentDatesEditor key={focused.userId} student={focused} onSaved={load} />
                                 </div>
                             )}
 

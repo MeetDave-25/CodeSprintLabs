@@ -63,6 +63,22 @@ interface Internship {
     tasks: Task[];
 }
 
+/** ISO / Date string -> "YYYY-MM-DD" for <input type="date"> (local day). */
+function toDayInput(d?: string | null): string {
+    if (!d) return '';
+    const x = new Date(d);
+    if (Number.isNaN(x.getTime())) return '';
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+}
+
+function showDay(d?: string | null): string {
+    if (!d) return 'Not set';
+    const x = new Date(d);
+    return Number.isNaN(x.getTime())
+        ? 'Not set'
+        : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 export default function AdminInternshipDetailPage() {
     const params = useParams();
     const router = useRouter();
@@ -121,6 +137,10 @@ export default function AdminInternshipDetailPage() {
                         description: data.description,
                         difficulty: data.difficulty || 'Beginner',
                         maxStudents: data.maxStudents || 100,
+                        // Keep existing dates in the form, otherwise saving would clear them.
+                        startDate: toDayInput(data.startDate),
+                        endDate: toDayInput(data.endDate),
+                        applicationDeadline: toDayInput(data.applicationDeadline),
                     });
                 }
             } catch (error) {
@@ -225,6 +245,10 @@ export default function AdminInternshipDetailPage() {
 
     const handleSave = async () => {
         if (!internship) return;
+        if (formData.startDate && formData.endDate && formData.endDate <= formData.startDate) {
+            alert('End date must be after the start date.');
+            return;
+        }
 
         try {
             const updatedData = {
@@ -1030,16 +1054,60 @@ export default function AdminInternshipDetailPage() {
                                 <CardTitle>Schedule</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
-                                <div>
-                                    <label className="text-sm text-gray-400 flex items-center gap-2">
-                                        <Calendar size={14} />
-                                        Start Date
-                                    </label>
-                                    <div className="font-semibold mt-1">
-                                        {/* {new Date(internship.startDate).toLocaleDateString()} Start Date not in DB yet */}
-                                        N/A
-                                    </div>
-                                </div>
+                                {isEditing ? (
+                                    <>
+                                        {([
+                                            ['startDate', 'Start Date'],
+                                            ['endDate', 'End Date'],
+                                            ['applicationDeadline', 'Application Deadline'],
+                                        ] as const).map(([key, label]) => (
+                                            <div key={key}>
+                                                <label className="text-sm text-gray-400 flex items-center gap-2 mb-1">
+                                                    <Calendar size={14} />
+                                                    {label}
+                                                </label>
+                                                <div className="flex gap-2">
+                                                    <input
+                                                        type="date"
+                                                        value={(formData[key] as string) || ''}
+                                                        min={key === 'endDate' ? (formData.startDate || undefined) : undefined}
+                                                        onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                                                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white [color-scheme:dark] focus:outline-none focus:border-brand-500"
+                                                    />
+                                                    {formData[key] && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setFormData({ ...formData, [key]: '' })}
+                                                            className="px-2 text-gray-400 hover:text-red-400"
+                                                            aria-label={`Clear ${label}`}
+                                                        >
+                                                            <X size={16} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <p className="text-xs text-gray-500">
+                                            These are the batch dates shown on the website. To change one student&apos;s own end date, open them under Student progress below.
+                                        </p>
+                                    </>
+                                ) : (
+                                    <>
+                                        {([
+                                            ['Start Date', internship.startDate],
+                                            ['End Date', internship.endDate],
+                                            ['Application Deadline', internship.applicationDeadline],
+                                        ] as const).map(([label, value]) => (
+                                            <div key={label}>
+                                                <label className="text-sm text-gray-400 flex items-center gap-2">
+                                                    <Calendar size={14} />
+                                                    {label}
+                                                </label>
+                                                <div className="font-semibold mt-1">{showDay(value)}</div>
+                                            </div>
+                                        ))}
+                                    </>
+                                )}
                                 <div>
                                     <label className="text-sm text-gray-400">Duration</label>
                                     <div className="font-semibold">{internship.duration}</div>
