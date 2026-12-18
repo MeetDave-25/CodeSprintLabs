@@ -1,4 +1,5 @@
 import sql from '@/lib/db';
+import { ensureApplicantColumns } from '@/lib/applicant-schema';
 import { PdfDoc, CYAN, MUTED, INK, NAVY } from '@/lib/pdf-generator';
 import {
     DOC_STATUSES, ensureLifecycleSchema, ensureUserColumns, getProgress, gradeFor, Progress,
@@ -14,6 +15,7 @@ export interface FetchOpts {
 export async function fetchEnrollment(enrollmentId: string, opts: FetchOpts = {}): Promise<any | null> {
     await ensureLifecycleSchema();
     await ensureUserColumns();
+    await ensureApplicantColumns();
     const statuses = opts.statuses ?? DOC_STATUSES;
     const userId = opts.userId ?? null;
     const rows = await sql`
@@ -21,9 +23,17 @@ export async function fetchEnrollment(enrollmentId: string, opts: FetchOpts = {}
             COALESCE(NULLIF(u.name, ''), e."studentName") as "studentName",
             COALESCE(NULLIF(u.email, ''), e."studentEmail") as "studentEmail",
             COALESCE(NULLIF(u.phone, ''), e."studentPhone") as "studentPhone",
-            COALESCE(NULLIF(u."collegeName", ''), e."studentCollegeName") as "studentCollege",
-            COALESCE(NULLIF(u.course, ''), e."studentCourse") as "studentCourse",
-            COALESCE(NULLIF(u."enrollmentNumber", ''), e."studentEnrollmentNumber") as "studentEnrollmentNo",
+            CASE e."applicantType"
+                WHEN 'professional' THEN NULLIF(e."organizationName", '')
+                WHEN 'freelancer' THEN NULL
+                ELSE COALESCE(NULLIF(e."studentCollegeName", ''), NULLIF(u."collegeName", ''))
+            END as "studentCollege",
+            CASE e."applicantType"
+                WHEN 'professional' THEN NULLIF(e."designation", '')
+                WHEN 'freelancer' THEN NULL
+                ELSE COALESCE(NULLIF(e."studentCourse", ''), NULLIF(u.course, ''))
+            END as "studentCourse",
+            COALESCE(NULLIF(e."studentEnrollmentNumber", ''), NULLIF(u."enrollmentNumber", '')) as "studentEnrollmentNo",
             COALESCE(i.title, e."internshipTitle") as "internshipTitle",
             COALESCE(i.domain, e."internshipDomain") as "internshipDomain",
             COALESCE(i.duration, e."internshipDuration") as "internshipDuration", i.type as "internshipType",
@@ -154,10 +164,87 @@ export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
     return doc.build();
 }
 
+interface FirstParty {
+    /** Defined term used throughout the MOU, e.g. “College”. */
+    term: string;
+    /** Name printed in the title, coordinators table and signature block. */
+    name: string;
+    /** Extra line under the name in the title, e.g. the affiliating university. */
+    subtitle: string;
+    intro: string;
+    whereas: string;
+    /** How the intern relates to the first party, e.g. “a bonafide student of the College”. */
+    relation: string;
+    obligations: string[];
+    contact: string;
+    individual: boolean;
+}
+
+/** The FIRST PART of the MOU depends on who applied: a student's college, a professional's company, or a freelancer themself. */
+function mouFirstParty(e: any, name: string): FirstParty {
+    if (e.applicantType === 'professional' && e.organizationName) {
+        const org = String(e.organizationName);
+        return {
+            term: 'Company',
+            name: org,
+            subtitle: e.industry ? `(${e.industry})` : '',
+            intro: `${org}, an organisation${e.industry ? ` in the ${e.industry} sector` : ''}, acting through its authorised signatory (hereinafter referred to as the “Company”) of the FIRST PART;`,
+            whereas: 'The Company is committed to the continuous professional development and upskilling of its employees and associates;',
+            relation: `${e.designation ? `${e.designation}, ` : ''}an employee or associate of the Company`,
+            obligations: [
+                'To confirm that the Intern is an employee or associate of the Company for the period of the Internship.',
+                'To brief the Intern on the discipline, conduct and confidentiality required under this MOU.',
+                'To permit the Intern reasonable time to take part in the Internship, as agreed between the Company and the Intern.',
+                'To ensure that no confidential information of the Company is brought into the Internship by the Intern without its consent.',
+            ],
+            contact: '(As per Company records)',
+            individual: false,
+        };
+    }
+    if (e.applicantType === 'freelancer') {
+        return {
+            term: 'Participant',
+            name,
+            subtitle: '(Independent professional)',
+            intro: `${name}, an independent professional${e.studentCity ? ` based in ${e.studentCity}` : ''}, acting in an individual capacity (hereinafter referred to as the “Participant”, which expression shall also mean the “Intern”) of the FIRST PART;`,
+            whereas: `The Participant is an independent professional${e.skillsSummary ? ` working in ${e.skillsSummary}` : ''} who wishes to gain structured, mentor-led industry experience;`,
+            relation: 'the Participant',
+            obligations: [
+                'To take part in the Internship with honesty and diligence, and to follow the schedule and guidelines of the Organisation.',
+                'To inform the Organisation in advance of any planned absence or inability to continue.',
+                'To ensure that no work done for any other client is shared in the Internship, and that no Confidential Information of the Organisation is used for any other client.',
+                'To bear any tax or statutory obligation arising from the Participant’s own independent work.',
+            ],
+            contact: e.studentEmail || e.studentPhone || '(As provided)',
+            individual: true,
+        };
+    }
+    const college = e.studentCollege || 'The Student’s College';
+    const uni = e.studentUniversity ? String(e.studentUniversity) : '';
+    return {
+        term: 'College',
+        name: college,
+        subtitle: uni ? `(Affiliated to ${uni})` : '',
+        intro: `${college}${uni ? `, affiliated to ${uni},` : ','} an educational institution committed to providing its students with practical and industry-oriented exposure, acting through its authorised signatory (hereinafter referred to as the “College”) of the FIRST PART;`,
+        whereas: 'The College is engaged in imparting education and is committed to providing its students with practical and industry-oriented exposure as part of their academic development;',
+        relation: `a bonafide student of the College${e.studentYear ? ` (${e.studentYear})` : ''}`,
+        obligations: [
+            'To confirm that the Intern is a bonafide student of the College for the whole period of the Internship.',
+            'To brief the Intern, before joining, on the discipline, conduct and confidentiality required under this MOU.',
+            'To grant attendance and academic consideration to the Intern on submission of the participation record issued by the Organisation.',
+            'To ensure that the Intern completes all academic work and assessments missed during the internship period.',
+        ],
+        contact: '(As per College records)',
+        individual: false,
+    };
+}
+
 export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     const doc = new PdfDoc({ serif: true });
     const name = e.studentName || 'the Intern';
-    const college = e.studentCollege || 'The Student’s College';
+    const fp = mouFirstParty(e, name);
+    const P = fp.term;
+    const college = fp.name;
     const field = e.internshipDomain || e.internshipTitle || 'technology';
     const duration = e.internshipDuration || 'the agreed period';
     const effective = fmt(e.approvedAt || new Date());
@@ -166,8 +253,8 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     const mode = e.internshipType || e.internshipLocation || 'as per the working mode of the Organisation';
 
     const idbits: string[] = [];
-    if (e.studentCourse) idbits.push(e.studentCourse);
-    if (e.studentEnrollmentNo) idbits.push(`Enrollment No. ${e.studentEnrollmentNo}`);
+    if (P === 'College' && e.studentCourse) idbits.push(e.studentCourse);
+    if (P === 'College' && e.studentEnrollmentNo) idbits.push(`Enrollment No. ${e.studentEnrollmentNo}`);
     if (e.studentPhone) idbits.push(`Mobile: ${e.studentPhone}`);
     if (e.studentEmail) idbits.push(`Email: ${e.studentEmail}`);
     const idStr = idbits.length ? ` (${idbits.join('; ')})` : '';
@@ -178,7 +265,8 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     // Title block
     doc.text('MEMORANDUM OF UNDERSTANDING', { size: 16, bold: true, align: 'center', gap: 3 });
     doc.text('BETWEEN', { size: 10.5, italic: true, align: 'center', gap: 2 });
-    doc.text(college.toUpperCase(), { size: 12, bold: true, align: 'center', gap: 2 });
+    doc.text(college.toUpperCase(), { size: 12, bold: true, align: 'center', gap: fp.subtitle ? 1 : 2 });
+    if (fp.subtitle) doc.text(fp.subtitle, { size: 10, italic: true, align: 'center', gap: 2 });
     doc.text('AND', { size: 10.5, italic: true, align: 'center', gap: 2 });
     doc.text('CODESPRINT LABS, AHMEDABAD', { size: 12, bold: true, align: 'center', gap: 4 });
     doc.text(`for the Internship of ${name}${e.internshipDomain ? ` in the field of ${e.internshipDomain}` : ''}`, { size: 10.5, italic: true, align: 'center', gap: 4 });
@@ -186,57 +274,52 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
 
     doc.text(`This Memorandum of Understanding (the “MOU”) is made and executed at Ahmedabad on ${effective} (the “Effective Date”),`, { align: 'justify', gap: 6 });
     doc.text('BY AND BETWEEN', { bold: true, align: 'center', gap: 6 });
-    doc.text(`${college}, an educational institution committed to providing its students with practical and industry-oriented exposure, acting through its authorised signatory (hereinafter referred to as the “College”) of the FIRST PART;`, { align: 'justify', gap: 4 });
+    doc.text(fp.intro, { align: 'justify', gap: 4 });
     doc.text('AND', { bold: true, align: 'center', gap: 6 });
     doc.text('CODESPRINT LABS, having its office at Ahmedabad, Gujarat, India, engaged in software development, technology services and structured, mentor-led internships, acting through its authorised representative (hereinafter referred to as the “Organisation”) of the SECOND PART.', { align: 'justify', gap: 4 });
-    doc.text('The College and the Organisation are hereinafter individually referred to as a “Party” and collectively as the “Parties”.', { align: 'justify', gap: 8 });
+    doc.text(`The ${P} and the Organisation are hereinafter individually referred to as a “Party” and collectively as the “Parties”.`, { align: 'justify', gap: 8 });
 
     doc.text('WHEREAS:', { bold: true, gap: 4 });
-    doc.clause('(A)', 'The College is engaged in imparting education and is committed to providing its students with practical and industry-oriented exposure as part of their academic development;', { hang: 28 });
-    doc.clause('(B)', 'The Organisation is engaged, inter alia, in software development, training and technology services, and provides structured, mentor-led internships to students;', { hang: 28 });
-    doc.clause('(C)', `${name}, a bonafide student of the College, has applied for an internship with the Organisation in the field of ${field}, and the Organisation has agreed to offer the said internship;`, { hang: 28 });
+    doc.clause('(A)', fp.whereas, { hang: 28 });
+    doc.clause('(B)', 'The Organisation is engaged, inter alia, in software development, training and technology services, and provides structured, mentor-led internships to students and professionals;', { hang: 28 });
+    doc.clause('(C)', `${fp.individual ? 'The Participant' : `${name}, ${fp.relation},`} has applied for an internship with the Organisation in the field of ${field}, and the Organisation has agreed to offer the said internship;`, { hang: 28 });
     doc.clause('(D)', 'The Parties wish to record the terms and conditions governing the said internship in this MOU;', { hang: 28, gap: 6 });
     doc.text('NOW, THEREFORE, THIS MOU WITNESSETH that, in consideration of the mutual covenants and understandings set out herein, the Parties hereby agree as follows:', { align: 'justify', gap: 4 });
 
     const articles: [string, [string, string][]][] = [
         ['ARTICLE 1 — DEFINITIONS AND INTERPRETATION', [
-            ['1.1', `“Intern” means ${name}, a bonafide student of the College${idStr};`],
+            ['1.1', `“Intern” means ${name}, ${fp.relation}${idStr};`],
             ['1.2', '“Internship” means the internship, training and practical exposure offered by the Organisation to the Intern under this MOU;'],
-            ['1.3', '“Confidential Information” means all information, data, documents, code, software, methods and materials of the Organisation, in any form, that the Intern or the College receives or comes to know in connection with this MOU.'],
+            ['1.3', `“Confidential Information” means all information, data, documents, code, software, methods and materials of the Organisation, in any form, that the Intern${fp.individual ? '' : ` or the ${P}`} receives or comes to know in connection with this MOU.`],
         ]],
         ['ARTICLE 2 — OBJECTIVES', [
             ['2.1', `To provide the Intern with hands-on exposure to ${field} in a real working environment.`],
-            ['2.2', 'To bridge the gap between academic learning and professional practice.'],
-            ['2.3', 'To enable the Intern to apply classroom learning to practical work under expert guidance.'],
+            ['2.2', P === 'College' ? 'To bridge the gap between academic learning and professional practice.' : 'To build current, industry-relevant skills through structured, mentor-led work.'],
+            ['2.3', P === 'College' ? 'To enable the Intern to apply classroom learning to practical work under expert guidance.' : 'To enable the Intern to apply new skills to practical work under expert guidance.'],
         ]],
         ['ARTICLE 3 — SCOPE OF THE MOU', [
-            ['3.1', 'This MOU is limited to the Internship of the Intern named in Article 1 only. It does not cover any other student or any other activity between the Parties.'],
+            ['3.1', 'This MOU is limited to the Internship of the Intern named in Article 1 only. It does not cover any other person or any other activity between the Parties.'],
             ['3.2', `The Intern may be assigned work related to ${field}, as decided by the Organisation.`],
-            ['3.3', 'Any internship of another student, or any other collaboration between the Parties, shall require a separate written agreement.'],
+            ['3.3', 'Any internship of another person, or any other collaboration between the Parties, shall require a separate written agreement.'],
         ]],
         ['ARTICLE 4 — INTERNSHIP DETAILS', [
             ['4.1', `The Internship shall be in the field of ${field} for a duration of ${duration}, expected to run from ${start} to ${end}.`],
             ['4.2', `The Internship shall be conducted ${mode}, as per the schedule and guidelines of the Organisation.`],
             ['4.3', 'The Organisation shall maintain a record of the Intern’s participation and, on successful completion, shall issue a certificate of completion stating the work done.'],
         ]],
-        ['ARTICLE 5 — OBLIGATIONS OF THE COLLEGE', [
-            ['5.1', 'To confirm that the Intern is a bonafide student of the College for the whole period of the Internship.'],
-            ['5.2', 'To brief the Intern, before joining, on the discipline, conduct and confidentiality required under this MOU.'],
-            ['5.3', 'To grant attendance and academic consideration to the Intern on submission of the participation record issued by the Organisation.'],
-            ['5.4', 'To ensure that the Intern completes all academic work and assessments missed during the internship period.'],
-        ]],
+        [`ARTICLE 5 — OBLIGATIONS OF THE ${P.toUpperCase()}`, fp.obligations.map((t, i): [string, string] => [`5.${i + 1}`, t])],
         ['ARTICLE 6 — OBLIGATIONS OF THE ORGANISATION', [
             ['6.1', 'To assign a mentor or supervisor to guide and supervise the Intern.'],
-            ['6.2', 'To assign work to the Intern that is suited to the Intern’s academic level.'],
+            ['6.2', `To assign work to the Intern that is suited to the Intern’s ${P === 'College' ? 'academic' : 'skill'} level.`],
             ['6.3', 'To provide a safe working and learning environment to the Intern during the internship.'],
-            ['6.4', 'To inform the College in writing of any misconduct, prolonged absence or discontinuation of the Intern.'],
+            ['6.4', fp.individual ? 'To inform the Participant in writing of any concern about conduct, attendance or progress.' : `To inform the ${P} in writing of any misconduct, prolonged absence or discontinuation of the Intern.`],
         ]],
         ['ARTICLE 7 — CODE OF CONDUCT OF THE INTERN', [
             ['7.1', 'The Intern shall follow the rules, timings, security procedures and lawful instructions of the Organisation.'],
-            ['7.2', 'The Organisation may suspend or end the Internship of the Intern, and shall inform the College of the same in writing.'],
+            ['7.2', `The Organisation may suspend or end the Internship of the Intern, and shall inform the ${fp.individual ? 'Participant' : P} of the same in writing.`],
         ]],
         ['ARTICLE 8 — CONFIDENTIALITY AND DATA PROTECTION', [
-            ['8.1', 'The College and the Intern shall keep all Confidential Information strictly confidential and shall not copy, record, store, share, publish or post any part of it, during or after the internship.'],
+            ['8.1', `${fp.individual ? 'The Participant' : `The ${P} and the Intern`} shall keep all Confidential Information strictly confidential and shall not copy, record, store, share, publish or post any part of it, during or after the internship.`],
             ['8.2', 'The Intern shall not remove any document, device, storage media or data from the premises or systems of the Organisation.'],
             ['8.3', 'The Parties shall comply with all applicable laws, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, in respect of any data handled under this MOU.'],
             ['8.4', 'The obligations under this Article shall survive the expiry or termination of this MOU.'],
@@ -248,7 +331,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
         ['ARTICLE 10 — FINANCIAL ARRANGEMENTS', [
             ['10.1', 'This MOU is non-commercial in nature. No training fee or internship fee of any kind shall be charged for the Internship.'],
             ['10.2', 'No stipend shall be payable to the Intern unless the Organisation decides otherwise in writing.'],
-            ['10.3', 'The College shall not bear any cost, expense or financial liability of any kind in respect of the Internship or this MOU.'],
+            ['10.3', fp.individual ? 'Each Party shall bear its own costs in respect of this MOU.' : `The ${P} shall not bear any cost, expense or financial liability of any kind in respect of the Internship or this MOU.`],
         ]],
         ['ARTICLE 11 — LIABILITY', [
             ['11.1', 'Neither Party shall be liable to the other for any indirect or consequential loss arising out of this MOU.'],
@@ -283,10 +366,10 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     doc.articleHeading('ARTICLE 12 — COORDINATORS');
     doc.clause('12.1', 'The Parties nominate the following Coordinators to manage the day-to-day working of the Internship:', { hang: 34, gap: 6 });
     doc.table([86, 196, 201], [
-        ['', 'For the College', 'For the Organisation'],
-        ['Name', '(College representative)', 'Authorised Signatory'],
-        ['Entity', college, 'CodeSprint Labs, Ahmedabad'],
-        ['Contact', '(As per College records)', 'contact@codesprintlabs.com  |  +91-8160901481'],
+        ['', `For the ${P}`, 'For the Organisation'],
+        ['Name', fp.individual ? name : `(${P} representative)`, 'Authorised Signatory'],
+        ['Entity', fp.individual ? 'Individual (independent professional)' : college, 'CodeSprint Labs, Ahmedabad'],
+        ['Contact', fp.contact, 'contact@codesprintlabs.com  |  +91-8160901481'],
     ], { header: true, boldFirstCol: true });
 
     articles.slice(splitAt).forEach(renderArticle);
@@ -295,15 +378,17 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     doc.articleHeading('IN WITNESS WHEREOF');
     doc.text('the Parties hereto have set their respective hands on this MOU through their authorised representatives, on the day, month and year first written above at Ahmedabad.', { align: 'justify', gap: 10 });
     doc.signatureColumns(
-        ['SIGNED AND DELIVERED', 'for and on behalf of', college.toUpperCase()], '',
-        ['(Name & Designation)', 'Place: Ahmedabad', `Date: ${effective}`],
+        fp.individual ? ['SIGNED AND DELIVERED', 'by the Participant', name.toUpperCase()] : ['SIGNED AND DELIVERED', 'for and on behalf of', college.toUpperCase()], '',
+        [fp.individual ? '(Signature)' : '(Name & Designation)', 'Place: Ahmedabad', `Date: ${effective}`],
         ['SIGNED AND DELIVERED', 'for and on behalf of', 'CODESPRINT LABS'], '',
         ['Authorised Signatory', 'Place: Ahmedabad', `Date: ${effective}`]
     );
 
-    doc.articleHeading('ACKNOWLEDGEMENT BY THE INTERN');
-    doc.text(`I, ${name}, have read and understood this MOU, and I agree to abide by its terms, especially the confidentiality and code of conduct provisions.`, { align: 'justify', gap: 2 });
-    doc.signatures(`${name} (Intern)`, 'Date');
+    if (!fp.individual) {
+        doc.articleHeading('ACKNOWLEDGEMENT BY THE INTERN');
+        doc.text(`I, ${name}, have read and understood this MOU, and I agree to abide by its terms, especially the confidentiality and code of conduct provisions.`, { align: 'justify', gap: 2 });
+        doc.signatures(`${name} (Intern)`, 'Date');
+    }
 
     doc.footer([
         'This is a computer-generated document issued by CodeSprint Labs.',

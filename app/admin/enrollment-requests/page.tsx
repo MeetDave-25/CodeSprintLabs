@@ -40,6 +40,15 @@ interface EnrollmentRequest {
     studentRollNumber?: string;
     studentCity?: string;
     studentLocation?: string;
+    applicantType?: 'student' | 'professional' | 'freelancer' | null;
+    studentUniversity?: string;
+    studentYear?: string;
+    organizationName?: string;
+    industry?: string;
+    designation?: string;
+    experienceYears?: string;
+    skillsSummary?: string;
+    portfolioUrl?: string;
     internshipTitle: string;
     internshipDomain: string;
     internshipDuration: string;
@@ -526,15 +535,24 @@ export default function AdminEnrollmentRequestsPage() {
 
                         {/* Student Info */}
                         <Card className="mb-3">
-                            <CardHeader><CardTitle className="text-base">Student Information</CardTitle></CardHeader>
+                            <CardHeader><CardTitle className="text-base">Applicant Information</CardTitle></CardHeader>
                             <CardContent>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {[
                                         { label: 'Name', value: selectedRequest.studentName },
                                         { label: 'Email', value: selectedRequest.studentEmail },
+                                        selectedRequest.applicantType ? { label: 'Applying as', value: { student: 'Student', professional: 'Industry professional', freelancer: 'Freelancer' }[selectedRequest.applicantType] } : null,
                                         selectedRequest.studentPhone ? { label: 'Phone', value: selectedRequest.studentPhone } : null,
                                         selectedRequest.studentCollegeName ? { label: 'College', value: selectedRequest.studentCollegeName } : null,
+                                        selectedRequest.studentUniversity ? { label: 'University', value: selectedRequest.studentUniversity } : null,
                                         selectedRequest.studentCourse ? { label: 'Course', value: selectedRequest.studentCourse } : null,
+                                        selectedRequest.studentYear ? { label: 'Year', value: selectedRequest.studentYear } : null,
+                                        selectedRequest.organizationName ? { label: 'Company', value: selectedRequest.organizationName } : null,
+                                        selectedRequest.industry ? { label: 'Industry', value: selectedRequest.industry } : null,
+                                        selectedRequest.designation ? { label: 'Designation', value: selectedRequest.designation } : null,
+                                        selectedRequest.experienceYears ? { label: 'Experience', value: selectedRequest.experienceYears } : null,
+                                        selectedRequest.skillsSummary ? { label: 'Skills', value: selectedRequest.skillsSummary } : null,
+                                        selectedRequest.portfolioUrl ? { label: 'Portfolio', value: selectedRequest.portfolioUrl } : null,
                                         selectedRequest.studentEnrollmentNumber ? { label: 'Enrollment No.', value: selectedRequest.studentEnrollmentNumber } : null,
                                         selectedRequest.studentRollNumber ? { label: 'Roll No.', value: selectedRequest.studentRollNumber } : null,
                                         (selectedRequest.studentCity || selectedRequest.studentLocation) ? { label: 'Location', value: [selectedRequest.studentCity, selectedRequest.studentLocation].filter(Boolean).join(', ') } : null,

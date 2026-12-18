@@ -23,6 +23,8 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
+import ApplicantFields from '@/components/internships/ApplicantFields';
+import { EMPTY_APPLICANT, validateApplicant, type ApplicantProfile } from '@/lib/applicant-profile';
 
 interface Internship {
     id: string;
@@ -56,6 +58,25 @@ export default function InternshipDetailPage() {
     const [requestPending, setRequestPending] = useState(false);
     const [showRequestModal, setShowRequestModal] = useState(false);
     const [enrollMessage, setEnrollMessage] = useState('');
+    const [applicant, setApplicant] = useState<ApplicantProfile>(EMPTY_APPLICANT);
+    const [applicantErrors, setApplicantErrors] = useState<Partial<Record<keyof ApplicantProfile, string>>>({});
+    const fillApplicant = (known: Partial<Record<keyof ApplicantProfile, unknown>>) =>
+        setApplicant((cur) => {
+            const next = { ...cur };
+            for (const k of Object.keys(EMPTY_APPLICANT) as (keyof ApplicantProfile)[]) {
+                const v = known[k];
+                if (!next[k] && typeof v === 'string' && v.trim()) (next as Record<string, string>)[k] = v.trim();
+            }
+            return next;
+        });
+    const updateApplicant = (patch: Partial<ApplicantProfile>) => {
+        setApplicant((cur) => ({ ...cur, ...patch }));
+        setApplicantErrors((cur) => {
+            const next = { ...cur };
+            for (const k of Object.keys(patch) as (keyof ApplicantProfile)[]) delete next[k];
+            return next;
+        });
+    };
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     const [useProfileResume, setUseProfileResume] = useState(false);
     const [profileResume, setProfileResume] = useState<{
@@ -83,6 +104,10 @@ export default function InternshipDetailPage() {
         try {
             const response = await api.get('/student/profile');
             const profile = response.data.profile;
+            fillApplicant({
+                phone: profile.phone, city: profile.city,
+                collegeName: profile.collegeName, course: profile.course, enrollmentNumber: profile.enrollmentNumber,
+            });
             setProfileResume({
                 hasResume: profile.hasResume || false,
                 resumeOriginalName: profile.resumeOriginalName,
@@ -134,6 +159,18 @@ export default function InternshipDetailPage() {
             const requestsRes = await api.get('/student/enrollment-requests');
             const requests = requestsRes.data.data || [];
 
+            // Pre-fill "who are you" from the most recent application that has it.
+            const last = requests.find((req: any) => req.applicantType);
+            if (last) {
+                fillApplicant({
+                    applicantType: last.applicantType, phone: last.studentPhone, city: last.studentCity,
+                    collegeName: last.studentCollegeName, university: last.studentUniversity, course: last.studentCourse,
+                    studyYear: last.studentYear, enrollmentNumber: last.studentEnrollmentNumber,
+                    organizationName: last.organizationName, industry: last.industry, designation: last.designation,
+                    experience: last.experienceYears, skills: last.skillsSummary, portfolioUrl: last.portfolioUrl,
+                });
+            }
+
             const pendingRequest = requests.find(
                 (req: any) => req.internshipId === internshipId && req.status === 'pending'
             );
@@ -180,10 +217,17 @@ export default function InternshipDetailPage() {
     }
 
     const handleEnroll = async () => {
+        const { value: cleanApplicant, errors } = validateApplicant(applicant);
+        if (Object.keys(errors).length) {
+            setApplicantErrors(errors);
+            document.getElementById('applicant-fields')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         setIsEnrolling(true);
         try {
-            const payload: Record<string, string> = {
+            const payload: Record<string, unknown> = {
                 coverLetter: enrollMessage,
+                applicant: cleanApplicant,
             };
 
             if (useProfileResume && profileResume?.hasResume && profileResume.resumeGoogleDriveUrl) {
@@ -204,6 +248,8 @@ export default function InternshipDetailPage() {
             if (error.response?.status === 401) {
                 alert("Please login to submit an enrollment request");
                 router.push('/auth/login');
+            } else if (error.response?.status === 422 && error.response.data?.errors) {
+                setApplicantErrors(error.response.data.errors);
             } else if (error.response?.data?.message) {
                 const message = error.response.data.message;
                 alert(message);
@@ -449,8 +495,8 @@ export default function InternshipDetailPage() {
 
             {/* Enrollment Request Modal */}
             {showRequestModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-                    <div className="bg-[#0f0f13] border border-white/10 rounded-xl p-6 w-full max-w-md mx-auto my-auto">
+                <div className="fixed inset-0 bg-black/50 flex justify-center z-50 p-4 overflow-y-auto overscroll-contain" data-lenis-prevent>
+                    <div className="bg-[#0f0f13] border border-white/10 rounded-xl p-6 w-full max-w-lg mx-auto my-auto">
                         <h2 className="text-2xl font-bold mb-2">Request Enrollment</h2>
                         <p className="text-gray-400 mb-4">
                             Submit your enrollment request for <span className="text-brand-400">{internship.title}</span>
@@ -469,6 +515,10 @@ export default function InternshipDetailPage() {
                                 <span className="text-gray-400">Domain</span>
                                 <span>{internship.domain}</span>
                             </div>
+                        </div>
+
+                        <div id="applicant-fields" className="scroll-mt-4">
+                            <ApplicantFields value={applicant} errors={applicantErrors} onChange={updateApplicant} />
                         </div>
 
                         <div className="mb-4">

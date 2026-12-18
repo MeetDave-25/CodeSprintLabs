@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { validateApplicant } from '@/lib/applicant-profile';
+import { ensureApplicantColumns } from '@/lib/applicant-schema';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,18 +48,52 @@ export async function POST(
         const body = await request.json().catch(() => ({}));
         const { resumeGoogleDriveUrl, coverLetter } = body;
 
+        const { value: a, errors } = validateApplicant(body.applicant ?? {});
+        if (Object.keys(errors).length) {
+            return NextResponse.json(
+                { message: Object.values(errors)[0], errors },
+                { status: 422 }
+            );
+        }
+        const isStudent = a.applicantType === 'student';
+        const isPro = a.applicantType === 'professional';
+        const orNull = (v: string, when = true) => (when && v ? v : null);
+
+        await ensureApplicantColumns();
         const result = await sql`
             INSERT INTO enrollment_requests (
                 "userId", "internshipId", status,
                 "resumeGoogleDriveUrl", "coverLetter",
+                "applicantType", "studentPhone", "studentCity",
+                "studentCollegeName", "studentUniversity", "studentCourse", "studentYear", "studentEnrollmentNumber",
+                "organizationName", "industry", "designation",
+                "experienceYears", "skillsSummary", "portfolioUrl",
                 created_at, updated_at
             )
             VALUES (
                 ${String(authUser.id)}, ${String(internshipId)}, 'pending',
                 ${resumeGoogleDriveUrl || null}, ${coverLetter || null},
+                ${a.applicantType}, ${a.phone}, ${orNull(a.city)},
+                ${orNull(a.collegeName, isStudent)}, ${orNull(a.university, isStudent)}, ${orNull(a.course, isStudent)},
+                ${orNull(a.studyYear, isStudent)}, ${orNull(a.enrollmentNumber, isStudent)},
+                ${orNull(a.organizationName, isPro)}, ${orNull(a.industry, isPro)}, ${orNull(a.designation, isPro)},
+                ${orNull(a.experience, !isStudent)},
+                ${orNull(a.skills, a.applicantType === 'freelancer')}, ${orNull(a.portfolioUrl, a.applicantType === 'freelancer')},
                 NOW(), NOW()
             )
             RETURNING *
+        `;
+
+        // Fill gaps in the student's profile so later forms are pre-filled; never overwrite existing values.
+        await sql`
+            UPDATE users SET
+                phone = COALESCE(NULLIF(phone, ''), ${a.phone}),
+                city = COALESCE(NULLIF(city, ''), ${orNull(a.city)}),
+                "collegeName" = COALESCE(NULLIF("collegeName", ''), ${orNull(a.collegeName, isStudent)}),
+                course = COALESCE(NULLIF(course, ''), ${orNull(a.course, isStudent)}),
+                "enrollmentNumber" = COALESCE(NULLIF("enrollmentNumber", ''), ${orNull(a.enrollmentNumber, isStudent)}),
+                updated_at = NOW()
+            WHERE id::text = ${String(authUser.id)}
         `;
 
         return NextResponse.json(
