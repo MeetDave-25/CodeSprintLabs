@@ -46,7 +46,28 @@ export async function POST(
         }
 
         const body = await request.json().catch(() => ({}));
-        const { resumeGoogleDriveUrl, coverLetter } = body;
+        const coverLetter = typeof body.coverLetter === 'string' ? body.coverLetter.slice(0, 5000) : null;
+
+        // Resume: the profile resume (uploaded file or link), or a link sent directly.
+        let resumePath: string | null = null;
+        let resumeOriginalName: string | null = null;
+        let resumeGoogleDriveUrl: string | null =
+            typeof body.resumeGoogleDriveUrl === 'string' && /^https:\/\/\S+$/i.test(body.resumeGoogleDriveUrl)
+                ? body.resumeGoogleDriveUrl.slice(0, 500)
+                : null;
+        if (body.useProfileResume) {
+            const u = await sql`
+                SELECT "resumePath", "resumeOriginalName", "resumeGoogleDriveUrl"
+                FROM users WHERE id::text = ${String(authUser.id)} LIMIT 1
+            `;
+            if (u[0]?.resumePath) {
+                resumePath = u[0].resumePath;
+                resumeOriginalName = u[0].resumeOriginalName || null;
+                resumeGoogleDriveUrl = null;
+            } else if (u[0]?.resumeGoogleDriveUrl) {
+                resumeGoogleDriveUrl = u[0].resumeGoogleDriveUrl;
+            }
+        }
 
         const { value: a, errors } = validateApplicant(body.applicant ?? {});
         if (Object.keys(errors).length) {
@@ -63,7 +84,7 @@ export async function POST(
         const result = await sql`
             INSERT INTO enrollment_requests (
                 "userId", "internshipId", status,
-                "resumeGoogleDriveUrl", "coverLetter",
+                "resumeGoogleDriveUrl", "resumePath", "resumeOriginalName", "coverLetter",
                 "applicantType", "studentPhone", "studentCity",
                 "studentCollegeName", "studentUniversity", "studentCourse", "studentYear", "studentEnrollmentNumber",
                 "organizationName", "industry", "designation",
@@ -72,7 +93,7 @@ export async function POST(
             )
             VALUES (
                 ${String(authUser.id)}, ${String(internshipId)}, 'pending',
-                ${resumeGoogleDriveUrl || null}, ${coverLetter || null},
+                ${resumeGoogleDriveUrl}, ${resumePath}, ${resumeOriginalName}, ${coverLetter || null},
                 ${a.applicantType}, ${a.phone}, ${orNull(a.city)},
                 ${orNull(a.collegeName, isStudent)}, ${orNull(a.university, isStudent)}, ${orNull(a.course, isStudent)},
                 ${orNull(a.studyYear, isStudent)}, ${orNull(a.enrollmentNumber, isStudent)},

@@ -24,6 +24,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import api from '@/lib/api';
+import type { Timeline } from '@/lib/internship-timeline';
 
 type ProjectStatus = 'planning' | 'active' | 'review' | 'completed';
 
@@ -57,6 +58,7 @@ interface Student {
     done: number;
     submitted: number;
     points: number;
+    timeline: Timeline | null;
     progress: Cell[];
 }
 
@@ -85,6 +87,29 @@ const initials = (name: string) =>
 
 const fmtDate = (d: string | null) =>
     d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+function TimelineCell({ t }: { t: Timeline | null }) {
+    if (!t) return <span className="text-xs text-gray-500">No dates</span>;
+    const label =
+        t.phase === 'completed' ? 'Completed'
+            : t.phase === 'upcoming' ? 'Starts soon'
+                : t.phase === 'ended' ? 'Period over'
+                    : `Day ${t.dayNumber}/${t.totalDays}`;
+    const tone =
+        t.phase === 'completed' ? 'text-emerald-300'
+            : t.phase === 'ended' ? 'text-amber-300' : 'text-gray-200';
+    return (
+        <div className="min-w-[132px]">
+            <div className={`font-mono text-xs ${tone}`}>{label}</div>
+            <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-sky-400" style={{ width: `${t.phase === 'completed' ? 100 : t.percentElapsed}%` }} />
+            </div>
+            <div className="mt-1 text-[10px] text-gray-500">
+                {fmtDate(t.startDate)} → {fmtDate(t.endDate)}
+            </div>
+        </div>
+    );
+}
 
 const inputCls =
     'w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-brand-500';
@@ -598,6 +623,21 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                 ))}
                             </div>
 
+                            {focused.timeline && (
+                                <div className="mt-5 rounded-lg bg-white/[0.04] p-4 ring-1 ring-white/10">
+                                    <div className="text-xs uppercase tracking-wide text-gray-500">Their internship period</div>
+                                    <div className="mt-2"><TimelineCell t={focused.timeline} /></div>
+                                    {focused.timeline.phase !== 'completed' && (
+                                        <p className="mt-2 text-xs text-gray-400">
+                                            {focused.timeline.minPeriodMet
+                                                ? 'Can request completion once every task is approved.'
+                                                : `Can request completion from ${fmtDate(focused.timeline.earliestCompletionDate)} (if all tasks are done).`}
+                                            {' '}You can complete them yourself at any time.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+
                             {(projectsOf.get(focused.userId) || []).length > 0 && (
                                 <div className="mt-5">
                                     <div className="text-xs uppercase tracking-wide text-gray-500">Projects</div>
@@ -722,6 +762,7 @@ function ProgressView({
                         <thead>
                             <tr className="bg-white/[0.03] text-left text-xs text-gray-400">
                                 <th className="sticky left-0 z-10 min-w-[220px] bg-[#151515] px-4 py-3 font-medium">Student</th>
+                                <th className="px-3 py-3 font-medium">Own timeline</th>
                                 <th className="px-3 py-3 font-medium">Done</th>
                                 {tasks.map((t, i) => (
                                     <th key={t.id} className="px-1.5 py-3 text-center font-mono font-medium" title={t.title}>
@@ -749,6 +790,7 @@ function ProgressView({
                                                 </span>
                                             </button>
                                         </td>
+                                        <td className="px-3 py-2.5"><TimelineCell t={s.timeline} /></td>
                                         <td className="px-3 py-2.5">
                                             <div className="flex items-center gap-2">
                                                 <div className="h-1.5 w-14 overflow-hidden rounded-full bg-white/10">

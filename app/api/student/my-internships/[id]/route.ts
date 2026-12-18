@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { timelineOf } from '@/lib/internship-timeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ export async function GET(
         const rows = await sql`
             SELECT
                 e.id as "enrollmentId", e.status as "enrollmentStatus",
-                e."startDate", e."endDate", e."approvedAt",
+                e."startDate", e."endDate", e."plannedEndDate", e."approvedAt",
                 i.id, i.title, i.description, i."companyName", i.type,
                 i.location, i.stipend, i.duration, i.domain
             FROM enrollment_requests e
@@ -60,7 +61,11 @@ export async function GET(
 
         return NextResponse.json({
             status: 'success',
-            data: { ...rows[0], tasks: mapped },
+            data: {
+                ...rows[0],
+                tasks: mapped,
+                timeline: timelineOf({ ...rows[0], status: rows[0].enrollmentStatus }, rows[0].duration),
+            },
         });
     } catch (error: any) {
         console.error('GET /api/student/my-internships/[id] error:', error);

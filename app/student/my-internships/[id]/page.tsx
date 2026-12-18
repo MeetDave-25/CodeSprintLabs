@@ -30,6 +30,8 @@ import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
 import Badge from '@/components/ui/Badge';
 import api from '@/lib/api';
+import { fmtDay, type Timeline } from '@/lib/internship-timeline';
+import MyProjects from '@/components/student/MyProjects';
 
 interface Task {
     id: string;
@@ -52,6 +54,7 @@ interface InternshipDetail {
     deadline: string;
     tasks: Task[];
     enrollmentId?: string;
+    timeline: Timeline | null;
 }
 
 interface CompletionStatus {
@@ -117,6 +120,7 @@ export default function StudentInternshipDetailPage() {
                         duration: data.duration || 'TBA',
                         deadline: data.deadline || data.endDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
                         enrollmentId: data.enrollmentId,
+                        timeline: data.timeline || null,
                         tasks: tasks.map((t: any) => ({
                             id: t.id || t._id,
                             title: t.title,
@@ -357,11 +361,34 @@ export default function StudentInternshipDetailPage() {
                                     <div className="text-2xl font-bold">{internship.duration}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-400 mb-1">Deadline</div>
-                                    <div className="text-2xl font-bold">{new Date(internship.deadline).toLocaleDateString()}</div>
+                                    <div className="text-sm text-gray-400 mb-1">
+                                        {internship.timeline ? 'Your internship' : 'Deadline'}
+                                    </div>
+                                    <div className="text-2xl font-bold">
+                                        {!internship.timeline
+                                            ? new Date(internship.deadline).toLocaleDateString()
+                                            : internship.timeline.phase === 'completed'
+                                                ? 'Completed'
+                                                : internship.timeline.phase === 'ended'
+                                                    ? 'Period over'
+                                                    : internship.timeline.phase === 'upcoming'
+                                                        ? 'Starts soon'
+                                                        : `Day ${internship.timeline.dayNumber} of ${internship.timeline.totalDays}`}
+                                    </div>
                                 </div>
                             </div>
                             <ProgressBar value={internship.progress} variant="success" />
+                            {internship.timeline && (
+                                <p className="mt-4 text-sm text-gray-400">
+                                    Your own period: <span className="text-gray-200">{fmtDay(internship.timeline.startDate)}</span>
+                                    {' → '}
+                                    <span className="text-gray-200">{fmtDay(internship.timeline.endDate)}</span>
+                                    {internship.timeline.phase === 'running' && (
+                                        <> · {internship.timeline.daysLeft} days left. Finished early? Once every task is approved you can request completion
+                                        {internship.timeline.minPeriodMet ? ' now.' : ` from ${fmtDay(internship.timeline.earliestCompletionDate)}.`}</>
+                                    )}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
@@ -369,6 +396,8 @@ export default function StudentInternshipDetailPage() {
                 <div className="grid lg:grid-cols-3 gap-6">
                     {/* Tasks Section */}
                     <div className="lg:col-span-2 space-y-6">
+                        <MyProjects internshipId={internshipId} />
+
                         {/* Pending Tasks */}
                         <div>
                             <h2 className="text-2xl font-bold mb-4">Pending Tasks ({pendingTasks.length})</h2>
@@ -764,7 +793,19 @@ export default function StudentInternshipDetailPage() {
 
                                     {(!completionStatus || completionStatus.completionStatus === 'not_requested') && (
                                         <>
-                                            {internship.progress >= 100 ? (
+                                            {internship.progress >= 100 && internship.timeline && !internship.timeline.minPeriodMet ? (
+                                                <div className="text-center space-y-3">
+                                                    <Clock size={40} className="mx-auto text-sky-400" />
+                                                    <div>
+                                                        <div className="font-semibold text-sky-300">All tasks done, nice work!</div>
+                                                        <p className="text-sm text-gray-400 mt-1">
+                                                            You can request your completion review from{' '}
+                                                            <span className="text-white">{fmtDay(internship.timeline.earliestCompletionDate)}</span>,
+                                                            after the minimum internship period.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            ) : internship.progress >= 100 ? (
                                                 <div className="text-center space-y-4">
                                                     <CheckCircle size={40} className="mx-auto text-green-400" />
                                                     <div>

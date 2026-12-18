@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
+import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import {
     ensureInternshipProjectsSchema,
     loadProjects,
@@ -17,7 +18,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     }
 
     try {
-        await ensureInternshipProjectsSchema();
+        await Promise.all([ensureInternshipProjectsSchema(), ensureLifecycleSchema()]);
         const internshipId = String(params.id);
         const [projects, progress] = await Promise.all([
             loadProjects(internshipId),

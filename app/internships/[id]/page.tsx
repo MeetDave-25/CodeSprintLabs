@@ -230,8 +230,22 @@ export default function InternshipDetailPage() {
                 applicant: cleanApplicant,
             };
 
-            if (useProfileResume && profileResume?.hasResume && profileResume.resumeGoogleDriveUrl) {
-                payload.resumeGoogleDriveUrl = profileResume.resumeGoogleDriveUrl;
+            if (resumeFile) {
+                // Upload the new resume first; it also becomes the profile resume for next time.
+                const form = new FormData();
+                form.append('resume', resumeFile);
+                try {
+                    await api.post('/student/profile/resume', form, {
+                        headers: { 'Content-Type': 'multipart/form-data' },
+                    });
+                } catch (uploadError: any) {
+                    if (uploadError.response?.status === 401) throw uploadError;
+                    alert(uploadError.response?.data?.message || 'Could not upload your resume. Please try again.');
+                    return;
+                }
+                payload.useProfileResume = true;
+            } else if (useProfileResume && profileResume?.hasResume) {
+                payload.useProfileResume = true;
             }
 
             const res = await api.post(`/student/enrollment-requests/${internshipId}`, payload);
@@ -537,7 +551,7 @@ export default function InternshipDetailPage() {
                         {/* Resume Section */}
                         <div className="mb-4">
                             <label className="block text-sm text-gray-400 mb-2">
-                                Resume (PDF, DOC, DOCX - Max 5MB)
+                                Resume (PDF, DOC, DOCX - Max 4MB)
                             </label>
 
                             {/* Profile Resume Option */}
@@ -592,7 +606,7 @@ export default function InternshipDetailPage() {
                                             <p className="mb-1 text-sm text-gray-400">
                                                 <span className="font-semibold text-brand-400">Upload new resume</span>
                                             </p>
-                                            <p className="text-xs text-gray-500">PDF, DOC, DOCX (MAX. 5MB)</p>
+                                            <p className="text-xs text-gray-500">PDF, DOC, DOCX (MAX. 4MB)</p>
                                         </div>
                                         <input
                                             type="file"
@@ -601,8 +615,8 @@ export default function InternshipDetailPage() {
                                             onChange={(e) => {
                                                 const file = e.target.files?.[0];
                                                 if (file) {
-                                                    if (file.size > 5 * 1024 * 1024) {
-                                                        alert('File size must be less than 5MB');
+                                                    if (file.size > 4 * 1024 * 1024) {
+                                                        alert('File size must be 4 MB or less');
                                                         return;
                                                     }
                                                     setResumeFile(file);

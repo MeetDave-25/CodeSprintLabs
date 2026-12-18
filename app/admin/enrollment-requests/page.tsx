@@ -121,86 +121,69 @@ export default function AdminEnrollmentRequestsPage() {
         }
     };
 
+    /** Fetches a request's resume: either a link (JSON) or the uploaded file itself. */
+    const fetchResume = async (id: string, download: boolean) => {
+        const res = await api.get(`/admin/enrollment-requests/${id}/resume${download ? '' : '/view'}`, {
+            responseType: 'blob',
+        });
+        const type = String(res.headers['content-type'] || '');
+        if (type.includes('application/json')) {
+            const json = JSON.parse(await (res.data as Blob).text());
+            return { url: json.url as string | undefined, message: json.message as string | undefined };
+        }
+        const disposition = String(res.headers['content-disposition'] || '');
+        const name = /filename="([^"]+)"/.exec(disposition)?.[1];
+        return { blob: new Blob([res.data], { type: type || 'application/pdf' }), name };
+    };
+
+    const resumeError = async (error: any, fallback: string) => {
+        const data = error?.response?.data;
+        if (data instanceof Blob) {
+            try { return JSON.parse(await data.text()).message || fallback; } catch { return fallback; }
+        }
+        return data?.message || fallback;
+    };
+
     const handleViewResume = async (id: string) => {
+        // Open the tab synchronously so pop-up blockers allow it, then fill it in.
+        const tab = window.open('', '_blank');
         try {
-            // First, try to get the resume info (might be a redirect URL)
-            const response = await api.get(`/admin/enrollment-requests/${id}/resume/view`);
-            
-            // If we get a redirect response with URL, open it directly
-            if (response.data.status === 'redirect' && response.data.url) {
-                window.open(response.data.url, '_blank');
-                return;
-            }
-            
-            // Otherwise, it returned an error
-            if (response.data.message) {
-                alert(response.data.message);
+            const r = await fetchResume(id, false);
+            if (r.blob) {
+                const url = window.URL.createObjectURL(r.blob);
+                if (tab) tab.location.href = url; else window.open(url, '_blank');
+                setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+            } else if (r.url) {
+                if (tab) tab.location.href = r.url; else window.open(r.url, '_blank');
+            } else {
+                tab?.close();
+                alert(r.message || 'No resume attached to this request');
             }
         } catch (error: any) {
-            // If the response is a file (blob), handle it
-            if (error.response?.status === undefined) {
-                // Network error or CORS issue
-                alert('Failed to view resume. Network error.');
-                return;
-            }
-            
-            // For local files, try fetching as blob
-            try {
-                const blobResponse = await api.get(`/admin/enrollment-requests/${id}/resume/view`, {
-                    responseType: 'blob'
-                });
-                
-                const contentType = String(blobResponse.headers['content-type'] || 'application/pdf');
-                const blob = new Blob([blobResponse.data], { type: contentType });
-                const url = window.URL.createObjectURL(blob);
-                window.open(url, '_blank');
-                setTimeout(() => window.URL.revokeObjectURL(url), 10000);
-            } catch (blobError: any) {
-                console.error('Failed to view resume:', blobError);
-                const errorMessage = blobError.response?.data?.message || error.response?.data?.message || 'Failed to view resume';
-                alert(errorMessage);
-            }
+            tab?.close();
+            alert(await resumeError(error, 'Failed to view resume'));
         }
     };
 
     const handleDownloadResume = async (id: string, studentName: string) => {
         try {
-            // First, try to get the resume info (might be a redirect URL)
-            const response = await api.get(`/admin/enrollment-requests/${id}/resume`);
-            
-            // If we get a redirect response with URL, open it directly
-            if (response.data.status === 'redirect' && response.data.url) {
-                // For Cloudinary/Google Drive URLs, just open in new tab
-                window.open(response.data.url, '_blank');
-                return;
-            }
-            
-            // Otherwise, it returned an error
-            if (response.data.message) {
-                alert(response.data.message);
-            }
-        } catch (error: any) {
-            // For local files, try fetching as blob
-            try {
-                const blobResponse = await api.get(`/admin/enrollment-requests/${id}/resume`, {
-                    responseType: 'blob'
-                });
-                
-                const contentType = String(blobResponse.headers['content-type'] || 'application/pdf');
-                const blob = new Blob([blobResponse.data], { type: contentType });
-                const url = window.URL.createObjectURL(blob);
+            const r = await fetchResume(id, true);
+            if (r.blob) {
+                const url = window.URL.createObjectURL(r.blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `Resume_${studentName.replace(/\s+/g, '_')}.pdf`;
+                link.download = r.name || `Resume_${studentName.replace(/\s+/g, '_')}.pdf`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                window.URL.revokeObjectURL(url);
-            } catch (blobError: any) {
-                console.error('Failed to download resume:', blobError);
-                const errorMessage = blobError.response?.data?.message || error.response?.data?.message || 'Failed to download resume';
-                alert(errorMessage);
+                setTimeout(() => window.URL.revokeObjectURL(url), 10000);
+            } else if (r.url) {
+                window.open(r.url, '_blank');
+            } else {
+                alert(r.message || 'No resume attached to this request');
             }
+        } catch (error: any) {
+            alert(await resumeError(error, 'Failed to download resume'));
         }
     };
 

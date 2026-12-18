@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { deleteStoredFileIfUnused, fileIdFromPath, fileResponse, loadStoredFile } from '@/lib/stored-files';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,11 @@ export async function GET(
         }
 
         const r = rows[0];
+        const fileId = fileIdFromPath(r.resumePath);
+        if (fileId) {
+            const file = await loadStoredFile(fileId);
+            if (file) return fileResponse(file, true);
+        }
         const url = r.resumeGoogleDriveUrl || r.resumeCloudinaryUrl;
 
         if (url) {
@@ -49,6 +55,7 @@ export async function DELETE(
             return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
         }
 
+        const prev = await sql`SELECT "resumePath" FROM enrollment_requests WHERE id = ${params.id} LIMIT 1`;
         await sql`
             UPDATE enrollment_requests SET
                 "resumePath" = NULL,
@@ -58,6 +65,7 @@ export async function DELETE(
                 updated_at = NOW()
             WHERE id = ${params.id}
         `;
+        await deleteStoredFileIfUnused(prev[0]?.resumePath);
 
         return NextResponse.json({ status: 'success', message: 'Resume cleared successfully' });
     } catch (error: any) {

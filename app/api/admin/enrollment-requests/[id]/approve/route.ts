@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { addDuration } from '@/lib/internship-timeline';
+import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,18 +37,9 @@ export async function POST(
         const note = body.note || '';
 
         // Calculate start and end dates from internship duration
+        await ensureLifecycleSchema();
         const startDate = new Date();
-        const durationText = String(enrollment.internshipDuration || enrollment.duration || '4 weeks');
-        const durationMatch = durationText.match(/\d+/);
-        const durationCount = durationMatch ? parseInt(durationMatch[0]) : 4;
-        const endDate = new Date(startDate);
-        if (/month/i.test(durationText)) {
-            endDate.setMonth(endDate.getMonth() + durationCount);
-        } else if (/day/i.test(durationText)) {
-            endDate.setDate(endDate.getDate() + durationCount);
-        } else {
-            endDate.setDate(endDate.getDate() + durationCount * 7);
-        }
+        const endDate = addDuration(startDate, enrollment.internshipDuration || enrollment.duration);
 
         const updated = await sql`
             UPDATE enrollment_requests SET
@@ -56,6 +49,7 @@ export async function POST(
                 "adminNote" = ${note},
                 "startDate" = ${startDate.toISOString()},
                 "endDate" = ${endDate.toISOString()},
+                "plannedEndDate" = ${endDate.toISOString()},
                 "mouGenerated" = true,
                 "offerLetterGenerated" = true,
                 updated_at = NOW()

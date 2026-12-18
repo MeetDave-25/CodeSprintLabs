@@ -3,9 +3,18 @@ import sql from '@/lib/db';
 /** Enrollment statuses in which a student already has (or had) an approved enrollment. */
 export const DOC_STATUSES = ['approved', 'completion_requested', 'completed', 'withdrawn'];
 
-/** Adds every lifecycle column / table the completion + withdrawal flows rely on. Safe to call repeatedly. */
-/** Lifecycle columns already exist in the database; kept as a no-op so callers stay valid. */
-export async function ensureLifecycleSchema() {}
+let lifecycleEnsured = false;
+
+/**
+ * Lifecycle columns mostly exist already. Adds "plannedEndDate", which keeps a
+ * student's originally scheduled end once "endDate" is set to the actual
+ * completion date. Safe to call repeatedly.
+ */
+export async function ensureLifecycleSchema() {
+    if (lifecycleEnsured) return;
+    await sql`ALTER TABLE enrollment_requests ADD COLUMN IF NOT EXISTS "plannedEndDate" TIMESTAMP`;
+    lifecycleEnsured = true;
+}
 
 /** User profile columns already exist in the database; kept as a no-op so callers stay valid. */
 export async function ensureUserColumns() {}
@@ -239,10 +248,22 @@ export async function reviewEnrollment(
         return { error: `This enrollment cannot be reviewed while it is ${e.status}`, status: 422 };
     }
 
+    // When an internship finishes before the student's scheduled end, record the real end
+    // (the day they asked for completion, or today) so letters and certificates show the
+    // period actually served. The schedule is kept in "plannedEndDate". Re-reviewing an
+    // already completed internship keeps its dates. (SET expressions read the old row.)
     await sql`
         UPDATE enrollment_requests SET
             status = 'completed', marks = ${marks}, feedback = ${feedback || null},
-            "reviewedAt" = NOW(), updated_at = NOW()
+            "reviewedAt" = NOW(), updated_at = NOW(),
+            "plannedEndDate" = COALESCE("plannedEndDate", "endDate"),
+            "endDate" = CASE
+                WHEN status = 'completed' THEN "endDate"
+                ELSE LEAST(
+                    COALESCE("endDate", NOW()::timestamp),
+                    COALESCE("completionRequestedAt", NOW()::timestamp)
+                )
+            END
         WHERE id::text = ${String(enrollmentId)}
     `;
 

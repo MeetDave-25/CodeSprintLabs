@@ -184,8 +184,8 @@ export default function ProfilePage() {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        if (file.size > 5 * 1024 * 1024) {
-            setMessage({ type: 'error', text: 'File size must be less than 5MB' });
+        if (file.size > 4 * 1024 * 1024) {
+            setMessage({ type: 'error', text: 'File size must be 4 MB or less' });
             return;
         }
 
@@ -269,7 +269,7 @@ export default function ProfilePage() {
 
     const handleDownloadResume = async () => {
         try {
-            const response = await api.get('/student/profile/resume/download', {
+            const response = await api.get('/student/profile/resume?download=1', {
                 responseType: 'blob'
             });
             const blob = new Blob([response.data]);
@@ -752,7 +752,7 @@ export default function ProfilePage() {
                                                     <p className="mb-1 text-sm text-gray-400">
                                                         <span className="font-semibold text-brand-400">Click to upload</span>
                                                     </p>
-                                                    <p className="text-xs text-gray-500">PDF, DOC, DOCX (Max 5MB)</p>
+                                                    <p className="text-xs text-gray-500">PDF, DOC, DOCX (Max 4MB)</p>
                                                 </div>
                                                 <input
                                                     ref={resumeInputRef}

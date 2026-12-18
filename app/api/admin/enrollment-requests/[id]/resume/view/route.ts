@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { fileIdFromPath, fileResponse, loadStoredFile } from '@/lib/stored-files';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,11 @@ export async function GET(
         }
 
         const r = rows[0];
+        const fileId = fileIdFromPath(r.resumePath);
+        if (fileId) {
+            const file = await loadStoredFile(fileId);
+            if (file) return fileResponse(file, false);
+        }
         const url = r.resumeGoogleDriveUrl || r.resumeCloudinaryUrl;
 
         if (url) {

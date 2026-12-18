@@ -1,4 +1,5 @@
 import sql from '@/lib/db';
+import { timelineOf } from '@/lib/internship-timeline';
 
 /**
  * Projects inside an internship. Admins create projects for an internship and
@@ -197,11 +198,13 @@ export async function loadStudentProgress(internshipId: string) {
     const students = await sql`
         SELECT DISTINCT ON (e."userId")
                e.id AS "enrollmentId", e."userId", e.status, e."approvedAt",
+               e."startDate", e."endDate", e."plannedEndDate", i.duration,
                COALESCE(u.name, e."studentName", 'Student') AS name,
                COALESCE(u.email, e."studentEmail") AS email,
                COALESCE(e."studentCollegeName", u."collegeName", e."organizationName") AS college
         FROM enrollment_requests e
         LEFT JOIN users u ON u.id::text = e."userId"
+        LEFT JOIN internships i ON i.id::text = e."internshipId"
         WHERE e."internshipId" = ${internshipId}
           AND e.status = ANY(${ENROLLED_STATUSES})
         ORDER BY e."userId", e.created_at DESC
@@ -258,6 +261,7 @@ export async function loadStudentProgress(internshipId: string) {
                     enrollmentId: st.enrollmentId,
                     enrollmentStatus: st.status,
                     approvedAt: st.approvedAt,
+                    timeline: timelineOf(st, st.duration),
                     name: st.name,
                     email: st.email,
                     college: st.college,
