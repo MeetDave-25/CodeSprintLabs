@@ -39,29 +39,29 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
             {/* hero copy */}
             <div className="relative z-30 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8">
                 <div className="max-w-[600px]">
-                    <Link href="/internships" className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/70 py-1.5 pl-1.5 pr-4 text-[13px] backdrop-blur transition-colors hover:bg-white">
-                        <span className="rounded-full bg-brand-400 px-2.5 py-0.5 text-xs font-semibold">New</span>
-                        {activeInternships ? `${activeInternships} internships open now` : 'Internships open for enrollment'}
+                    <Link href="/services" className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/70 py-1.5 pl-1.5 pr-4 text-[13px] backdrop-blur transition-colors hover:bg-white">
+                        <span className="rounded-full bg-brand-400 px-2.5 py-0.5 text-xs font-semibold">IT studio</span>
+                        Websites · Shopify · Apps · Software
                         <ArrowRight size={14} />
                     </Link>
 
                     <h1 className="mt-5 text-[40px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[56px] lg:text-[64px]">
-                        <span className="block">Learn by shipping.</span>
+                        <span className="block">We build software</span>
                         <span className="block">
-                            Graduate with{' '}
+                            that{' '}
                             <span className="font-serif font-normal italic tracking-[-0.02em]">
-                                <span className="rounded-[0.18em] bg-brand-400 px-[0.14em]">proof.</span>
+                                <span className="rounded-[0.18em] bg-brand-400 px-[0.14em]">ships.</span>
                             </span>
                         </span>
                     </h1>
 
                     <p className="mt-5 max-w-md text-[17px] leading-relaxed text-cream-muted md:text-[18px]">
-                        Structured internships with daily coding tasks, real mentor reviews and certificates employers can verify — in one workspace.
+                        CodeSprint Labs is an IT company building websites, Shopify stores, custom software and mobile apps — and training the next generation of developers through internships, courses, workshops and FDP.
                     </p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-3">
-                        <Link href="/auth/register" className="group inline-flex items-center gap-2 rounded-full bg-ink-950 py-3 pl-6 pr-2.5 text-[15px] font-medium text-white transition-colors hover:bg-ink-800">
-                            Get started free
+                        <Link href="/services" className="group inline-flex items-center gap-2 rounded-full bg-ink-950 py-3 pl-6 pr-2.5 text-[15px] font-medium text-white transition-colors hover:bg-ink-800">
+                            Start a project
                             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-400 text-ink-950 transition-transform group-hover:rotate-45"><ArrowUpRight size={16} /></span>
                         </Link>
                         <Link href="/internships" className="rounded-full border border-black/20 bg-cream/70 px-6 py-3 text-[15px] font-medium backdrop-blur transition-colors hover:bg-white">
@@ -70,7 +70,7 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
                     </div>
 
                     <ul className="mt-7 hidden flex-wrap gap-x-5 gap-y-2 text-[13px] text-cream-muted sm:flex">
-                        {['Free to sign up', 'Mentor-reviewed tasks', 'Verifiable certificates'].map((t) => (
+                        {['Websites & web apps', 'Shopify & e-commerce', 'Custom software & apps'].map((t) => (
                             <li key={t} className="flex items-center gap-2"><Check size={14} className="rounded-full bg-brand-400 p-0.5 text-ink-950" strokeWidth={3} /> {t}</li>
                         ))}
                     </ul>

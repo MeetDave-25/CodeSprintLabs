@@ -9,6 +9,14 @@ import { cn } from '@/lib/utils';
 // Only routes that exist in the app — no dead links.
 const columns = [
     {
+        title: 'Services',
+        links: [
+            { label: 'IT Services', href: '/services' },
+            { label: 'Start a project', href: '/services#enquiry' },
+            { label: 'Workshops & FDP', href: '/programs' },
+        ],
+    },
+    {
         title: 'Programs',
         links: [
             { label: 'Internships', href: '/internships' },

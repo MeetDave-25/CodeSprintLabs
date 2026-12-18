@@ -19,6 +19,7 @@ import {
     ShieldCheck,
     BarChart2,
     Presentation,
+    Inbox,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
@@ -60,6 +61,7 @@ const sections: NavSection[] = [
     {
         title: 'Operations',
         links: [
+            { href: '/admin/enquiries', label: 'Project Enquiries', icon: Inbox },
             { href: '/admin/payments', label: 'Payments', icon: CreditCard },
             { href: '/admin/certificates', label: 'Certificates', icon: Award },
             { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },

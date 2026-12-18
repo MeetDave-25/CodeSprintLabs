@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer';
 import Story from '@/components/home/Story';
 import HeroIntro from '@/components/home/HeroIntro';
 import { ClosingCTA, Features, Founder, Platform, Stats, Ticker, Tracks, Verify } from '@/components/home/HomeSections';
+import { Services } from '@/components/home/Services';
 import { publicService } from '@/lib/services';
 import { Course } from '@/types';
 
@@ -61,6 +62,7 @@ export default function HomePage() {
             <HeroIntro activeInternships={stats?.activeInternships} />
             <Ticker items={(stats?.domains ?? []).map((d) => d.name)} />
             <Stats stats={displayStats} />
+            <Services />
             <Story />
             <Features />
             <Platform />

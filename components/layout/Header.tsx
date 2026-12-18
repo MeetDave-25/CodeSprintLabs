@@ -10,6 +10,7 @@ import NotificationDropdown from '@/components/ui/NotificationDropdown';
 import { cn, getInitials } from '@/lib/utils';
 
 const navLinks = [
+    { href: '/services', label: 'Services' },
     { href: '/internships', label: 'Internships' },
     { href: '/courses', label: 'Courses' },
     { href: '/programs', label: 'Workshops & FDP' },
