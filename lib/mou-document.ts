@@ -11,21 +11,35 @@ import { PdfDoc, NAVY } from '@/lib/pdf-generator';
  *   freelancer   → the Participant themself (no third party)
  */
 
+// Documents are for India: always print the IST calendar day, whatever the server timezone (Vercel is UTC).
+const TZ = 'Asia/Kolkata';
 const fmt = (d: any, fallback = 'TBD') =>
-    d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : fallback;
+    d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }) : fallback;
+
+/** Day / month / year of a date as seen in IST. */
+function istParts(d: any) {
+    const dt = d ? new Date(d) : new Date();
+    const get = (o: Intl.DateTimeFormatOptions) => dt.toLocaleDateString('en-IN', { ...o, timeZone: TZ });
+    return {
+        day: Number(get({ day: 'numeric' })),
+        month: Number(get({ month: 'numeric' })),
+        monthName: get({ month: 'long' }),
+        year: Number(get({ year: 'numeric' })),
+    };
+}
 
 /** “16th day of December, 2026”. */
 function dayOfMonth(d: any) {
-    const dt = d ? new Date(d) : new Date();
-    const n = dt.getDate();
+    const p = istParts(d);
+    const n = p.day;
     const suffix = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
-    return `${n}${suffix} day of ${dt.toLocaleDateString('en-IN', { month: 'long' })}, ${dt.getFullYear()}`;
+    return `${n}${suffix} day of ${p.monthName}, ${p.year}`;
 }
 
 /** “16-12-2026”. */
 function ddmmyyyy(d: any) {
-    const dt = d ? new Date(d) : new Date();
-    return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    const p = istParts(d);
+    return `${String(p.day).padStart(2, '0')}-${String(p.month).padStart(2, '0')}-${p.year}`;
 }
 
 const ORG_SIGNATORY = { name: 'Parth D. Joshi', title: 'Founder & CEO', designation: 'Founder & CEO, CodeSprint Labs' };

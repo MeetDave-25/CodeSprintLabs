@@ -14,21 +14,51 @@ export const MIN_COMPLETION_SHARE = 0.5;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Adds an internship duration such as "8 weeks", "3 months" or "45 days" to a date. */
+/** Hours of internship work assumed per calendar day when a duration is given in hours. */
+export const HOURS_PER_DAY = 4;
+
+/**
+ * Adds an internship duration such as "8 weeks", "3 months", "45 days",
+ * "1 year" or "120 hours" to a date. Hours are effort, not calendar time, so
+ * they are spread over days at HOURS_PER_DAY (120 hours -> 30 days).
+ */
 export function addDuration(start: Date, durationText: string | null | undefined): Date {
     const text = String(durationText || '4 weeks');
     const count = parseInt(text.match(/\d+/)?.[0] || '4', 10) || 4;
     const end = new Date(start);
-    if (/month/i.test(text)) {
+    const addMonths = (months: number) => {
         const day = end.getDate();
         end.setDate(1);
-        end.setMonth(end.getMonth() + count);
+        end.setMonth(end.getMonth() + months);
         // Clamp e.g. 31 Jan + 1 month to 28/29 Feb instead of rolling into March.
         end.setDate(Math.min(day, new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate()));
-    }
+    };
+    if (/\b(hours?|hrs?)\b/i.test(text)) end.setDate(end.getDate() + Math.max(1, Math.ceil(count / HOURS_PER_DAY)));
+    else if (/month/i.test(text)) addMonths(count);
+    else if (/\b(years?|yrs?)\b/i.test(text)) addMonths(count * 12);
     else if (/day/i.test(text)) end.setDate(end.getDate() + count);
     else end.setDate(end.getDate() + count * 7);
     return end;
+}
+
+/**
+ * Dates for a newly approved student.
+ * - Starts today, or on the internship's start date if that is still ahead.
+ * - Ends on the internship's own End Date when one is set (the batch end the
+ *   admin chose), otherwise after the internship duration.
+ * Admins can still move one student's dates afterwards.
+ */
+export function planEnrollmentDates(
+    now: Date,
+    internship: { startDate?: any; endDate?: any; duration?: string | null }
+): { startDate: Date; endDate: Date } {
+    const iStart = toDate(internship.startDate);
+    const iEnd = toDate(internship.endDate);
+    const startDate = iStart && iStart.getTime() > now.getTime() ? iStart : now;
+    const endDate = iEnd && iEnd.getTime() > startDate.getTime()
+        ? iEnd
+        : addDuration(startDate, internship.duration);
+    return { startDate, endDate };
 }
 
 export interface Timeline {

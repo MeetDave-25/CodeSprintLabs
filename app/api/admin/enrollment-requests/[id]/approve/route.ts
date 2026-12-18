@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
-import { addDuration } from '@/lib/internship-timeline';
+import { planEnrollmentDates } from '@/lib/internship-timeline';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 
 export const runtime = 'nodejs';
@@ -19,7 +19,8 @@ export async function POST(
 
 
         const rows = await sql`
-            SELECT e.*, i.duration as "internshipDuration"
+            SELECT e.*, i.duration as "internshipDuration",
+                i."startDate" as "internshipStartDate", i."endDate" as "internshipEndDate"
             FROM enrollment_requests e
             LEFT JOIN internships i ON i.id::text = e."internshipId"::text
             WHERE e.id = ${params.id} LIMIT 1
@@ -36,10 +37,13 @@ export async function POST(
         const body = await request.json().catch(() => ({}));
         const note = body.note || '';
 
-        // Calculate start and end dates from internship duration
+        // Start today (or on the internship start date); end on the internship's End Date if set.
         await ensureLifecycleSchema();
-        const startDate = new Date();
-        const endDate = addDuration(startDate, enrollment.internshipDuration || enrollment.duration);
+        const { startDate, endDate } = planEnrollmentDates(new Date(), {
+            startDate: enrollment.internshipStartDate,
+            endDate: enrollment.internshipEndDate,
+            duration: enrollment.internshipDuration || enrollment.duration,
+        });
 
         const updated = await sql`
             UPDATE enrollment_requests SET

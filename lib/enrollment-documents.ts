@@ -54,7 +54,8 @@ export async function fetchEnrollment(enrollmentId: string, opts: FetchOpts = {}
 }
 
 const fmt = (d: any, fallback = 'TBD') =>
-    d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : fallback;
+    // Always the IST calendar day, whatever the server timezone (Vercel runs in UTC).
+    d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) : fallback;
 
 function toList(v: any): string[] {
     if (!v) return [];
