@@ -25,6 +25,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
 import api from '@/lib/api';
+import InternshipWorkspace from '@/components/admin/InternshipWorkspace';
 
 interface Task {
     id: string;
@@ -1052,6 +1053,9 @@ export default function AdminInternshipDetailPage() {
                         </Card>
                     </div>
                 </div>
+
+                {/* Projects inside this internship + every enrolled student's task progress */}
+                <InternshipWorkspace internshipId={internshipId} />
             </div>
 
             {/* Task Edit Modal */}
