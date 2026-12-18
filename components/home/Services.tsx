@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Globe, ShoppingCart, Code2, Smartphone, PenTool, TrendingUp, ArrowUpRight, Check } from 'lucide-react';
+import { Globe, ShoppingCart, Code2, Smartphone, PenTool, TrendingUp, Layers, Sparkles, Bot, ArrowUpRight, Check } from 'lucide-react';
 import { SITE_SERVICES, type SiteService } from '@/lib/site-services';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +16,9 @@ const ICONS = {
     phone: Smartphone,
     pen: PenTool,
     trend: TrendingUp,
+    layers: Layers,
+    sparkles: Sparkles,
+    bot: Bot,
 } as const;
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -73,7 +76,7 @@ export function Services({ className }: { className?: string }) {
                         </h2>
                     </div>
                     <p className="max-w-xs text-[16px] leading-relaxed text-cream-muted">
-                        Websites, Shopify stores, custom software and apps — built for businesses, startups and founders.
+                        Websites, SaaS products, custom AI, Shopify stores and apps — built for businesses, startups and founders.
                     </p>
                 </motion.div>
 

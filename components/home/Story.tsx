@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CertificateCard, OfferCard } from '@/components/home/StoryCards';
 
 /*
  * Scroll story: a pinned scene where each scroll step reveals the next chapter.
@@ -26,6 +27,8 @@ interface Layer {
     h: number;
     /** Tailwind classes controlling display size. */
     size: string;
+    /** Vector component rendered instead of the PNG at `src`. */
+    Card?: React.ComponentType<{ className?: string }>;
 }
 
 interface Chapter {
@@ -52,7 +55,7 @@ const CHAPTERS: Chapter[] = [
         title: ['Approved.', 'Offer letter, delivered.'],
         body: 'The team reviews every request. Once you are in, your offer letter and documents appear right in your dashboard.',
         bg: INK, fg: CREAM, rot: 3,
-        main: { src: '/story/offer.png', w: 516, h: 471, size: 'w-[min(78%,460px)]' },
+        main: { src: '', w: 516, h: 471, size: 'w-[min(78%,460px)]', Card: OfferCard },
     },
     {
         kicker: 'Build',
@@ -74,7 +77,7 @@ const CHAPTERS: Chapter[] = [
         title: ['Finish.', 'Get certified.'],
         body: 'Complete the program and receive a completion letter and a certificate with a unique code anyone can verify.',
         bg: INK, fg: CREAM, rot: -2,
-        main: { src: '/story/certificate.png', w: 656, h: 471, size: 'w-[min(96%,660px)]' },
+        main: { src: '', w: 656, h: 471, size: 'w-[min(96%,660px)]', Card: CertificateCard },
     },
 ];
 
@@ -123,6 +126,7 @@ function Prologue() {
 /* Pinned scene (GSAP)                                                 */
 /* ------------------------------------------------------------------ */
 function Layer({ layer, alt, className }: { layer: Layer; alt: string; className?: string }) {
+    if (layer.Card) return <layer.Card className={cn('h-auto select-none', layer.size, className)} />;
     return (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={layer.src} alt={alt} width={layer.w * 2} height={layer.h * 2} decoding="async" draggable={false} className={cn('h-auto select-none', layer.size, className)} />

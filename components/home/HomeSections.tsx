@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Search } from 'lucide-react';
+import { ArrowUpRight, Search } from 'lucide-react';
 import type { Course } from '@/types';
 import { cn } from '@/lib/utils';
 import { FOUNDER } from '@/components/home/facility';
@@ -134,48 +134,6 @@ export function Features() {
                     <Tile tone="ink" title="Certificates you can prove." text="A unique public code anyone can verify.">
                         <CertUI />
                     </Tile>
-                </div>
-            </div>
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-const studentFeatures = ['Dashboard with progress, streak and points', 'All your internships, week by week', "Today's task, one click to submit", 'Self-paced courses alongside', 'Offer letter, completion letter, certificates'];
-const adminFeatures = ['Approve or decline enrollment requests', 'Task library, scheduled per program', 'Review submissions and award points', 'Completion reviews and certificate issuing', 'Payments, announcements, students and team'];
-
-export function Platform() {
-    return (
-        <section className="bg-cream py-24 md:py-32">
-            <div className={container}>
-                <FadeIn className="mb-12 max-w-3xl">
-                    <Eyebrow>Two workspaces</Eyebrow>
-                    <h2 className="mt-5 text-[40px] font-bold leading-[1] tracking-[-0.045em] text-ink-950 md:text-[64px]">
-                        Built for students. <span className="font-serif font-normal italic tracking-[-0.02em]">Run by mentors.</span>
-                    </h2>
-                </FadeIn>
-                <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-                    {[
-                        { label: 'For students', title: 'Student portal', items: studentFeatures, cta: { href: '/auth/register', text: 'Create your account' }, tone: 'neon' as const },
-                        { label: 'For mentors & admins', title: 'Admin console', items: adminFeatures, cta: { href: '/contact', text: 'Talk to the team' }, tone: 'ink' as const },
-                    ].map((c, i) => (
-                        <FadeIn key={c.title} delay={i * 0.08} className={cn('flex flex-col rounded-[32px] p-8 md:p-10', c.tone === 'neon' ? 'bg-brand-400 text-ink-950' : 'bg-ink-950 text-white')}>
-                            <div className="text-xs font-semibold uppercase tracking-[0.14em] opacity-60">{c.label}</div>
-                            <h3 className="mt-2 text-[34px] font-bold tracking-[-0.04em]">{c.title}</h3>
-                            <ul className="mt-7 flex-1 space-y-3.5">
-                                {c.items.map((it) => (
-                                    <li key={it} className="flex items-start gap-3 text-[16px]">
-                                        <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full', c.tone === 'neon' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}><Check size={12} strokeWidth={3} /></span>
-                                        {it}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link href={c.cta.href} className={cn('group mt-9 inline-flex w-fit items-center gap-2 rounded-full py-2.5 pl-6 pr-2.5 text-[15px] font-medium', c.tone === 'neon' ? 'bg-ink-950 text-white' : 'bg-white text-ink-950')}>
-                                {c.cta.text}
-                                <span className={cn('flex h-8 w-8 items-center justify-center rounded-full transition-transform group-hover:rotate-45', c.tone === 'neon' ? 'bg-brand-400 text-ink-950' : 'bg-brand-400')}><ArrowUpRight size={16} /></span>
-                            </Link>
-                        </FadeIn>
-                    ))}
                 </div>
             </div>
         </section>

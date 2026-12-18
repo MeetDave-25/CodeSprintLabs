@@ -66,7 +66,7 @@ const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) 
                         <div className="md:col-span-4">
                             <Brand tone="dark" />
                             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">
-                                Structured internships, daily coding tasks, mentor reviews and certificates employers can verify.
+                                An IT company building websites, SaaS, custom AI and apps — and training developers through internships, courses, workshops and FDP.
                             </p>
                         </div>
                         {columns.map((col) => (
@@ -89,9 +89,9 @@ const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) 
                 </div>
 
                 {light && (
-                    <div className="select-none overflow-hidden px-2 pb-3 pt-10" aria-hidden>
-                        <div className="text-center text-[12.8vw] font-bold leading-[0.85] tracking-[-0.06em] text-white/[0.15] break-keep">
-                            CodeSprint<span className="text-brand-400/80">Labs</span>
+                    <div className="select-none overflow-hidden px-2 pb-6 pt-10" aria-hidden>
+                        <div className="whitespace-nowrap text-center text-[12vw] font-bold leading-[1] tracking-[-0.05em] text-white">
+                            CodeSprint<span className="text-brand-400">Labs</span>
                         </div>
                     </div>
                 )}

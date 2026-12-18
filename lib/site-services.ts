@@ -9,7 +9,7 @@ export interface SiteService {
     tagline: string;
     description: string;
     bullets: string[];
-    icon: 'globe' | 'cart' | 'code' | 'phone' | 'pen' | 'trend';
+    icon: 'globe' | 'cart' | 'code' | 'phone' | 'pen' | 'trend' | 'layers' | 'sparkles' | 'bot';
 }
 
 export const SITE_SERVICES: SiteService[] = [
@@ -21,6 +21,33 @@ export const SITE_SERVICES: SiteService[] = [
             'Business websites, landing pages and web applications built to load fast, work on every screen and be easy for you to update.',
         bullets: ['Business & portfolio websites', 'Landing pages that convert', 'Web apps and dashboards', 'Fast, mobile-first and SEO-ready'],
         icon: 'globe',
+    },
+    {
+        slug: 'saas-development',
+        title: 'SaaS Product Development',
+        tagline: 'From idea to paying customers',
+        description:
+            'Multi-tenant SaaS platforms with subscriptions, user roles and dashboards — designed, built and scaled for your first thousand customers and beyond.',
+        bullets: ['MVP to production-grade SaaS', 'Subscriptions & payment gateways', 'Multi-tenant auth, roles and admin', 'Cloud hosting, scaling and monitoring'],
+        icon: 'layers',
+    },
+    {
+        slug: 'generative-ai',
+        title: 'Generative AI Solutions',
+        tagline: 'Custom AI for any industry',
+        description:
+            'Custom AI built on your data — chatbots, assistants, content and document generation — for education, healthcare, retail, finance and any other field.',
+        bullets: ['AI chatbots & assistants on your data (RAG)', 'Education: AI tutors, quiz & content generation', 'Healthcare: report summaries & patient support', 'LLM integration into existing apps'],
+        icon: 'sparkles',
+    },
+    {
+        slug: 'agentic-ai',
+        title: 'Agentic AI & Automation',
+        tagline: 'AI agents that do the work',
+        description:
+            'Autonomous AI agents that plan, use tools and complete multi-step tasks — automating workflows across your CRM, email, documents and internal systems.',
+        bullets: ['Custom AI agents & multi-agent systems', 'Workflow & business process automation', 'Tool, API and database integrations', 'Human-in-the-loop review and guardrails'],
+        icon: 'bot',
     },
     {
         slug: 'shopify-ecommerce',

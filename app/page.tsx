@@ -5,7 +5,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Story from '@/components/home/Story';
 import HeroIntro from '@/components/home/HeroIntro';
-import { ClosingCTA, Features, Founder, Platform, Stats, Ticker, Tracks, Verify } from '@/components/home/HomeSections';
+import { ClosingCTA, Features, Founder, Stats, Ticker, Tracks, Verify } from '@/components/home/HomeSections';
 import { Services } from '@/components/home/Services';
 import { publicService } from '@/lib/services';
 import { Course } from '@/types';
@@ -65,7 +65,6 @@ export default function HomePage() {
             <Services />
             <Story />
             <Features />
-            <Platform />
             <Tracks domains={stats?.domains ?? []} courses={featuredCourses} />
             <Verify />
             <Founder />

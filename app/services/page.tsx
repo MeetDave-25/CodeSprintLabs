@@ -61,8 +61,8 @@ export default function ServicesPage() {
                             <span className="font-serif font-normal italic tracking-[-0.02em]">your business runs on.</span>
                         </h1>
                         <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-cream-muted md:text-[18px]">
-                            CodeSprint Labs is an IT company in Ahmedabad. We design and build websites, Shopify stores, custom software and
-                            mobile apps for businesses, startups and founders — and we train the next generation of developers through our
+                            CodeSprint Labs is an IT company in Ahmedabad. We design and build websites, SaaS products, custom AI solutions (generative and
+                            agentic AI), Shopify stores, custom software and mobile apps for businesses, startups and founders — and we train the next generation of developers through our
                             internships, courses, workshops and FDP.
                         </p>
                         <div className="mt-7 flex flex-wrap items-center gap-3">

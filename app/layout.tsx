@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const inter = localFont({
     src: './fonts/Inter-Variable-latin.woff2',
@@ -98,6 +99,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                         style={{ display: 'none', visibility: 'hidden' }}
                     />
                 </noscript>
+                <SmoothScroll />
                 <AuthProvider>
                     {children}
                 </AuthProvider>

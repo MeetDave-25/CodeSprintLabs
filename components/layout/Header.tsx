@@ -23,13 +23,13 @@ const navLinks = [
 export function Brand({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
     return (
         <Link href="/" className="flex items-center gap-2.5" aria-label="CodeSprint Labs home">
-            <span className={cn('flex h-7 w-7 items-center justify-center rounded-[8px]', tone === 'light' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden>
+            <span className={cn('flex h-8 w-8 items-center justify-center rounded-[9px]', tone === 'light' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
                     <path d="M9 7l-5 5 5 5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M13 8h7M13 12h5M13 16h3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
             </span>
-            <span className={cn('text-[15px] font-semibold tracking-[-0.01em]', tone === 'light' ? 'text-ink-950' : 'text-white')}>
+            <span className={cn('text-[16px] font-bold tracking-[-0.01em]', tone === 'light' ? 'text-ink-950' : 'text-white')}>
                 CodeSprint Labs
             </span>
         </Link>
