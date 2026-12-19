@@ -5,6 +5,7 @@ import { Bell, Check, X } from 'lucide-react';
 import api from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { PushToggleRow } from '@/components/ui/PushToggle';
 
 interface Notification {
     _id: string; // MongoDB ID often comes as _id or id depending on collection setup, usually Eloquent maps to id, but let's be safe
@@ -112,7 +113,7 @@ export default function NotificationDropdown() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-white/10 bg-ink-850/95 shadow-elevated backdrop-blur-xl z-50"
+                        className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-xl border border-white/10 bg-[#121412] shadow-elevated sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[22rem]"
                     >
                         <div className="flex items-center justify-between p-4 border-b border-white/5">
                             <h3 className="font-semibold text-white">Notifications</h3>
@@ -126,7 +127,9 @@ export default function NotificationDropdown() {
                             )}
                         </div>
 
-                        <div className="max-h-96 overflow-y-auto">
+                        <PushToggleRow />
+
+                        <div className="max-h-96 overflow-y-auto" data-lenis-prevent>
                             {notifications.length === 0 ? (
                                 <div className="px-6 py-12 text-center text-gray-500 text-sm"><Bell size={22} className="mx-auto mb-3 text-gray-600" />
                                     No notifications yet

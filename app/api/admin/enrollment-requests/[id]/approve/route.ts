@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { planEnrollmentDates } from '@/lib/internship-timeline';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { notifyUser } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export async function POST(
 
 
         const rows = await sql`
-            SELECT e.*, i.duration as "internshipDuration",
+            SELECT e.*, i.duration as "internshipDuration", i.title as "internshipTitle",
                 i."startDate" as "internshipStartDate", i."endDate" as "internshipEndDate"
             FROM enrollment_requests e
             LEFT JOIN internships i ON i.id::text = e."internshipId"::text
@@ -61,18 +62,15 @@ export async function POST(
             RETURNING *
         `;
 
-        // Send notification to student
-        await sql`
-            INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-            VALUES (
-                ${enrollment.userId},
-                'Enrollment Approved',
-                'Your enrollment request has been approved. MOU and Offer Letter are now available.',
-                'enrollment',
-                false,
-                NOW()
-            )
-        `.catch(() => {});
+        // Notify student (bell + phone)
+        await notifyUser({
+            userId: enrollment.userId,
+            title: 'Application approved 🎉',
+            message: `You're in${enrollment.internshipTitle ? ` for ${enrollment.internshipTitle}` : ''}! Your Offer Letter and MOU are ready to download.`,
+            type: 'enrollment',
+            link: '/student/documents',
+            tag: `enrollment-${enrollment.id}`,
+        });
 
         return NextResponse.json({
             status: 'success',

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { notifyUser } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,10 +40,13 @@ export async function POST(
             RETURNING *
         `;
 
-        await sql`
-            INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-            VALUES (${String(enrollment.userId)}, 'Withdrawal Request Update', ${note}, 'enrollment', false, NOW())
-        `.catch(() => {});
+        await notifyUser({
+            userId: enrollment.userId,
+            title: 'Withdrawal request update',
+            message: note,
+            type: 'enrollment',
+            link: '/student/my-internships',
+        });
 
         return NextResponse.json({ status: 'success', message: 'Withdrawal request rejected.', data: updated[0] });
     } catch (error: any) {

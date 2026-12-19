@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { validateApplicant } from '@/lib/applicant-profile';
 import { ensureApplicantColumns } from '@/lib/applicant-schema';
+import { notifyAdmins, notifyUser } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -122,6 +123,24 @@ export async function POST(
                 updated_at = NOW()
             WHERE id::text = ${String(authUser.id)}
         `;
+
+        // Confirm to the student and alert admins (bell + phone).
+        await Promise.all([
+            notifyUser({
+                userId: authUser.id,
+                title: 'Application received ✅',
+                message: `We've received your application for ${internship.title}. We'll notify you as soon as it's reviewed.`,
+                type: 'enrollment',
+                link: `/internships/${internshipId}`,
+                tag: `enrollment-${result[0]?.id}`,
+            }),
+            notifyAdmins({
+                title: 'New internship application',
+                message: `${authUser.name || 'A student'} applied for ${internship.title}.`,
+                type: 'enrollment',
+                link: '/admin/enrollment-requests',
+            }),
+        ]);
 
         return NextResponse.json(
             { status: 'success', message: 'Enrollment request submitted successfully', data: result[0] },

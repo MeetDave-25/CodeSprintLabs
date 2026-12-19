@@ -1,4 +1,5 @@
 import sql from '@/lib/db';
+import { notifyUser } from '@/lib/notify';
 
 /** Enrollment statuses in which a student already has (or had) an approved enrollment. */
 export const DOC_STATUSES = ['approved', 'completion_requested', 'completed', 'withdrawn'];
@@ -153,10 +154,13 @@ export async function issueCertificate(enrollmentId: string): Promise<{ cert: an
         WHERE id::text = ${String(enrollmentId)}
     `;
 
-    await sql`
-        INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-        VALUES (${uid}, 'Certificate Issued', ${`Your certificate for ${e.internshipTitle || 'your internship'} is ready to download.`}, 'certificate', false, NOW())
-    `.catch(() => {});
+    await notifyUser({
+        userId: uid,
+        title: 'Certificate issued 🎓',
+        message: `Your certificate for ${e.internshipTitle || 'your internship'} is ready to download.`,
+        type: 'certificate',
+        link: '/student/certificates',
+    });
 
     return { cert };
 }
@@ -274,10 +278,13 @@ export async function reviewEnrollment(
         `.catch(() => {});
     }
 
-    await sql`
-        INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-        VALUES (${String(e.userId)}, 'Internship Reviewed', 'Your internship has been reviewed. Your completion letter is ready to download.', 'completion', false, NOW())
-    `.catch(() => {});
+    await notifyUser({
+        userId: e.userId,
+        title: 'Internship completed',
+        message: 'Your internship has been reviewed. Your completion letter is ready to download.',
+        type: 'completion',
+        link: '/student/documents',
+    });
 
     return { ok: true };
 }

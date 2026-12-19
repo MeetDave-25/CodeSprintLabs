@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema, withdrawalState } from '@/lib/enrollment-lifecycle';
+import { notifyAdmins } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,13 @@ export async function POST(request: NextRequest, { params }: { params: { interns
             WHERE id::text = ${String(params.internshipId)}
             RETURNING *
         `;
+
+        await notifyAdmins({
+            title: 'Withdrawal request',
+            message: `${authUser.name || 'A student'} asked to withdraw${e.internshipTitle ? ` from ${e.internshipTitle}` : ' from an internship'}.`,
+            type: 'enrollment',
+            link: '/admin/withdrawal-requests',
+        });
 
         return NextResponse.json({ status: 'success', data: withdrawalState(updated[0]) });
     } catch (error: any) {

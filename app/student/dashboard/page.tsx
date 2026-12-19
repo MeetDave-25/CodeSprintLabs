@@ -21,6 +21,7 @@ import Button from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
+import { PushPromptCard } from '@/components/ui/PushToggle';
 
 interface Task {
     id: string;
@@ -176,6 +177,8 @@ export default function StudentDashboard() {
                     </h1>
                     <p className="text-gray-400">Here's your learning progress overview</p>
                 </motion.div>
+
+                <PushPromptCard className="mb-8" />
 
                 {/* Stats Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

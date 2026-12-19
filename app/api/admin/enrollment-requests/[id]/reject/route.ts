@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { notifyUser } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,11 +40,15 @@ export async function POST(
             RETURNING *
         `;
 
-        // Notify student
-        await sql`
-            INSERT INTO notifications ("userId", title, message, type, "read", "createdAt")
-            VALUES (${enrollment.userId}, 'Enrollment Request Update', ${note}, 'enrollment', false, NOW())
-        `.catch(() => {});
+        // Notify student (bell + phone). They can apply again.
+        await notifyUser({
+            userId: enrollment.userId,
+            title: 'Application update',
+            message: `Your application was not approved this time. ${note} You can update your details and apply again.`,
+            type: 'enrollment',
+            link: `/internships/${enrollment.internshipId}`,
+            tag: `enrollment-${enrollment.id}`,
+        });
 
         return NextResponse.json({ status: 'success', message: 'Enrollment request rejected.', data: updated[0] });
     } catch (error: any) {

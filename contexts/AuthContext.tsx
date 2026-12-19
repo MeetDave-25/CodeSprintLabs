@@ -70,6 +70,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const logout = async () => {
+        // Stop phone notifications for this account on this device (shared phones).
+        try {
+            const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/') : undefined;
+            const sub = await reg?.pushManager?.getSubscription();
+            if (sub) {
+                await api.delete('/push/subscribe', { data: { endpoint: sub.endpoint } }).catch(() => {});
+                await sub.unsubscribe().catch(() => false);
+            }
+        } catch {
+            // ignore: logout must always succeed
+        }
         try {
             await api.post('/auth/logout');
         } catch (error) {

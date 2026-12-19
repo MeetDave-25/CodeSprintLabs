@@ -63,6 +63,13 @@ export const metadata: Metadata = {
         follow: true,
         googleBot: { index: true, follow: true },
     },
+    // Installable app (needed for phone notifications on iPhone: Add to Home Screen).
+    manifest: '/manifest.webmanifest',
+    icons: {
+        icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+        apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+    },
+    appleWebApp: { capable: true, title: 'CodeSprint', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {

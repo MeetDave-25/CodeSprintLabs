@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { fetchEnrollment } from '@/lib/enrollment-documents';
 import { completionState, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { fmtDay, MIN_COMPLETION_SHARE, timelineOf } from '@/lib/internship-timeline';
+import { notifyAdmins } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,13 @@ export async function POST(request: NextRequest, { params }: { params: { enrollm
             WHERE id::text = ${String(params.enrollmentId)}
             RETURNING *
         `;
+
+        await notifyAdmins({
+            title: 'Completion review requested',
+            message: `${authUser.name || e.studentName || 'A student'} finished all tasks${e.internshipTitle ? ` in ${e.internshipTitle}` : ''} and requested a completion review.`,
+            type: 'completion',
+            link: '/admin/completion-reviews',
+        });
 
         return NextResponse.json({ status: 'success', data: completionState(updated[0], e.progress) });
     } catch (error: any) {

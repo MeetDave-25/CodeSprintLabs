@@ -19,6 +19,7 @@ import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import dynamic from 'next/dynamic';
 import { adminService } from '@/lib/services';
+import { PushPromptCard } from '@/components/ui/PushToggle';
 
 // recharts (~100KB) loads only after the dashboard has rendered.
 const DashboardCharts = dynamic(() => import('./DashboardCharts'), {
@@ -229,6 +230,8 @@ export default function AdminDashboard() {
                     Refresh
                 </Button>
             </div>
+
+            <PushPromptCard className="mb-8" />
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

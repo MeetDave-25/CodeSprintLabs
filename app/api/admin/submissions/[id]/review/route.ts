@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
+import { notifyUser } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -80,33 +81,18 @@ export async function PUT(
             `;
         }
 
-        // Send notification
+        // Notify student (bell + phone)
         if (sub.studentId) {
-            await sql`
-                INSERT INTO notifications (
-                    "userId",
-                    title,
-                    message,
-                    type,
-                    read,
-                    link,
-                    "createdAt",
-                    created_at,
-                    updated_at
-                ) VALUES (
-                    ${String(sub.studentId)},
-                    ${'Submission ' + (status === 'approved' ? 'Approved' : 'Rejected')},
-                    ${status === 'approved'
-                        ? 'Great job! Your submission has been approved and points awarded.'
-                        : 'Your submission requires changes: ' + (feedback || 'Check details')},
-                    'submission',
-                    false,
-                    '/student/tasks',
-                    NOW(),
-                    NOW(),
-                    NOW()
-                )
-            `;
+            await notifyUser({
+                userId: sub.studentId,
+                title: status === 'approved' ? 'Task approved ✅' : 'Task needs changes',
+                message: status === 'approved'
+                    ? 'Great job! Your submission has been approved and points awarded.'
+                    : 'Your submission requires changes: ' + (feedback || 'check the details on your tasks page.'),
+                type: 'submission',
+                link: '/student/tasks',
+                tag: `submission-${sub.id}`,
+            });
         }
 
         return NextResponse.json({
