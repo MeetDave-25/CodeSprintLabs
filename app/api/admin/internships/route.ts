@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatInternship } from '@/lib/data-formatters';
 import { getAuthUser } from '@/lib/auth-server';
+import { normalizeStipend } from '@/lib/stipend';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest) {
                 ${companyName.trim()},
                 ${location.trim() || 'Remote'},
                 ${type || 'Remote'},
-                ${stipend || 'Unpaid'},
+                ${normalizeStipend(stipend)},
                 ${domain.trim()},
                 ${duration.trim()},
                 ${difficulty || 'Beginner'},

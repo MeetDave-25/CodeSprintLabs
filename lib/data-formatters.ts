@@ -1,3 +1,4 @@
+import { formatStipend } from '@/lib/stipend';
 export function safeJson(val: any, fallback: any = []) {
     if (!val) return fallback;
     if (typeof val === 'object') return val;
@@ -20,7 +21,7 @@ export function formatInternship(item: any, tasks: any[] = []) {
         companyName: item.companyName || '',
         location: item.location || 'Remote',
         type: item.type || 'Remote',
-        stipend: item.stipend || 'Unpaid',
+        stipend: formatStipend(item.stipend),
         applicationDeadline: item.applicationDeadline ? new Date(item.applicationDeadline).toISOString() : null,
         startDate: item.startDate ? new Date(item.startDate).toISOString() : null,
         endDate: item.endDate ? new Date(item.endDate).toISOString() : null,

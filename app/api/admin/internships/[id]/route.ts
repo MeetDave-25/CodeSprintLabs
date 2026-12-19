@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatInternship } from '@/lib/data-formatters';
+import { normalizeStipend } from '@/lib/stipend';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -73,7 +74,7 @@ export async function PUT(
         const companyName = body.companyName !== undefined ? body.companyName : current.companyName;
         const location = body.location !== undefined ? body.location : current.location;
         const type = body.type !== undefined ? body.type : current.type;
-        const stipend = body.stipend !== undefined ? body.stipend : current.stipend;
+        const stipend = normalizeStipend(body.stipend !== undefined ? body.stipend : current.stipend);
         const domain = body.domain !== undefined ? body.domain : current.domain;
         const duration = body.duration !== undefined ? body.duration : current.duration;
         const difficulty = body.difficulty !== undefined ? body.difficulty : current.difficulty;

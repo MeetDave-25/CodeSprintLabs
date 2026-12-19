@@ -1,6 +1,7 @@
 import sql from '@/lib/db';
 import { ensureApplicantColumns } from '@/lib/applicant-schema';
 import { PdfDoc, CYAN, MUTED, INK, NAVY } from '@/lib/pdf-generator';
+import { formatStipend, isUnpaidStipend } from '@/lib/stipend';
 import {
     DOC_STATUSES, ensureLifecycleSchema, ensureUserColumns, getProgress, gradeFor, Progress,
 } from '@/lib/enrollment-lifecycle';
@@ -125,7 +126,8 @@ export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
         ['Start Date', start],
         ['End Date', fmt(e.endDate)],
         ['Location / Mode', e.internshipLocation || e.internshipType || 'Remote'],
-        ['Stipend', e.internshipStipend ? String(e.internshipStipend) : 'Unpaid (learning internship)'],
+        // PDF fonts have no ₹ glyph, so print "Rs.".
+        ['Stipend', isUnpaidStipend(e.internshipStipend) ? 'Unpaid (learning internship)' : formatStipend(e.internshipStipend).replace(/₹\s?/g, 'Rs. ')],
         ['Reporting To', 'Mentor assigned by CodeSprint Labs'],
     ]);
 
