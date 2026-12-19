@@ -5,6 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import SmoothScroll from "@/components/SmoothScroll";
+import InstallPrompt from '@/components/pwa/InstallPrompt';
 
 const inter = localFont({
     src: './fonts/Inter-Variable-latin.woff2',
@@ -95,6 +96,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','${GTM_ID}');`}
                 </Script>
+                {/* Keep Chrome's install event if it fires before the app has loaded (PWA install button). */}
+                <Script id="pwa-install-capture" strategy="beforeInteractive">
+                    {`window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__cslInstallEvent=e;});`}
+                </Script>
             </head>
             <body className={`${inter.className} antialiased`}>
                 {/* GTM noscript fallback */}
@@ -110,6 +115,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 <AuthProvider>
                     {children}
                 </AuthProvider>
+                <InstallPrompt />
             </body>
         </html>
     );

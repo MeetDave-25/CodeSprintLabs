@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FACILITY } from '@/components/home/facility';
 import { Brand } from '@/components/layout/Header';
 import { cn } from '@/lib/utils';
+import { InstallAppLink } from '@/components/pwa/InstallPrompt';
 
 // Only routes that exist in the app — no dead links.
 const columns = [
@@ -98,6 +99,7 @@ const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) 
                         <a href={`mailto:${FACILITY.email}`} className="hover:text-white">{FACILITY.email}</a>
                         <a href={FACILITY.phoneHref} className="hover:text-white">{FACILITY.phone}</a>
                         <span>{FACILITY.city}</span>
+                        <InstallAppLink className="text-brand-300 hover:text-brand-200" />
                     </span>
                 </div>
             </div>

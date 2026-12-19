@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BellRing, BellOff, Loader2, Share, Smartphone, X } from 'lucide-react';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { registerServiceWorker } from '@/lib/sw-client';
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
 const DISMISS_KEY = 'push-banner-dismissed';
@@ -30,7 +31,10 @@ function isStandalone() {
 
 async function getRegistration() {
     const existing = await navigator.serviceWorker.getRegistration('/');
-    return existing || navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    if (existing) return existing;
+    const reg = await registerServiceWorker();
+    if (!reg) throw new Error('Service worker unavailable');
+    return reg;
 }
 
 /** Shared logic for turning phone notifications on/off on this device. */
