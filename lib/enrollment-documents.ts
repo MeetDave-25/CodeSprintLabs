@@ -152,7 +152,7 @@ export function buildOfferLetterPdf(e: any): Buffer<ArrayBuffer> {
     doc.text(`Please confirm your acceptance by signing the acknowledgement below and returning a copy of this letter by ${start}.`, { align: 'justify', gap: 6 });
     doc.text('We look forward to welcoming you to CodeSprint Labs and wish you a productive internship.', { align: 'justify', gap: 20 });
     doc.text('For CodeSprint Labs', { gap: 34 });
-    doc.text('Authorised Signatory', { bold: true, gap: 0 });
+    doc.text('Founder & CEO', { bold: true, gap: 0 });
     doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
 
     doc.rule(undefined, 0.8, 6);
@@ -282,8 +282,8 @@ export function buildCertificatePdf(cert: any, e?: any): Buffer<ArrayBuffer> {
 
     doc.leftText(`Date of Issue: ${fmt(cert.issueDate || new Date())}`, 90, 128, 10.5, false, INK);
     doc.hline(pw - 290, pw - 90, 128, INK, 0.8);
-    doc.leftText('Authorized Signatory', pw - 240, 112, 10.5, true, INK);
-    doc.leftText('CodeSprint Labs', pw - 232, 98, 10, false, MUTED);
+    doc.centerTextAt('Founder & CEO', pw - 190, 112, 10.5, true, INK);
+    doc.centerTextAt('CodeSprint Labs', pw - 190, 98, 10, false, MUTED);
 
     doc.centerText(`Certificate ID: ${cert.verificationCode || '-'}`, 70, 10, true, MUTED);
     doc.centerText('Verify this certificate using the Certificate ID above on the CodeSprint Labs website.', 56, 9, false, MUTED);

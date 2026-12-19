@@ -525,6 +525,13 @@ export class PdfDoc {
         this.put(t, (this.pw - w) / 2, y, size, { bold, family: this.family }, color);
     }
 
+    /** Text centred on a given x (e.g. under a signature line). */
+    centerTextAt(text: string, cx: number, y: number, size: number, bold = false, color: Color = INK) {
+        const t = clean(text);
+        const w = measure(t, size, { bold, family: this.family });
+        this.put(t, cx - w / 2, y, size, { bold, family: this.family }, color);
+    }
+
     hline(x1: number, x2: number, y: number, color: Color = INK, weight = 0.8) {
         this.ops.push(`${rgb(color)} RG ${weight} w ${x1.toFixed(2)} ${y.toFixed(2)} m ${x2.toFixed(2)} ${y.toFixed(2)} l S`);
     }
