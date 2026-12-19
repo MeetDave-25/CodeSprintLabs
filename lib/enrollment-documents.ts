@@ -73,16 +73,6 @@ function refNo(e: any, kind = 'INT'): string {
     return `CSL/${kind}/${year}/${tail}`;
 }
 
-function studentBlock(doc: PdfDoc, e: any, compact = false) {
-    doc.text((e.studentName || 'Intern').toUpperCase(), { size: 12.5, bold: true, gap: 1 });
-    if (e.studentCollege) doc.text(e.studentCollege, { gap: 0 });
-    if (e.studentCourse) doc.text(e.studentCourse, { gap: 0 });
-    if (compact) return;
-    if (e.studentEnrollmentNo) doc.text(`Enrollment No: ${e.studentEnrollmentNo}`, { gap: 0 });
-    if (e.studentEmail) doc.text(`Email: ${e.studentEmail}`, { gap: 0 });
-    if (e.studentPhone) doc.text(`Phone: ${e.studentPhone}`, { gap: 0 });
-}
-
 const COMPUTER_FOOTER = [
     'This is a computer-generated document and does not require a physical signature from CodeSprint Labs.',
     'For queries: contact@codesprintlabs.com  |  +91-8160901481',
@@ -199,14 +189,13 @@ export function completionLetterData(e: any) {
 
 export function buildCompletionLetterPdf(e: any): Buffer<ArrayBuffer> {
     const d = completionLetterData(e);
-    const doc = new PdfDoc();
+    const doc = new PdfDoc({ serif: true });
 
-    doc.letterhead();
-    doc.text(`Date: ${d.issueDate}`, { gap: 0 });
-    doc.text(`Ref No: ${refNo(e, 'CMP')}`, { gap: 12 });
+    doc.serifLetterhead();
+    doc.rowLR(`Ref. No.: ${refNo(e, 'CMP')}`, `Date: ${d.issueDate}`, { gap: 12 });
 
-    doc.text('INTERNSHIP COMPLETION LETTER', { size: 14, bold: true, align: 'center', underline: true, gap: 10 });
-    doc.text('To Whom It May Concern,', { size: 11.5, gap: 6 });
+    doc.text('INTERNSHIP COMPLETION LETTER', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
+    doc.text('To Whom It May Concern,', { gap: 6 });
     doc.text(
         `This is to certify that ${d.studentName}${d.studentCollegeName !== 'N/A' ? ` from ${d.studentCollegeName}` : ''} has successfully completed the internship program at CodeSprint Labs.`,
         { align: 'justify', gap: 6 }
@@ -216,10 +205,10 @@ export function buildCompletionLetterPdf(e: any): Buffer<ArrayBuffer> {
         { align: 'justify', gap: 10 }
     );
 
-    if (e.marks !== null && e.marks !== undefined) {
-        doc.highlight(d.grade, `${d.marks} / ${d.maxMarks} Marks`);
-    }
-    doc.box('Performance Summary', [
+    doc.text('Performance Summary', { bold: true, gap: 6 });
+    const hasMarks = e.marks !== null && e.marks !== undefined;
+    doc.detailsTable([
+        ...(hasMarks ? [['Grade', d.grade], ['Marks', `${d.marks} / ${d.maxMarks}`]] as [string, string][] : []),
         ['Tasks Completed', `${d.tasksCompleted} / ${d.totalTasks}`],
         ['Total Points', String(d.totalPoints)],
         ['Percentage', `${d.percentage}%`],
@@ -227,14 +216,14 @@ export function buildCompletionLetterPdf(e: any): Buffer<ArrayBuffer> {
     ]);
 
     if (d.adminFeedback) {
-        doc.heading("Supervisor's Remarks:", 11);
+        doc.text("Supervisor's Remarks", { bold: true, gap: 4 });
         doc.text(d.adminFeedback, { align: 'justify', gap: 8 });
     }
 
-    doc.text('We appreciate the dedication shown during the program and wish the intern every success in future endeavours.', { align: 'justify', gap: 14 });
-    doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
-    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
+    doc.text('We appreciate the dedication shown during the program and wish the intern every success in future endeavours.', { align: 'justify', gap: 20 });
+    doc.text('For CodeSprint Labs', { gap: 34 });
+    doc.text('Founder & CEO', { bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
@@ -292,22 +281,22 @@ export function buildCertificatePdf(cert: any, e?: any): Buffer<ArrayBuffer> {
 
 export function buildPartialCompletionPdf(e: any): Buffer<ArrayBuffer> {
     const p: Progress = e.progress || { totalTasks: 0, tasksCompleted: 0, totalPoints: 0 };
-    const doc = new PdfDoc();
+    const doc = new PdfDoc({ serif: true });
     const name = e.studentName || 'Intern';
     const left = e.withdrawalApprovedAt || new Date();
 
-    doc.letterhead();
-    doc.text(`Date: ${fmt(left)}`, { gap: 0 });
-    doc.text(`Ref No: ${refNo(e, 'PCL')}`, { gap: 12 });
+    doc.serifLetterhead();
+    doc.rowLR(`Ref. No.: ${refNo(e, 'PCL')}`, `Date: ${fmt(left)}`, { gap: 12 });
 
-    doc.text('PARTIAL COMPLETION LETTER', { size: 14, bold: true, align: 'center', underline: true, gap: 10 });
-    doc.text('To Whom It May Concern,', { size: 11.5, gap: 6 });
+    doc.text('PARTIAL COMPLETION LETTER', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
+    doc.text('To Whom It May Concern,', { gap: 6 });
     doc.text(
         `This is to certify that ${name}${e.studentCollege ? ` from ${e.studentCollege}` : ''} was enrolled in the ${e.internshipTitle || 'internship'} program${e.internshipDomain ? ` (${e.internshipDomain})` : ''} at CodeSprint Labs from ${fmt(e.startDate, 'the date of enrollment')} and participated in the program until ${fmt(left)}, when the withdrawal request was accepted.`,
         { align: 'justify', gap: 10 }
     );
 
-    doc.box('Participation Summary', [
+    doc.text('Participation Summary', { bold: true, gap: 6 });
+    doc.detailsTable([
         ['Program', e.internshipTitle || '-'],
         ['Domain', e.internshipDomain || '-'],
         ['Enrolled On', fmt(e.startDate, 'N/A')],
@@ -321,52 +310,57 @@ export function buildPartialCompletionPdf(e: any): Buffer<ArrayBuffer> {
         'This letter records the intern\'s partial participation only. As the program was not completed in full, no Internship Completion Certificate has been issued.',
         { align: 'justify', gap: 6 }
     );
-    doc.text('We thank the intern for the time and effort contributed and wish them success in future endeavours.', { align: 'justify', gap: 14 });
-    doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
-    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
+    doc.text('We thank the intern for the time and effort contributed and wish them success in future endeavours.', { align: 'justify', gap: 20 });
+    doc.text('For CodeSprint Labs', { gap: 34 });
+    doc.text('Founder & CEO', { bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
 }
 
 export function buildRelievingLetterPdf(e: any): Buffer<ArrayBuffer> {
-    const doc = new PdfDoc();
+    const doc = new PdfDoc({ serif: true });
     const name = e.studentName || 'Intern';
     const effective = e.withdrawalApprovedAt || new Date();
 
-    doc.letterhead();
-    doc.text(`Date: ${fmt(effective)}`, { gap: 0 });
-    doc.text(`Ref No: ${refNo(e, 'REL')}`, { gap: 10 });
-    studentBlock(doc, e, true);
-    doc.spacer(10);
+    doc.serifLetterhead();
+    doc.rowLR(`Ref. No.: ${refNo(e, 'REL')}`, `Date: ${fmt(effective)}`, { gap: 12 });
 
-    doc.text('RELIEVING LETTER', { size: 14, bold: true, align: 'center', underline: true, gap: 10 });
-    doc.text(`Dear ${name},`, { size: 11.5, gap: 6 });
+    doc.text('RELIEVING LETTER', { size: 13.5, bold: true, align: 'center', underline: true, gap: 12 });
+
+    doc.text('To,', { gap: 0 });
+    doc.text(name.toUpperCase(), { bold: true, gap: 0 });
+    if (e.studentCollege) doc.text(e.studentCollege, { gap: 0 });
+    if (e.studentCourse) doc.text(e.studentCourse, { gap: 0 });
+    doc.spacer(8);
+
+    doc.text(`Dear ${name},`, { gap: 6 });
     doc.text(
         `With reference to your request${e.withdrawalRequestedAt ? ` dated ${fmt(e.withdrawalRequestedAt)}` : ''} to withdraw from the ${e.internshipTitle || 'internship'} program, we confirm that your request has been accepted and you stand relieved from your internship responsibilities at CodeSprint Labs with effect from ${fmt(effective)}.`,
         { align: 'justify', gap: 10 }
     );
 
-    doc.box('Relieving Details', [
+    doc.text('Relieving Details', { bold: true, gap: 6 });
+    doc.detailsTable([
         ['Position', e.internshipTitle || '-'],
         ['Domain', e.internshipDomain || '-'],
         ['Date of Joining', fmt(e.startDate, 'N/A')],
         ['Relieving Date', fmt(effective)],
     ]);
 
-    doc.heading('Please note:', 11);
+    doc.text('Please note', { bold: true, gap: 6 });
     doc.bullets([
         'You are no longer associated with CodeSprint Labs as an intern from the relieving date.',
         'Your obligation to keep all company information and project material confidential continues after relieving.',
         'There are no pending dues from either party in connection with this internship.',
     ]);
 
-    doc.spacer(4);
-    doc.text('We thank you for your time at CodeSprint Labs and wish you the very best for your future.', { gap: 14 });
-    doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
-    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
+    doc.spacer(2);
+    doc.text('We thank you for your time at CodeSprint Labs and wish you the very best for your future.', { align: 'justify', gap: 20 });
+    doc.text('For CodeSprint Labs', { gap: 34 });
+    doc.text('Founder & CEO', { bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { color: MUTED, gap: 12 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
