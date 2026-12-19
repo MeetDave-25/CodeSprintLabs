@@ -233,8 +233,8 @@ export function buildCompletionLetterPdf(e: any): Buffer<ArrayBuffer> {
 
     doc.text('We appreciate the dedication shown during the program and wish the intern every success in future endeavours.', { align: 'justify', gap: 14 });
     doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('CodeSprint Labs', { size: 12, bold: true, gap: 0 });
-    doc.text('Human Resources Department', { gap: 4 });
+    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
@@ -323,8 +323,8 @@ export function buildPartialCompletionPdf(e: any): Buffer<ArrayBuffer> {
     );
     doc.text('We thank the intern for the time and effort contributed and wish them success in future endeavours.', { align: 'justify', gap: 14 });
     doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('CodeSprint Labs', { size: 12, bold: true, gap: 0 });
-    doc.text('Human Resources Department', { gap: 4 });
+    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
@@ -365,8 +365,8 @@ export function buildRelievingLetterPdf(e: any): Buffer<ArrayBuffer> {
     doc.spacer(4);
     doc.text('We thank you for your time at CodeSprint Labs and wish you the very best for your future.', { gap: 14 });
     doc.text('Sincerely,', { size: 11.5, gap: 18 });
-    doc.text('CodeSprint Labs', { size: 12, bold: true, gap: 0 });
-    doc.text('Human Resources Department', { gap: 4 });
+    doc.text('Founder & CEO', { size: 12, bold: true, gap: 0 });
+    doc.text('CodeSprint Labs, Ahmedabad', { gap: 4 });
 
     doc.footer(COMPUTER_FOOTER);
     return doc.build();
