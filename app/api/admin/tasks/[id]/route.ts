@@ -91,7 +91,7 @@ export async function PUT(
         const dayNumber = body.dayNumber !== undefined ? Number(body.dayNumber) : current.dayNumber;
         const cleanDueDate = body.dueDate && String(body.dueDate).trim() !== '' ? new Date(body.dueDate).toISOString() : (body.dueDate === null ? null : current.dueDate);
         const isActive = body.isActive !== undefined ? Boolean(body.isActive) : current.isActive;
-        const requirements = body.requirements !== undefined ? JSON.stringify(body.requirements) : current.requirements;
+        const requirements = JSON.stringify(body.requirements !== undefined ? body.requirements : (current.requirements ?? []));
 
         const updated = await sql`
             UPDATE tasks

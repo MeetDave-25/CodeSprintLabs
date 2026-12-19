@@ -270,9 +270,9 @@ export default function AdminInternshipDetailPage() {
                 setIsEditing(false);
                 alert('Internship updated successfully!');
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error updating internship:', error);
-            alert('Failed to update internship');
+            alert(error?.response?.data?.message || 'Failed to update internship');
         }
     };
 

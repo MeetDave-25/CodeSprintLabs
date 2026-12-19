@@ -63,7 +63,7 @@ export async function PUT(
         const level = body.level !== undefined ? body.level : current.level;
         const category = body.category !== undefined ? body.category : current.category;
         const thumbnail = body.thumbnail !== undefined ? body.thumbnail : current.thumbnail;
-        const modules = body.modules !== undefined ? JSON.stringify(body.modules) : current.modules;
+        const modules = JSON.stringify(body.modules !== undefined ? body.modules : (current.modules ?? []));
         const isActive = body.isActive !== undefined ? Boolean(body.isActive) : current.isActive;
 
         const updated = await sql`

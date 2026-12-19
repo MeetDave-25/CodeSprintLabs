@@ -89,12 +89,18 @@ export async function PUT(
         const cleanEndDate = body.endDate && String(body.endDate).trim() !== '' ? new Date(body.endDate).toISOString() : (body.endDate === null ? null : current.endDate);
         const cleanDeadline = body.applicationDeadline && String(body.applicationDeadline).trim() !== '' ? new Date(body.applicationDeadline).toISOString() : (body.applicationDeadline === null ? null : current.applicationDeadline);
 
-        const languages = body.languages !== undefined ? JSON.stringify(body.languages) : current.languages;
-        const skills = body.skills !== undefined ? JSON.stringify(body.skills) : current.skills;
-        const responsibilities = body.responsibilities !== undefined ? JSON.stringify(body.responsibilities) : current.responsibilities;
-        const requirements = body.requirements !== undefined ? JSON.stringify(body.requirements) : current.requirements;
-        const whatYouWillLearn = body.whatYouWillLearn !== undefined ? JSON.stringify(body.whatYouWillLearn) : current.whatYouWillLearn;
-        const syllabus = body.syllabus !== undefined ? JSON.stringify(body.syllabus) : current.syllabus;
+        // JSON columns must always be sent as JSON text. Values read back from the DB are
+        // JS arrays, and passing those raw makes Postgres reject them
+        // ("invalid input syntax for type json"), e.g. skills/responsibilities that the
+        // edit page does not send.
+        const toJson = (v: unknown) => (v === null || v === undefined ? null : typeof v === 'string' ? v : JSON.stringify(v));
+        const pick = (key: string) => toJson(body[key] !== undefined ? body[key] : current[key]);
+        const languages = pick('languages');
+        const skills = pick('skills');
+        const responsibilities = pick('responsibilities');
+        const requirements = pick('requirements');
+        const whatYouWillLearn = pick('whatYouWillLearn');
+        const syllabus = pick('syllabus');
 
         const updatedRows = await sql`
             UPDATE internships
