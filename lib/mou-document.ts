@@ -42,7 +42,8 @@ function ddmmyyyy(d: any) {
     return `${String(p.day).padStart(2, '0')}-${String(p.month).padStart(2, '0')}-${p.year}`;
 }
 
-const ORG_SIGNATORY = { name: 'Parth D. Joshi', title: 'Founder & CEO', designation: 'Founder & CEO, CodeSprint Labs' };
+// The Organisation signs by office, not by personal name.
+const ORG_SIGNATORY = { name: 'Founder & CEO', title: 'Founder & CEO, CodeSprint Labs', designation: 'Authorised Signatory' };
 const SUCCESSORS = 'which expression shall, unless repugnant to the context or meaning thereof, include its successors, administrators and permitted assigns';
 
 interface FirstParty {
@@ -182,7 +183,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     doc.text('BY AND BETWEEN', { bold: true, align: 'center', gap: 6 });
     doc.text(fp.intro, { align: 'justify', gap: 4 });
     doc.text('AND', { bold: true, align: 'center', gap: 6 });
-    doc.text(`CODESPRINT LABS, having its office at Ahmedabad, Gujarat, India, acting through its duly authorised representative, ${ORG_SIGNATORY.name}, ${ORG_SIGNATORY.title} (hereinafter referred to as the “Organisation”, which expression shall, unless repugnant to the context or meaning thereof, include its successors and permitted assigns) of the SECOND PART.`, { align: 'justify', gap: 4 });
+    doc.text(`CODESPRINT LABS, having its office at Ahmedabad, Gujarat, India, acting through its duly authorised representative, the Founder & CEO of CodeSprint Labs (hereinafter referred to as the “Organisation”, which expression shall, unless repugnant to the context or meaning thereof, include its successors and permitted assigns) of the SECOND PART.`, { align: 'justify', gap: 4 });
     doc.text(`The ${P} and the Organisation are hereinafter individually referred to as a “Party” and collectively as the “Parties”.`, { align: 'justify', gap: 8 });
 
     // ---------- Recitals ----------
@@ -311,7 +312,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
     doc.clause('12.1', 'The Parties nominate the following Coordinators to manage the day-to-day working of the Internship:', { hang: 34, gap: 6 });
     doc.table([86, 196, 201], [
         ['', `For the ${P}`, 'For the Organisation'],
-        ['Name', fp.individual ? name : '______________________', ORG_SIGNATORY.name],
+        ['Name', fp.individual ? name : '______________________', ORG_SIGNATORY.title],
         ['Designation', fp.individual ? 'Independent professional' : '______________________', ORG_SIGNATORY.designation],
         ['Contact', fp.individual ? (fp.contact || '______________________') : `${party}, ______________`, 'CodeSprint Labs, Ahmedabad  |  +91 81609 01481  |  contact@codesprintlabs.com'],
     ], { header: true, boldFirstCol: true });
@@ -334,7 +335,7 @@ export function buildMouPdf(e: any): Buffer<ArrayBuffer> {
             : ['Name: ______________________', 'Designation: _________________', 'Place: Ahmedabad', `Date: ${sigDate}`],
         ['SIGNED, SEALED AND DELIVERED', 'for and on behalf of', 'CODESPRINT LABS, AHMEDABAD'],
         ORG_SIGNATORY.name,
-        [ORG_SIGNATORY.designation, 'Place: Ahmedabad', `Date: ${sigDate}`],
+        ['CodeSprint Labs', 'Place: Ahmedabad', `Date: ${sigDate}`],
     );
     doc.witnesses();
 
