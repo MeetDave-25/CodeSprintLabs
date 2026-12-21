@@ -1,5 +1,6 @@
 import sql from '@/lib/db';
 import { notifyUser } from '@/lib/notify';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 /** Enrollment statuses in which a student already has (or had) an approved enrollment. */
 export const DOC_STATUSES = ['approved', 'completion_requested', 'completed', 'withdrawn'];
@@ -14,6 +15,7 @@ let lifecycleEnsured = false;
 export async function ensureLifecycleSchema() {
     if (lifecycleEnsured) return;
     await sql`ALTER TABLE enrollment_requests ADD COLUMN IF NOT EXISTS "plannedEndDate" TIMESTAMP`;
+    await ensureInternshipProjectsSchema(); // task counts filter by project team
     lifecycleEnsured = true;
 }
 
@@ -41,17 +43,21 @@ export async function getProgress(userId: any, internshipId: any): Promise<Progr
     const uid = String(userId);
     const iid = String(internshipId);
     try {
+        await ensureInternshipProjectsSchema();
         const rows = await sql`
             SELECT
                 (SELECT COUNT(*) FROM tasks t
-                    WHERE t."internshipId"::text = ${iid} AND t."isActive" = true)::int AS "totalTasks",
+                    WHERE t."internshipId"::text = ${iid} AND t."isActive" = true
+                      AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid})))::int AS "totalTasks",
                 (SELECT COUNT(DISTINCT s."taskId") FROM submissions s
                     JOIN tasks t ON t.id::text = s."taskId"::text
                     WHERE t."internshipId"::text = ${iid} AND t."isActive" = true
+                      AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid}))
                       AND s."studentId"::text = ${uid} AND s.status = 'approved')::int AS "tasksCompleted",
                 (SELECT COALESCE(SUM(COALESCE(s."pointsAwarded", t.points, 0)), 0) FROM submissions s
                     JOIN tasks t ON t.id::text = s."taskId"::text
                     WHERE t."internshipId"::text = ${iid} AND t."isActive" = true
+                      AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid}))
                       AND s."studentId"::text = ${uid} AND s.status = 'approved')::int AS "totalPoints"
         `;
         const r = rows[0] || {};
@@ -212,14 +218,17 @@ export async function loadReviews(q: ReviewQuery) {
             u."collegeName" as "studentCollegeName",
             i.title as "internshipTitle", i.domain as "internshipDomain", i.duration as "internshipDuration",
             (SELECT COUNT(*) FROM tasks t
-                WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true)::int AS "totalTasks",
+                WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true
+                  AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = e."userId"::text)))::int AS "totalTasks",
             (SELECT COUNT(DISTINCT s."taskId") FROM submissions s
                 JOIN tasks t ON t.id::text = s."taskId"::text
                 WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true
+                  AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = e."userId"::text))
                   AND s."studentId"::text = e."userId"::text AND s.status = 'approved')::int AS "tasksCompleted",
             (SELECT COALESCE(SUM(COALESCE(s."pointsAwarded", t.points, 0)), 0) FROM submissions s
                 JOIN tasks t ON t.id::text = s."taskId"::text
                 WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true
+                  AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = e."userId"::text))
                   AND s."studentId"::text = e."userId"::text AND s.status = 'approved')::int AS "totalPoints"
         FROM enrollment_requests e
         LEFT JOIN users u ON u.id::text = e."userId"::text

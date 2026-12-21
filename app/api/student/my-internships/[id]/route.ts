@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { timelineOf } from '@/lib/internship-timeline';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,8 +44,9 @@ export async function GET(
             return NextResponse.json({ message: 'Internship not found or not enrolled' }, { status: 404 });
         }
 
+        await ensureInternshipProjectsSchema();
         const tasks = await sql`
-            SELECT t.*, s.id as "submissionId", s.status as "submissionStatus", s."submittedAt"
+            SELECT t.*, ip.title as "projectTitle", s.id as "submissionId", s.status as "submissionStatus", s."submittedAt"
             FROM tasks t
             LEFT JOIN LATERAL (
                 SELECT id, status, "submittedAt" FROM submissions
@@ -52,7 +54,9 @@ export async function GET(
                 ORDER BY "submittedAt" DESC NULLS LAST
                 LIMIT 1
             ) s ON true
+            LEFT JOIN internship_projects ip ON ip.id = t."projectId"
             WHERE t."internshipId"::text = ${iid} AND t."isActive" = true
+              AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid}))
             ORDER BY t."dayNumber" ASC NULLS LAST, t.id ASC
         `;
 

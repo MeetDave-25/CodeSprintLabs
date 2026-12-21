@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 import { notifyAdmins } from '@/lib/notify';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,8 +19,9 @@ export async function POST(
         }
 
         const taskId = params.id;
+        await ensureInternshipProjectsSchema();
         const taskRows = await sql`
-            SELECT id, title FROM tasks WHERE id = ${taskId} LIMIT 1
+            SELECT id, title, "projectId" FROM tasks WHERE id = ${taskId} LIMIT 1
         `;
 
         if (!taskRows || taskRows.length === 0) {
@@ -27,6 +29,17 @@ export async function POST(
         }
 
         const task = taskRows[0];
+
+        // Project tasks can only be submitted by members of that project's team.
+        if (task.projectId !== null && task.projectId !== undefined) {
+            const member = await sql`
+                SELECT 1 FROM internship_project_members
+                WHERE "projectId" = ${task.projectId} AND "userId" = ${String(user.id)} LIMIT 1
+            `;
+            if (member.length === 0) {
+                return NextResponse.json({ message: 'This task belongs to another project team' }, { status: 403 });
+            }
+        }
 
         // Check if student already submitted
         const existing = await sql`

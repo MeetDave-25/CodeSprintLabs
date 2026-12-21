@@ -41,6 +41,7 @@ interface Task {
     difficulty: string;
     dueDate: string;
     status: string;
+    projectTitle?: string | null;
 }
 
 interface InternshipDetail {
@@ -129,7 +130,8 @@ export default function StudentInternshipDetailPage() {
                             difficulty: t.difficulty || 'Medium',
                             dueDate: t.dueDate || t.deadline || new Date().toISOString(),
                             status: t.completed ? 'completed' : (t.submitted ? 'pending' : 'not_started'),
-                            dayNumber: t.dayNumber
+                            dayNumber: t.dayNumber,
+                            projectTitle: t.projectTitle || null,
                         }))
                     });
 
@@ -422,6 +424,11 @@ export default function StudentInternshipDetailPage() {
                                                         {task.difficulty}
                                                     </span>
                                                 </div>
+                                                {task.projectTitle && (
+                                                    <span className="mb-1 inline-flex w-fit items-center rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
+                                                        Team task · {task.projectTitle}
+                                                    </span>
+                                                )}
                                                 <CardTitle>{task.title}</CardTitle>
                                                 <CardDescription>{task.description}</CardDescription>
                                             </CardHeader>

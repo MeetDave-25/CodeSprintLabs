@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatTask } from '@/lib/data-formatters';
+import { ensureInternshipProjectsSchema, projectIdForInternship } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,12 +21,14 @@ export async function GET(request: NextRequest) {
         const difficulty = searchParams.get('difficulty');
         const search = searchParams.get('search');
 
+        await ensureInternshipProjectsSchema();
         let rows;
         if (internshipId) {
             rows = await sql`
-                SELECT * FROM tasks
-                WHERE "internshipId" = ${internshipId}
-                ORDER BY "dayNumber" ASC, created_at DESC
+                SELECT t.*, ip.title AS "projectTitle" FROM tasks t
+                LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+                WHERE t."internshipId" = ${internshipId}
+                ORDER BY t."dayNumber" ASC, t.created_at DESC
             `;
         } else if (courseId) {
             rows = await sql`
@@ -35,14 +38,16 @@ export async function GET(request: NextRequest) {
             `;
         } else if (source) {
             rows = await sql`
-                SELECT * FROM tasks
-                WHERE source = ${source}
-                ORDER BY "dayNumber" ASC, created_at DESC
+                SELECT t.*, ip.title AS "projectTitle" FROM tasks t
+                LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+                WHERE t.source = ${source}
+                ORDER BY t."dayNumber" ASC, t.created_at DESC
             `;
         } else {
             rows = await sql`
-                SELECT * FROM tasks
-                ORDER BY "dayNumber" ASC, created_at DESC
+                SELECT t.*, ip.title AS "projectTitle" FROM tasks t
+                LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+                ORDER BY t."dayNumber" ASC, t.created_at DESC
             `;
         }
 
@@ -101,6 +106,12 @@ export async function POST(request: NextRequest) {
 
         const cleanDueDate = dueDate && String(dueDate).trim() !== '' ? new Date(dueDate).toISOString() : null;
 
+        await ensureInternshipProjectsSchema();
+        const projectId = await projectIdForInternship(body.projectId, internshipId);
+        if (projectId === 'invalid') {
+            return NextResponse.json({ message: 'Choose a project from the same internship' }, { status: 422 });
+        }
+
         const inserted = await sql`
             INSERT INTO tasks (
                 title,
@@ -113,6 +124,7 @@ export async function POST(request: NextRequest) {
                 "internshipId",
                 "courseId",
                 "moduleId",
+                "projectId",
                 source,
                 domain,
                 language,
@@ -130,6 +142,7 @@ export async function POST(request: NextRequest) {
                 ${internshipId ? String(internshipId) : null},
                 ${courseId ? String(courseId) : null},
                 ${moduleId || null},
+                ${projectId},
                 ${source || 'internship'},
                 ${domain || null},
                 ${language || null},

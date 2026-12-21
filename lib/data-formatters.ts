@@ -67,6 +67,8 @@ export function formatTask(t: any) {
         internshipId: t.internshipId ? String(t.internshipId) : null,
         courseId: t.courseId ? String(t.courseId) : null,
         moduleId: t.moduleId || null,
+        projectId: t.projectId !== null && t.projectId !== undefined ? String(t.projectId) : null,
+        projectTitle: t.projectTitle || null,
         source: t.source || 'internship',
         isActive: Boolean(t.isActive),
         created_at: t.created_at,

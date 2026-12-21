@@ -48,7 +48,21 @@ export async function ensureInternshipProjectsSchema() {
             UNIQUE ("projectId", "userId")
         )
     `;
+    // A task may belong to one project (team). NULL = for everyone in the internship.
+    await sql`ALTER TABLE tasks ADD COLUMN IF NOT EXISTS "projectId" INTEGER`;
+    await sql`CREATE INDEX IF NOT EXISTS tasks_project_idx ON tasks ("projectId")`;
     ensured = true;
+}
+
+/** Checks that a project exists and belongs to the internship. Returns its id or null. */
+export async function projectIdForInternship(projectId: any, internshipId: any): Promise<number | null | 'invalid'> {
+    if (projectId === undefined || projectId === null || String(projectId).trim() === '') return null;
+    const pid = Number(projectId);
+    if (!Number.isInteger(pid) || !internshipId) return 'invalid';
+    const rows = await sql`
+        SELECT id FROM internship_projects WHERE id = ${pid} AND "internshipId" = ${String(internshipId)} LIMIT 1
+    `;
+    return rows.length ? pid : 'invalid';
 }
 
 export interface ProjectInput {
@@ -189,11 +203,21 @@ export async function loadProjects(internshipId: string) {
 /** Enrolled students with their status on every task of the internship. */
 export async function loadStudentProgress(internshipId: string) {
     const tasks = await sql`
-        SELECT id, title, "dayNumber", points, difficulty
-        FROM tasks
-        WHERE "internshipId" = ${internshipId}
-        ORDER BY "dayNumber" ASC NULLS LAST, created_at ASC
+        SELECT t.id, t.title, t."dayNumber", t.points, t.difficulty, t."projectId", ip.title AS "projectTitle"
+        FROM tasks t
+        LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+        WHERE t."internshipId" = ${internshipId}
+        ORDER BY t."dayNumber" ASC NULLS LAST, t.created_at ASC
     `;
+
+    // Which students are on which project team (for project-only tasks).
+    const memberRows = await sql`
+        SELECT m."projectId", m."userId" FROM internship_project_members m
+        JOIN internship_projects p ON p.id = m."projectId"
+        WHERE p."internshipId" = ${internshipId}
+    `;
+    const memberSet = new Set(memberRows.map((m: any) => `${m.projectId}:${m.userId}`));
+    const assignedTo = (t: any, uid: string) => t.projectId === null || t.projectId === undefined || memberSet.has(`${t.projectId}:${uid}`);
 
     const students = await sql`
         SELECT DISTINCT ON (e."userId")
@@ -235,12 +259,18 @@ export async function loadStudentProgress(internshipId: string) {
             dayNumber: t.dayNumber,
             points: t.points,
             difficulty: t.difficulty,
+            projectId: t.projectId ?? null,
+            projectTitle: t.projectTitle ?? null,
         })),
         students: students
             .map((st: any) => {
                 const uid = String(st.userId);
-                const progress = taskIds.map((tid) => {
+                const progress = tasks.map((t: any) => {
+                    const tid = String(t.id);
                     const s = byKey.get(`${uid}:${tid}`);
+                    if (!assignedTo(t, uid) && !s) {
+                        return { taskId: tid, status: 'not_assigned', submissionId: null, submittedAt: null, reviewedAt: null, pointsAwarded: null, githubLink: null, fileUrl: null, feedback: null };
+                    }
                     return {
                         taskId: tid,
                         status: s ? (s.status || 'pending') : 'not_started',
@@ -254,7 +284,8 @@ export async function loadStudentProgress(internshipId: string) {
                     };
                 });
                 const done = progress.filter((p) => p.status === 'approved').length;
-                const submitted = progress.filter((p) => p.status !== 'not_started').length;
+                const submitted = progress.filter((p) => p.status !== 'not_started' && p.status !== 'not_assigned').length;
+                const assigned = progress.filter((p) => p.status !== 'not_assigned').length;
                 const points = progress.reduce((sum, p) => sum + (Number(p.pointsAwarded) || 0), 0);
                 return {
                     userId: uid,
@@ -266,6 +297,7 @@ export async function loadStudentProgress(internshipId: string) {
                     email: st.email,
                     college: st.college,
                     done,
+                    assigned,
                     submitted,
                     points,
                     progress,

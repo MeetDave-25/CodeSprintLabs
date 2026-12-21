@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatTask } from '@/lib/data-formatters';
+import { ensureInternshipProjectsSchema, projectIdForInternship } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -93,6 +94,16 @@ export async function PUT(
         const isActive = body.isActive !== undefined ? Boolean(body.isActive) : current.isActive;
         const requirements = JSON.stringify(body.requirements !== undefined ? body.requirements : (current.requirements ?? []));
 
+        await ensureInternshipProjectsSchema();
+        let projectId: number | null = current.projectId ?? null;
+        if (body.projectId !== undefined) {
+            const checked = await projectIdForInternship(body.projectId, current.internshipId);
+            if (checked === 'invalid') {
+                return NextResponse.json({ message: 'Choose a project from the same internship' }, { status: 422 });
+            }
+            projectId = checked;
+        }
+
         const updated = await sql`
             UPDATE tasks
             SET
@@ -104,6 +115,7 @@ export async function PUT(
                 "dueDate" = ${cleanDueDate},
                 "isActive" = ${isActive},
                 requirements = ${requirements},
+                "projectId" = ${projectId},
                 updated_at = NOW()
             WHERE id = ${id}
             RETURNING *

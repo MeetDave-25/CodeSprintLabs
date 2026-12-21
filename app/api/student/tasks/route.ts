@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
         const source = searchParams.get('source'); // 'internship' | 'course'
 
         // Get student's enrolled internship IDs (userId stored as TEXT)
+        await ensureInternshipProjectsSchema();
         const enrollments = await sql`
             SELECT "internshipId" FROM enrollment_requests
             WHERE "userId"::text = ${String(authUser.id)} AND status = 'approved'
@@ -26,11 +28,13 @@ export async function GET(request: NextRequest) {
 
         if ((!source || source === 'internship') && internshipIds.length > 0) {
             const internshipTasks = await sql`
-                SELECT t.*, i.title as "internshipTitle"
+                SELECT t.*, i.title as "internshipTitle", ip.title as "projectTitle"
                 FROM tasks t
                 LEFT JOIN internships i ON i.id::text = t."internshipId"::text
+                LEFT JOIN internship_projects ip ON ip.id = t."projectId"
                 WHERE t."internshipId"::text = ANY(${internshipIds})
                 AND t."isActive" = true
+                AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${String(authUser.id)}))
                 ORDER BY t."dayNumber" ASC NULLS LAST, t.id ASC
             `;
             tasks = [...tasks, ...internshipTasks.map((t: any) => ({ ...t, source: 'internship' }))];

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,11 +24,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
         const internshipId = String(enrollment[0].internshipId);
 
-        // Next active task not yet approved for this student
+        await ensureInternshipProjectsSchema();
+        // Next active task (for everyone, or for the student's project team) not yet approved
         const tasks = await sql`
             SELECT t.* FROM tasks t
             WHERE t."internshipId"::text = ${internshipId}
               AND t."isActive" = true
+              AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid}))
               AND t.id::text NOT IN (
                   SELECT s."taskId"::text FROM submissions s
                   WHERE s."studentId"::text = ${uid} AND s.status = 'approved'

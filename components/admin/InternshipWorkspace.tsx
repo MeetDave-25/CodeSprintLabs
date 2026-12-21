@@ -13,6 +13,7 @@ import {
     GitBranch,
     Github,
     Globe,
+    Minus,
     Pencil,
     Plus,
     RefreshCw,
@@ -41,7 +42,7 @@ interface Project {
     dueDate: string | null;
     members: Member[];
 }
-interface WTask { id: string; title: string; dayNumber: number | null; points: number | null; difficulty: string | null }
+interface WTask { id: string; title: string; dayNumber: number | null; points: number | null; difficulty: string | null; projectId: number | null; projectTitle: string | null }
 interface Cell {
     taskId: string;
     status: string;
@@ -59,6 +60,8 @@ interface Student {
     email: string | null;
     college: string | null;
     done: number;
+    /** Tasks this student must do: whole-internship tasks + their project's tasks. */
+    assigned: number;
     submitted: number;
     points: number;
     timeline: Timeline | null;
@@ -80,6 +83,8 @@ function cellMeta(status: string) {
             return { label: 'Rejected', cls: 'bg-red-500/15 text-red-300 ring-red-500/30', Icon: XCircle };
         case 'not_started':
             return { label: 'Not submitted', cls: 'bg-white/[0.03] text-gray-600 ring-white/5', Icon: Circle };
+        case 'not_assigned':
+            return { label: 'Not for this student (another team\'s task)', cls: 'bg-transparent text-gray-700 ring-transparent', Icon: Minus };
         default:
             return { label: 'Submitted · awaiting review', cls: 'bg-amber-500/15 text-amber-300 ring-amber-500/30', Icon: Clock };
     }
@@ -402,8 +407,9 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                     const meta = STATUS_META[p.status] || STATUS_META.planning;
                                     const team = p.members.map((m) => studentById.get(m.userId)).filter(Boolean) as Student[];
                                     const doneSum = team.reduce((s, t) => s + t.done, 0);
-                                    const pct = team.length && tasks.length
-                                        ? Math.round((doneSum / (team.length * tasks.length)) * 100) : 0;
+                                    const assignedSum = team.reduce((s, t) => s + t.assigned, 0);
+                                    const pct = assignedSum ? Math.round((doneSum / assignedSum) * 100) : 0;
+                                    const projectTaskCount = tasks.filter((t) => t.projectId === p.id).length;
                                     const overdue = p.dueDate && p.status !== 'completed' && new Date(p.dueDate) < new Date();
                                     return (
                                         <div key={p.id} className="group flex flex-col rounded-xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition hover:ring-white/20">
@@ -453,6 +459,8 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                 <div className="flex items-center justify-between text-xs">
                                                     <span className="inline-flex items-center gap-1.5 text-gray-400">
                                                         <Users size={13} /> Team · {p.members.length}
+                                                        <span className="text-gray-600">·</span>
+                                                        {projectTaskCount} team task{projectTaskCount === 1 ? '' : 's'}
                                                     </span>
                                                     {tasks.length > 0 && team.length > 0 && (
                                                         <span className="text-gray-400">Team task completion <b className="text-white">{pct}%</b></span>
@@ -487,9 +495,9 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                                                 {m.role || 'Member'}{st ? '' : ' · no longer enrolled'}
                                                                             </span>
                                                                         </span>
-                                                                        {st && tasks.length > 0 && (
+                                                                        {st && st.assigned > 0 && (
                                                                             <span className="shrink-0 font-mono text-xs text-gray-400">
-                                                                                {st.done}/{tasks.length}
+                                                                                {st.done}/{st.assigned}
                                                                             </span>
                                                                         )}
                                                                     </button>
@@ -707,7 +715,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
 
                             <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                                 {[
-                                    ['Completed', `${focused.done}/${tasks.length}`],
+                                    ['Completed', `${focused.done}/${focused.assigned}`],
                                     ['Submitted', String(focused.submitted)],
                                     ['Points', String(focused.points)],
                                 ].map(([k, v]) => (
@@ -757,6 +765,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                 <ol className="mt-2 space-y-2">
                                     {tasks.map((t, i) => {
                                         const c = focused.progress.find((p) => p.taskId === t.id);
+                                        if (c?.status === 'not_assigned') return null;
                                         const m = cellMeta(c?.status || 'not_started');
                                         return (
                                             <li key={t.id} className="rounded-lg bg-white/[0.04] p-3 ring-1 ring-white/10">
@@ -768,6 +777,9 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                         <div className="text-sm font-medium">
                                                             <span className="mr-1 font-mono text-gray-500">{String(i + 1).padStart(2, '0')}</span>
                                                             {t.title}
+                                                            {t.projectTitle && (
+                                                                <span className="ml-2 rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300 ring-1 ring-sky-500/25">{t.projectTitle}</span>
+                                                            )}
                                                         </div>
                                                         <div className="mt-0.5 text-xs text-gray-400">
                                                             {m.label}
@@ -861,15 +873,15 @@ function ProgressView({
                                 <th className="px-3 py-3 font-medium">Own timeline</th>
                                 <th className="px-3 py-3 font-medium">Done</th>
                                 {tasks.map((t, i) => (
-                                    <th key={t.id} className="px-1.5 py-3 text-center font-mono font-medium" title={t.title}>
-                                        T{String(i + 1).padStart(2, '0')}
+                                    <th key={t.id} className={`px-1.5 py-3 text-center font-mono font-medium ${t.projectId ? 'text-sky-300' : ''}`} title={t.projectTitle ? `${t.title} — ${t.projectTitle} team only` : t.title}>
+                                        T{String(i + 1).padStart(2, '0')}{t.projectId ? '*' : ''}
                                     </th>
                                 ))}
                             </tr>
                         </thead>
                         <tbody>
                             {students.map((s) => {
-                                const pct = Math.round((s.done / tasks.length) * 100);
+                                const pct = s.assigned ? Math.round((s.done / s.assigned) * 100) : 0;
                                 const ps = projectsOf.get(s.userId) || [];
                                 return (
                                     <tr key={s.userId} className="border-t border-white/5 hover:bg-white/[0.03]">
@@ -892,7 +904,7 @@ function ProgressView({
                                                 <div className="h-1.5 w-14 overflow-hidden rounded-full bg-white/10">
                                                     <div className="h-full rounded-full bg-brand-400" style={{ width: `${pct}%` }} />
                                                 </div>
-                                                <span className="font-mono text-xs text-gray-300">{s.done}/{tasks.length}</span>
+                                                <span className="font-mono text-xs text-gray-300">{s.done}/{s.assigned}</span>
                                             </div>
                                         </td>
                                         {s.progress.map((c, i) => {

@@ -21,6 +21,7 @@ interface Task {
     sourceName: string;
     activityId?: string;
     feedback?: string;
+    projectTitle?: string | null;
 }
 
 interface Internship {
@@ -64,7 +65,8 @@ export default function TasksPage() {
                     activityId: t.activityId,
                     internshipId: t.internshipId,
                     dayNumber: t.dayNumber,
-                    feedback: t.feedback || ''
+                    feedback: t.feedback || '',
+                    projectTitle: t.projectTitle || null,
                 })));
 
                 // Fetch my internships
@@ -414,6 +416,11 @@ export default function TasksPage() {
                                             {task.difficulty}
                                         </span>
                                     </div>
+                                    {task.projectTitle && (
+                                        <span className="mb-1 inline-flex w-fit items-center rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
+                                            Team task · {task.projectTitle}
+                                        </span>
+                                    )}
                                     <CardTitle>{task.title}</CardTitle>
                                     <CardDescription>{task.description}</CardDescription>
                                 </CardHeader>

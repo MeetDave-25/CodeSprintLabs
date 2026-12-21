@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest) {
         await ensureLifecycleSchema();
         const uid = String(authUser.id);
 
+        await ensureInternshipProjectsSchema();
         const rows = await sql`
             SELECT
                 e.id as "enrollmentId", e.status as "enrollmentStatus",
@@ -28,10 +30,12 @@ export async function GET(request: NextRequest) {
                 i.description, i."companyName", i.type, i.location,
                 i.stipend, i.duration, i.domain,
                 (SELECT COUNT(*) FROM tasks t
-                    WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true)::int as "totalTasks",
+                    WHERE t."internshipId"::text = e."internshipId"::text AND t."isActive" = true
+                      AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${uid})))::int as "totalTasks",
                 (SELECT COUNT(DISTINCT s."taskId") FROM submissions s
                     JOIN tasks t2 ON t2.id::text = s."taskId"::text
                     WHERE t2."internshipId"::text = e."internshipId"::text AND t2."isActive" = true
+                      AND (t2."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t2."projectId" AND pm."userId" = ${uid}))
                       AND s."studentId"::text = ${uid}
                       AND s.status = 'approved'
                 )::int as "tasksCompleted"

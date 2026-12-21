@@ -17,6 +17,8 @@ interface Task {
     points: number;
     dayNumber: number;
     internshipId?: string;
+    projectId?: string | null;
+    projectTitle?: string | null;
     courseId?: string;
     source: string;
     isActive: boolean;
@@ -49,8 +51,21 @@ export default function AdminTaskLibraryPage() {
         points: 100,
         dayNumber: 1,
         internshipId: '',
+        projectId: '',
         requirements: [] as string[],
     });
+
+    // Projects (teams) of the internship chosen in the create form
+    const [formProjects, setFormProjects] = useState<{ id: number; title: string; members: unknown[] }[]>([]);
+    useEffect(() => {
+        setFormProjects([]);
+        if (!newTaskData.internshipId) return;
+        let cancelled = false;
+        api.get(`/admin/internships/${newTaskData.internshipId}/projects`)
+            .then((r) => { if (!cancelled) setFormProjects(r.data?.data || []); })
+            .catch(() => { if (!cancelled) setFormProjects([]); });
+        return () => { cancelled = true; };
+    }, [newTaskData.internshipId]);
 
     // Assignment data
     const [selectedInternshipId, setSelectedInternshipId] = useState('');
@@ -58,6 +73,35 @@ export default function AdminTaskLibraryPage() {
     // Bulk select
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+
+    // Projects of every internship, for the per-task "Team" dropdown
+    const [projectsByInternship, setProjectsByInternship] = useState<Record<string, { id: number; title: string }[]>>({});
+    const [savingTeamFor, setSavingTeamFor] = useState<string | null>(null);
+    useEffect(() => {
+        const ids = Array.from(new Set(tasks.map(t => t.internshipId).filter(Boolean))) as string[];
+        const missing = ids.filter(id => !(id in projectsByInternship));
+        if (missing.length === 0) return;
+        Promise.all(missing.map(id =>
+            api.get(`/admin/internships/${id}/projects`).then(r => [id, r.data?.data || []] as const).catch(() => [id, []] as const)
+        )).then(pairs => setProjectsByInternship(prev => {
+            const next = { ...prev };
+            for (const [id, list] of pairs) next[id] = list.map((p: any) => ({ id: p.id, title: p.title }));
+            return next;
+        }));
+    }, [tasks, projectsByInternship]);
+
+    const handleChangeTeam = async (task: Task, projectId: string) => {
+        setSavingTeamFor(task.id);
+        try {
+            await api.put(`/admin/tasks/${task.id}`, { projectId: projectId || null });
+            const title = projectId ? projectsByInternship[task.internshipId || '']?.find(p => String(p.id) === projectId)?.title || null : null;
+            setTasks(prev => prev.map(t => (t.id === task.id ? { ...t, projectId: projectId || null, projectTitle: title } : t)));
+        } catch (error: any) {
+            alert('Could not change the team: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setSavingTeamFor(null);
+        }
+    };
 
     // Fetch tasks and internships
     useEffect(() => {
@@ -137,6 +181,7 @@ export default function AdminTaskLibraryPage() {
                 points: newTaskData.points,
                 dayNumber: newTaskData.dayNumber,
                 internshipId: newTaskData.internshipId,
+                projectId: newTaskData.projectId || null,
                 requirements: newTaskData.requirements,
             });
 
@@ -156,6 +201,7 @@ export default function AdminTaskLibraryPage() {
                     points: 100,
                     dayNumber: 1,
                     internshipId: '',
+                    projectId: '',
                     requirements: [],
                 });
             } else {
@@ -214,6 +260,7 @@ export default function AdminTaskLibraryPage() {
                 points: task.points,
                 dayNumber: task.dayNumber,
                 internshipId: task.internshipId,
+                projectId: task.projectId || null,
                 requirements: [],
             });
 
@@ -452,6 +499,22 @@ export default function AdminTaskLibraryPage() {
                                             <div>
                                                 <div className="text-sm text-gray-400">Internship</div>
                                                 <div className="font-semibold text-xs">{getInternshipTitle(task.internshipId)}</div>
+                                                {(projectsByInternship[task.internshipId || '']?.length ?? 0) > 0 ? (
+                                                    <select
+                                                        className={`mt-1 w-full max-w-[220px] rounded border border-white/10 bg-[#141414] px-1.5 py-1 text-xs ${task.projectId ? 'text-sky-300' : 'text-gray-300'}`}
+                                                        value={task.projectId || ''}
+                                                        disabled={savingTeamFor === task.id}
+                                                        onChange={e => handleChangeTeam(task, e.target.value)}
+                                                        title="Who gets this task"
+                                                    >
+                                                        <option value="">Everyone in internship</option>
+                                                        {projectsByInternship[task.internshipId || ''].map(p => (
+                                                            <option key={p.id} value={String(p.id)}>Team: {p.title}</option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="mt-0.5 text-xs text-gray-500">Everyone</div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -543,7 +606,7 @@ export default function AdminTaskLibraryPage() {
                                     className="w-full bg-[#141414] border border-white/10 rounded p-2 text-white appearance-none cursor-pointer"
                                     style={{ color: 'white', backgroundColor: '#141414' }}
                                     value={newTaskData.internshipId}
-                                    onChange={e => setNewTaskData({ ...newTaskData, internshipId: e.target.value })}
+                                    onChange={e => setNewTaskData({ ...newTaskData, internshipId: e.target.value, projectId: '' })}
                                 >
                                     <option value="" style={{ backgroundColor: '#141414', color: 'white' }}>Select an internship</option>
                                     {internships.map(internship => (
@@ -553,6 +616,29 @@ export default function AdminTaskLibraryPage() {
                                     ))}
                                 </select>
                             </div>
+                            {newTaskData.internshipId && (
+                                <div>
+                                    <label className="block text-sm text-gray-400 mb-1">Who gets this task?</label>
+                                    <select
+                                        className="w-full bg-[#141414] border border-white/10 rounded p-2 text-white appearance-none cursor-pointer"
+                                        style={{ backgroundColor: '#141414', color: 'white' }}
+                                        value={newTaskData.projectId}
+                                        onChange={e => setNewTaskData({ ...newTaskData, projectId: e.target.value })}
+                                    >
+                                        <option value="" style={{ backgroundColor: '#141414', color: 'white' }}>Everyone in this internship</option>
+                                        {formProjects.map(p => (
+                                            <option key={p.id} value={String(p.id)} style={{ backgroundColor: '#141414', color: 'white' }}>
+                                                Only project team: {p.title} ({p.members.length} member{p.members.length === 1 ? '' : 's'})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        {formProjects.length === 0
+                                            ? 'This internship has no projects yet. Create projects and add team members in the internship workspace.'
+                                            : 'A project task is shown only to that project\'s team members.'}
+                                    </p>
+                                </div>
+                            )}
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
                                     <label className="block text-sm text-gray-400 mb-1">Difficulty</label>
