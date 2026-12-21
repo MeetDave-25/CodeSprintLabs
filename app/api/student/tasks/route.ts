@@ -28,10 +28,18 @@ export async function GET(request: NextRequest) {
 
         if ((!source || source === 'internship') && internshipIds.length > 0) {
             const internshipTasks = await sql`
-                SELECT t.*, i.title as "internshipTitle", ip.title as "projectTitle"
+                SELECT t.*, i.title as "internshipTitle", ip.title as "projectTitle",
+                       sub.id as "submissionId", sub.status as "submissionStatus",
+                       sub.feedback, sub."pointsAwarded", sub."submittedAt"
                 FROM tasks t
                 LEFT JOIN internships i ON i.id::text = t."internshipId"::text
                 LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+                LEFT JOIN LATERAL (
+                    SELECT s.id, s.status, s.feedback, s."pointsAwarded", s."submittedAt" FROM submissions s
+                    WHERE s."taskId" = t.id::text AND s."studentId" = ${String(authUser.id)}
+                    ORDER BY s."submittedAt" DESC NULLS LAST, s.created_at DESC
+                    LIMIT 1
+                ) sub ON true
                 WHERE t."internshipId"::text = ANY(${internshipIds})
                 AND t."isActive" = true
                 AND (t."projectId" IS NULL OR EXISTS (SELECT 1 FROM internship_project_members pm WHERE pm."projectId" = t."projectId" AND pm."userId" = ${String(authUser.id)}))
@@ -40,7 +48,7 @@ export async function GET(request: NextRequest) {
             tasks = [...tasks, ...internshipTasks.map((t: any) => ({ ...t, source: 'internship' }))];
         }
 
-        return NextResponse.json({ tasks });
+        return NextResponse.json({ status: 'success', tasks, data: tasks });
     } catch (error: any) {
         console.error('GET /api/student/tasks error:', error);
         return NextResponse.json(

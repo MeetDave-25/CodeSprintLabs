@@ -12,7 +12,8 @@ import {
     Calendar,
     Target,
     Zap,
-    LogOut
+    LogOut,
+    Users
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
@@ -29,7 +30,24 @@ interface Task {
     status: string;
     points: number;
     dueDate: string;
+    /** Project team this task belongs to; null = for everyone in the internship. */
+    projectTitle: string | null;
 }
+
+/** Student's status on a task, from their latest submission. */
+function taskStatusOf(t: any): string {
+    switch (t.submissionStatus) {
+        case 'approved': return 'completed';
+        case 'pending': return 'in-progress';   // submitted, waiting for review
+        case 'rejected': return 'rejected';     // needs to be redone
+        default: return 'todo';
+    }
+}
+
+const statusLabel = (status: string) =>
+    status === 'completed' ? 'Completed'
+        : status === 'in-progress' ? 'Under review'
+            : status === 'rejected' ? 'Needs redo' : 'To do';
 
 interface StudentStats {
     name: string;
@@ -58,6 +76,7 @@ export default function StudentDashboard() {
         tasksPending: 0,
     });
     const [recentTasks, setRecentTasks] = useState<Task[]>([]);
+    const [teamTasks, setTeamTasks] = useState<Task[]>([]);
     const [upcomingDeadlines, setUpcomingDeadlines] = useState<any[]>([]);
     const [currentInternshipId, setCurrentInternshipId] = useState<string | null>(null);
 
@@ -91,43 +110,48 @@ export default function StudentDashboard() {
                     }));
                 }
 
-                // Fetch tasks
+                // Fetch tasks (for everyone in the internship + the student's own team tasks)
                 const tasksResponse = await api.get('/student/tasks');
-                if (tasksResponse.data.status === 'success') {
-                    const tasks = tasksResponse.data.data;
-                    const mappedTasks = tasks.slice(0, 4).map((t: any) => ({
-                        id: t.id || t._id,
-                        title: t.title,
-                        status: t.status || 'pending',
-                        points: t.points || 0,
-                        dueDate: t.dueDate || new Date().toISOString(),
-                    }));
-                    setRecentTasks(mappedTasks);
-                    
-                    const totalTasks = tasks.length;
-                    const completedTasks = tasks.filter((t: any) => t.status === 'completed' || t.status === 'approved').length;
-                    
-                    setStudentData(prev => ({
-                        ...prev,
-                        totalTasks: totalTasks,
-                        tasksCompleted: completedTasks,
-                        progress: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
-                    }));
+                const rawTasks: any[] = tasksResponse.data?.tasks || tasksResponse.data?.data || [];
+                const tasks: Task[] = rawTasks.map((t: any) => ({
+                    id: String(t.id || t._id),
+                    title: t.title,
+                    status: taskStatusOf(t),
+                    points: Number(t.points) || 0,
+                    dueDate: t.dueDate || '',
+                    projectTitle: t.projectTitle || null,
+                }));
 
-                    // Set upcoming deadlines from pending tasks
-                    const pendingTasks = tasks.filter((t: any) => t.status === 'pending');
-                    const deadlines = pendingTasks.slice(0, 3).map((t: any) => {
-                        const dueDate = new Date(t.dueDate || Date.now());
-                        const now = new Date();
-                        const diffDays = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                // Unfinished first, keeping the day order inside each group
+                const ordered = [...tasks.filter(t => t.status !== 'completed'), ...tasks.filter(t => t.status === 'completed')];
+                setRecentTasks(ordered.slice(0, 4));
+                setTeamTasks(ordered.filter(t => t.projectTitle));
+
+                const completed = tasks.filter(t => t.status === 'completed').length;
+                const inReview = tasks.filter(t => t.status === 'in-progress').length;
+                setStudentData(prev => ({
+                    ...prev,
+                    totalTasks: tasks.length,
+                    tasksCompleted: completed,
+                    tasksInProgress: inReview,
+                    tasksPending: tasks.length - completed - inReview,
+                    progress: tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0,
+                }));
+
+                // Upcoming deadlines: tasks still to do that have a due date
+                const deadlines = tasks
+                    .filter(t => (t.status === 'todo' || t.status === 'rejected') && t.dueDate)
+                    .sort((x, y) => new Date(x.dueDate).getTime() - new Date(y.dueDate).getTime())
+                    .slice(0, 3)
+                    .map(t => {
+                        const diffDays = Math.ceil((new Date(t.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                         return {
-                            task: t.title,
+                            task: t.projectTitle ? `${t.title} (Team: ${t.projectTitle})` : t.title,
                             dueIn: diffDays <= 0 ? 'Overdue' : diffDays === 1 ? '1 day' : `${diffDays} days`,
                             priority: diffDays <= 2 ? 'high' : diffDays <= 5 ? 'medium' : 'low'
                         };
                     });
-                    setUpcomingDeadlines(deadlines);
-                }
+                setUpcomingDeadlines(deadlines);
             } catch (error) {
                 console.error('Failed to fetch dashboard data', error);
             } finally {
@@ -278,24 +302,69 @@ export default function StudentDashboard() {
                                                 <div>
                                                     <div className="font-semibold">{task.title}</div>
                                                     <div className="text-sm text-gray-400">{task.points} points</div>
+                                                    {task.projectTitle && (
+                                                        <span className="mt-1 inline-flex w-fit items-center rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
+                                                            Team task · {task.projectTitle}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             <Badge
                                                 variant={
                                                     task.status === 'completed' ? 'success' :
                                                         task.status === 'in-progress' ? 'warning' :
-                                                            'info'
+                                                            task.status === 'rejected' ? 'danger' : 'info'
                                                 }
                                             >
-                                                {task.status === 'completed' ? 'Completed' :
-                                                    task.status === 'in-progress' ? 'In Progress' :
-                                                        'Pending'}
+                                                {statusLabel(task.status)}
                                             </Badge>
                                         </div>
                                     ))}
+                                    {recentTasks.length === 0 && (
+                                        <p className="py-4 text-center text-sm text-gray-400">No tasks yet. New tasks will appear here.</p>
+                                    )}
                                 </div>
                             </CardContent>
                         </Card>
+
+                        {/* Team Tasks: only tasks given to the student's project team(s) */}
+                        {teamTasks.length > 0 && (
+                            <Card>
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <CardTitle className="flex items-center gap-2"><Users size={18} className="text-sky-300" /> Team Tasks</CardTitle>
+                                            <CardDescription>
+                                                {Array.from(new Set(teamTasks.map(t => t.projectTitle))).join(', ')} · {teamTasks.filter(t => t.status === 'completed').length} / {teamTasks.length} done
+                                            </CardDescription>
+                                        </div>
+                                        <Link href="/student/tasks">
+                                            <Button variant="ghost" size="sm">Open tasks</Button>
+                                        </Link>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="mb-4">
+                                        <ProgressBar value={Math.round((teamTasks.filter(t => t.status === 'completed').length / teamTasks.length) * 100)} variant="success" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        {teamTasks.slice(0, 6).map((task) => (
+                                            <Link key={task.id} href="/student/tasks" className="flex items-center justify-between gap-3 rounded-lg bg-sky-500/[0.04] p-3 ring-1 ring-sky-500/15 transition hover:bg-sky-500/10">
+                                                <div className="min-w-0">
+                                                    <div className="truncate font-medium">{task.title}</div>
+                                                    <div className="text-xs text-gray-400">{task.projectTitle} · {task.points} points</div>
+                                                </div>
+                                                <Badge
+                                                    variant={task.status === 'completed' ? 'success' : task.status === 'in-progress' ? 'warning' : task.status === 'rejected' ? 'danger' : 'info'}
+                                                >
+                                                    {statusLabel(task.status)}
+                                                </Badge>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
                     </div>
 
                     {/* Sidebar */}
