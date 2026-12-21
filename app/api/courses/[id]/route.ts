@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatCourse } from '@/lib/data-formatters';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function GET(
     } catch (error: any) {
         console.error('API /courses/[id] GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch course: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch course: ' + publicError(error) },
             { status: 500 }
         );
     }

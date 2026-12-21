@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
 import { fetchEnrollment, completionLetterData } from '@/lib/enrollment-documents';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
         return NextResponse.json({ status: 'success', data: completionLetterData(e) });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
 import { fetchEnrollment, buildPartialCompletionPdf, pdfResponseHeaders } from '@/lib/enrollment-documents';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         });
     } catch (error: any) {
         console.error('GET /api/admin/withdrawal-requests/[id]/partial-completion error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

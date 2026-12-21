@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,6 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ status: 'success', data });
     } catch (error: any) {
         console.error('GET /api/student/my-internships error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

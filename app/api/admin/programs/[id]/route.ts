@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureProgramsSchema, formatProgram, isProgramType } from '@/lib/programs';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         if (!rows || rows.length === 0) return NextResponse.json({ message: 'Program not found' }, { status: 404 });
         return NextResponse.json({ status: 'success', data: formatProgram(rows[0]) });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }
 
@@ -56,7 +57,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         if (!updated || updated.length === 0) return NextResponse.json({ message: 'Program not found' }, { status: 404 });
         return NextResponse.json({ status: 'success', data: formatProgram(updated[0]) });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }
 
@@ -71,6 +72,6 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
         await sql`DELETE FROM programs WHERE id::text = ${String(params.id)}`;
         return NextResponse.json({ status: 'success', message: 'Program deleted' });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

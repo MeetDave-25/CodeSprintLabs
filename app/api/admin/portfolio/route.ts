@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 import { ensurePortfolioSchema, formatPortfolio, uniqueSlug, validatePortfolio } from '@/lib/portfolio';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export async function GET() {
         `;
         return NextResponse.json({ status: 'success', data: rows.map(formatPortfolio) });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to load portfolio', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to load portfolio' }, { status: 500 });
     }
 }
 
@@ -84,6 +85,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ status: 'success', data: formatPortfolio(rows[0]) }, { status: 201 });
     } catch (error: any) {
         console.error('Create portfolio project failed:', error);
-        return NextResponse.json({ message: 'Failed to create project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to create project' }, { status: 500 });
     }
 }

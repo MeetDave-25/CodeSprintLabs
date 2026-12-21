@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
 import { issueCertificate } from '@/lib/enrollment-lifecycle';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,6 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         return NextResponse.json({ status: 'success', data: result.cert, message: 'Certificate issued successfully' });
     } catch (error: any) {
         console.error('POST /api/admin/completion-reviews/[id]/issue-certificate error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

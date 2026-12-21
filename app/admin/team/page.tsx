@@ -24,6 +24,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import api from '@/lib/api';
+import { safeUrl } from '@/lib/safe-url';
 
 interface TeamMember {
     id: string;
@@ -408,7 +409,7 @@ export default function AdminTeamPage() {
                                             </a>
                                         )}
                                         {member.linkedin && (
-                                            <a href={member.linkedin} target="_blank" className="text-gray-400 hover:text-blue-400">
+                                            <a href={safeUrl(member.linkedin)} target="_blank" className="text-gray-400 hover:text-blue-400">
                                                 <Linkedin size={16} />
                                             </a>
                                         )}

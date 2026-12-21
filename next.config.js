@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
+    poweredByHeader: false,
     swcMinify: true,
 
     // Performance optimizations
@@ -28,6 +29,31 @@ const nextConfig = {
             {
                 key: 'Strict-Transport-Security',
                 value: 'max-age=63072000; includeSubDomains; preload',
+            },
+            { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+            { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+            // Enforced: parts that cannot break the site.
+            {
+                key: 'Content-Security-Policy',
+                value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests",
+            },
+            // Report-only (logged in the browser console, not blocked) until Google Tag Manager's
+            // tags are confirmed; then move this into the enforced header above.
+            {
+                key: 'Content-Security-Policy-Report-Only',
+                value: [
+                    "default-src 'self'",
+                    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://checkout.razorpay.com https://*.razorpay.com",
+                    "style-src 'self' 'unsafe-inline'",
+                    "img-src 'self' data: blob: https:",
+                    "font-src 'self' data:",
+                    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.razorpay.com",
+                    "frame-src 'self' https://www.googletagmanager.com https://*.razorpay.com",
+                    "worker-src 'self' blob:",
+                    "object-src 'none'",
+                    "base-uri 'self'",
+                    "frame-ancestors 'self'",
+                ].join('; '),
             },
         ];
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatCourse } from '@/lib/data-formatters';
 import { getAuthUser } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('API /admin/courses GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch courses: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch courses: ' + publicError(error) },
             { status: 500 }
         );
     }
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
     } catch (error: any) {
         console.error('API /admin/courses POST error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to create course: ' + error?.message },
+            { status: 'error', message: 'Failed to create course: ' + publicError(error) },
             { status: 500 }
         );
     }

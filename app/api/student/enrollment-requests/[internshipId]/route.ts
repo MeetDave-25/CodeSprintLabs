@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { validateApplicant } from '@/lib/applicant-profile';
 import { ensureApplicantColumns } from '@/lib/applicant-schema';
 import { notifyAdmins, notifyUser } from '@/lib/notify';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -149,7 +150,7 @@ export async function POST(
     } catch (error: any) {
         console.error('POST /api/student/enrollment-requests error:', error);
         return NextResponse.json({
-            message: error?.message || 'Internal server error',
+            message: publicError(error),
             detail: error?.detail || null,
         }, { status: 500 });
     }

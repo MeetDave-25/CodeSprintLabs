@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensurePortfolioSchema, formatPortfolio, uniqueSlug, validatePortfolio } from '@/lib/portfolio';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
         return NextResponse.json({ status: 'success', data: formatPortfolio(rows[0]) });
     } catch (error: any) {
         console.error('Update portfolio project failed:', error);
-        return NextResponse.json({ message: 'Failed to update project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to update project' }, { status: 500 });
     }
 }
 
@@ -62,6 +63,6 @@ export async function DELETE(_request: NextRequest, { params }: Ctx) {
         if (rows.length === 0) return NextResponse.json({ message: 'Project not found' }, { status: 404 });
         return NextResponse.json({ status: 'success' });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to delete project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to delete project' }, { status: 500 });
     }
 }

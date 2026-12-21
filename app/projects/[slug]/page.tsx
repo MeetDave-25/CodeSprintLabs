@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { Cover, Meta } from '@/components/projects/ProjectGrid';
 import { getPublishedProject } from '@/lib/portfolio-queries';
+import { safeUrl } from '@/lib/safe-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,13 +46,13 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                         {(p.liveUrl || p.repoUrl) && (
                             <div className="mt-6 flex flex-wrap gap-3">
                                 {p.liveUrl && (
-                                    <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 rounded-full bg-ink-950 py-2.5 pl-5 pr-2 text-sm font-medium text-white">
+                                    <a href={safeUrl(p.liveUrl)} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 rounded-full bg-ink-950 py-2.5 pl-5 pr-2 text-sm font-medium text-white">
                                         Visit live
                                         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-400 text-ink-950 transition-transform group-hover:rotate-45"><ArrowUpRight size={14} /></span>
                                     </a>
                                 )}
                                 {p.repoUrl && (
-                                    <a href={p.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-black/20 px-5 py-2.5 text-sm font-medium hover:bg-white">
+                                    <a href={safeUrl(p.repoUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-black/20 px-5 py-2.5 text-sm font-medium hover:bg-white">
                                         <Github size={15} /> Source code
                                     </a>
                                 )}
@@ -101,7 +102,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                                 {p.client && (<div className="col-span-2"><dt className="text-ink-950/50">Client</dt><dd className="mt-0.5 font-medium">{p.client}</dd></div>)}
                             </dl>
                             {p.liveUrl && (
-                                <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4">
+                                <a href={safeUrl(p.liveUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4">
                                     {p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')} <ExternalLink size={13} />
                                 </a>
                             )}

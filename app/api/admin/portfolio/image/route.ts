@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
 import { checkImage, savePublicImage } from '@/lib/stored-files';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ status: 'success', url });
     } catch (error: any) {
         console.error('Portfolio image upload failed:', error);
-        return NextResponse.json({ message: 'Failed to upload image', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to upload image' }, { status: 500 });
     }
 }

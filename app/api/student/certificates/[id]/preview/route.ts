@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatCertificate } from '@/lib/data-formatters';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         return NextResponse.json({ status: 'success', data: formatCertificate(rows[0]) });
     } catch (error: any) {
         console.error('GET /api/student/certificates/[id]/preview error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

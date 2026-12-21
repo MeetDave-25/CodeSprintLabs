@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,7 @@ export async function GET() {
     } catch (error: any) {
         console.error('API /admin/tasks/stats GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch task stats: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch task stats: ' + publicError(error) },
             { status: 500 }
         );
     }

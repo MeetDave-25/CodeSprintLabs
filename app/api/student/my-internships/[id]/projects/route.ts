@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,6 +47,6 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
         });
     } catch (error: any) {
         console.error('Student projects failed:', error);
-        return NextResponse.json({ message: 'Failed to load projects', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to load projects' }, { status: 500 });
     }
 }

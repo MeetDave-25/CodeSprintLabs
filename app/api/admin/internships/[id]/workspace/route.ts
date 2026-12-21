@@ -1,3 +1,4 @@
+import { publicError } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
@@ -30,6 +31,6 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
         });
     } catch (error: any) {
         console.error('Workspace load failed:', error);
-        return NextResponse.json({ message: 'Failed to load internship workspace', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to load internship workspace' }, { status: 500 });
     }
 }

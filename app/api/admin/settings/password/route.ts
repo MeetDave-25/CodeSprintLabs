@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import { getAuthUser, comparePasswords, hashPassword } from '@/lib/auth-server';
+import { getAuthUser, comparePasswords, hashPassword, ensurePasswordChangedColumn } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,9 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json({ message: 'Password confirmation does not match' }, { status: 422 });
         }
 
+        if (typeof password !== 'string' || password.length > 72) {
+            return NextResponse.json({ message: 'Password must be at most 72 characters' }, { status: 422 });
+        }
         if (password.length < 8) {
             return NextResponse.json({ message: 'Password must be at least 8 characters' }, { status: 422 });
         }
@@ -38,11 +42,13 @@ export async function PUT(request: NextRequest) {
         }
 
         const hashed = await hashPassword(password);
-        await sql`UPDATE users SET password = ${hashed}, updated_at = NOW() WHERE id = ${authUser.id}`;
+        await ensurePasswordChangedColumn();
+        // Signs out every other session that used the old password.
+        await sql`UPDATE users SET password = ${hashed}, "passwordChangedAt" = NOW(), updated_at = NOW() WHERE id = ${authUser.id}`;
 
         return NextResponse.json({ status: 'success', message: 'Password updated successfully' });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }
 

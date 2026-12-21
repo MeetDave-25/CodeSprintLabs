@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import { verifyJwt } from '@/lib/auth-server';
+import { verifyJwt, ensurePasswordChangedColumn, isTokenRevoked } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,12 +25,13 @@ export async function GET(request: NextRequest) {
             );
         }
 
+        await ensurePasswordChangedColumn();
         const users = await sql`
             SELECT id, name, email, role, phone, location, city, bio, skills, avatar,
                    "collegeName", course, "enrollmentNumber", "rollNumber",
                    "enrolledInternships", "enrolledCourses", "joinedDate",
                    status, "totalPoints", "tasksCompleted", "coursesCompleted",
-                   "resumePath", "resumeOriginalName", "resumeGoogleDriveUrl"
+                   "resumePath", "resumeOriginalName", "resumeGoogleDriveUrl", "passwordChangedAt"
             FROM users
             WHERE id = ${payload.id}
             LIMIT 1
@@ -43,6 +45,10 @@ export async function GET(request: NextRequest) {
         }
 
         const user = users[0];
+        if (isTokenRevoked(payload, user)) {
+            return NextResponse.json({ message: 'Unauthenticated or token expired.' }, { status: 401 });
+        }
+        delete user.passwordChangedAt;
         return NextResponse.json({
             user: {
                 ...user,
@@ -55,7 +61,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('API /auth/me error:', error);
         return NextResponse.json(
-            { message: 'Failed to retrieve user: ' + error?.message },
+            { message: 'Failed to retrieve user: ' + publicError(error) },
             { status: 500 }
         );
     }

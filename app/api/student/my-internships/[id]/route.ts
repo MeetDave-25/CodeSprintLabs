@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { timelineOf } from '@/lib/internship-timeline';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -76,6 +77,6 @@ export async function GET(
         });
     } catch (error: any) {
         console.error('GET /api/student/my-internships/[id] error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

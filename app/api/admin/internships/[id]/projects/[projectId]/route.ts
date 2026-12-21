@@ -1,3 +1,4 @@
+import { publicError } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
@@ -54,7 +55,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
         return NextResponse.json({ status: 'success', data: projects.find((x: any) => x.id === projectId) ?? null });
     } catch (error: any) {
         console.error('Update project failed:', error);
-        return NextResponse.json({ message: 'Failed to update project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to update project' }, { status: 500 });
     }
 }
 
@@ -76,6 +77,6 @@ export async function DELETE(_request: NextRequest, { params }: Ctx) {
         if (rows.length === 0) return NextResponse.json({ message: 'Project not found' }, { status: 404 });
         return NextResponse.json({ status: 'success' });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to delete project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to delete project' }, { status: 500 });
     }
 }

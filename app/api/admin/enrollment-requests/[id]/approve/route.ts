@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { planEnrollmentDates } from '@/lib/internship-timeline';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { notifyUser } from '@/lib/notify';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -79,7 +80,7 @@ export async function POST(
         });
     } catch (error: any) {
         console.error('POST /api/admin/enrollment-requests/[id]/approve error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }
 

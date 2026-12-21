@@ -1,3 +1,4 @@
+import { publicError } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
@@ -21,7 +22,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
         const projects = await loadProjects(String(params.id));
         return NextResponse.json({ status: 'success', data: projects });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to load projects', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to load projects' }, { status: 500 });
     }
 }
 
@@ -65,6 +66,6 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         );
     } catch (error: any) {
         console.error('Create project failed:', error);
-        return NextResponse.json({ message: 'Failed to create project', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to create project' }, { status: 500 });
     }
 }

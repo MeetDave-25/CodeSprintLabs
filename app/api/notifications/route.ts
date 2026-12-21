@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('GET /api/notifications error:', error);
         return NextResponse.json(
-            { message: 'Internal server error', error: error?.message },
+            { message: 'Internal server error' },
             { status: 500 }
         );
     }

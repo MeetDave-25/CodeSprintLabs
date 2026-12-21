@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { ensureLifecycleSchema, withdrawalState } from '@/lib/enrollment-lifecycle';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,6 @@ export async function GET(request: NextRequest, { params }: { params: { internsh
         return NextResponse.json({ status: 'success', data: withdrawalState(rows[0]) });
     } catch (error: any) {
         console.error('GET /api/student/enrollment-requests/[id]/withdrawal-status error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatCertificate } from '@/lib/data-formatters';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('API /admin/certificates GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch certificates: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch certificates: ' + publicError(error) },
             { status: 500 }
         );
     }

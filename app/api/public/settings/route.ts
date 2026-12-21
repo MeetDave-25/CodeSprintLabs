@@ -18,7 +18,13 @@ export async function GET(request: NextRequest) {
         try {
             const rows = await sql`SELECT * FROM settings LIMIT 1`;
             if (rows && rows.length > 0) {
-                return NextResponse.json({ status: 'success', data: { ...defaults, ...rows[0] } });
+                // Only fields that are safe to show publicly (never secrets stored in settings).
+                const row = rows[0];
+                const safe: Record<string, any> = { ...defaults };
+                for (const k of Object.keys(defaults)) if (row[k] !== undefined && row[k] !== null) safe[k] = row[k];
+                if (row.phone) safe.phone = row.phone;
+                if (row.address) safe.address = row.address;
+                return NextResponse.json({ status: 'success', data: safe });
             }
         } catch {
             // settings table may not exist

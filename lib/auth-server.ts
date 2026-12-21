@@ -13,12 +13,12 @@ export interface AuthUserPayload {
 }
 
 export function signJwt(payload: AuthUserPayload, expiresIn: string = '7d'): string {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn } as any);
+    return jwt.sign(payload, JWT_SECRET, { expiresIn, algorithm: 'HS256' } as any);
 }
 
 export function verifyJwt(token: string): AuthUserPayload | null {
     try {
-        return jwt.verify(token, JWT_SECRET) as AuthUserPayload;
+        return jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as AuthUserPayload;
     } catch {
         return null;
     }
@@ -40,6 +40,23 @@ export async function hashPassword(plain: string): Promise<string> {
     return await bcrypt.hash(plain, 10);
 }
 
+let pwColumnEnsured = false;
+/** Adds users."passwordChangedAt" (used to revoke logins issued before a password change). */
+export async function ensurePasswordChangedColumn() {
+    if (pwColumnEnsured) return;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS "passwordChangedAt" TIMESTAMPTZ`;
+    pwColumnEnsured = true;
+}
+
+/** A token is revoked when the account is blocked or the password changed after it was issued. */
+export function isTokenRevoked(payload: any, user: { status?: string; passwordChangedAt?: any }): boolean {
+    if (user.status === 'blocked') return true;
+    if (user.passwordChangedAt && payload?.iat) {
+        return payload.iat * 1000 < new Date(user.passwordChangedAt).getTime() - 1000;
+    }
+    return false;
+}
+
 /**
  * Extracts and verifies the user from incoming Authorization header
  */
@@ -57,8 +74,9 @@ export async function getAuthUser(): Promise<any | null> {
             return null;
         }
 
+        await ensurePasswordChangedColumn();
         const rows = await sql`
-            SELECT id, name, email, role, avatar, "totalPoints", status, "tasksCompleted", "coursesCompleted"
+            SELECT id, name, email, role, avatar, "totalPoints", status, "tasksCompleted", "coursesCompleted", "passwordChangedAt"
             FROM users
             WHERE id = ${payload.id}
             LIMIT 1
@@ -69,9 +87,10 @@ export async function getAuthUser(): Promise<any | null> {
         }
 
         const user = rows[0];
-        if (user.status === 'blocked') {
+        if (isTokenRevoked(payload, user)) {
             return null;
         }
+        delete user.passwordChangedAt;
 
         return user;
     } catch (error) {

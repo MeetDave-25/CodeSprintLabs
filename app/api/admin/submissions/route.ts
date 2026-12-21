@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('API /admin/submissions GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch submissions: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch submissions: ' + publicError(error) },
             { status: 500 }
         );
     }

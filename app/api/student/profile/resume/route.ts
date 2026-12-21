@@ -1,3 +1,4 @@
+import { publicError } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
         });
     } catch (error: any) {
         console.error('Resume upload failed:', error);
-        return NextResponse.json({ message: 'Failed to upload resume', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to upload resume' }, { status: 500 });
     }
 }
 
@@ -84,6 +85,6 @@ export async function DELETE() {
         await deleteStoredFileIfUnused(previous[0]?.resumePath);
         return NextResponse.json({ status: 'success' });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to delete resume', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to delete resume' }, { status: 500 });
     }
 }

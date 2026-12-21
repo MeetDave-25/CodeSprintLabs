@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { ensureProgramsSchema } from '@/lib/programs';
+import { hit, clientIp, tooMany } from '@/lib/rate-limit';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,13 +10,16 @@ export const dynamic = 'force-dynamic';
 // POST /api/programs/[id]/register  (public: save a registration)
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
     try {
+        const limited = await hit(`program-reg:ip:${clientIp()}`, 10, 60 * 60);
+        if (!limited.ok) return tooMany(limited.retryAfter, 'registrations');
         await ensureProgramsSchema();
         const body = await request.json().catch(() => ({}));
-        const name = String(body.name || '').trim();
-        const email = String(body.email || '').trim();
-        const phone = String(body.phone || '').trim();
-        const organisation = String(body.organisation || '').trim();
-        const message = String(body.message || '').trim();
+        const cap = (v: unknown, n: number) => String(v || '').trim().slice(0, n);
+        const name = cap(body.name, 120);
+        const email = cap(body.email, 254);
+        const phone = cap(body.phone, 30);
+        const organisation = cap(body.organisation, 200);
+        const message = cap(body.message, 5000);
 
         if (!name || !email) {
             return NextResponse.json({ message: 'Name and email are required' }, { status: 422 });
@@ -38,6 +43,6 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         return NextResponse.json({ status: 'success', message: 'Registration received. We will get back to you soon.' });
     } catch (error: any) {
         console.error('POST /api/programs/[id]/register error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

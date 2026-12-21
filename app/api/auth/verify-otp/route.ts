@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { hit, tooMany } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,13 @@ export async function POST(request: NextRequest) {
         if (!email || !code) {
             return NextResponse.json({ message: 'Email and code are required' }, { status: 422 });
         }
+
+        if (typeof email !== 'string' || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+            return NextResponse.json({ message: 'Invalid verification code' }, { status: 422 });
+        }
+        // 6-digit codes: allow only a few guesses per address.
+        const guess = await hit(`otp:verify:${email.trim().toLowerCase()}`, 5, 15 * 60);
+        if (!guess.ok) return tooMany(guess.retryAfter, 'wrong codes');
 
         const users = await sql`
             SELECT id, verification_code, verification_code_expires_at
@@ -40,6 +48,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ status: 'success', message: 'Email verified successfully' });
     } catch (error: any) {
         console.error('POST /api/auth/verify-otp error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

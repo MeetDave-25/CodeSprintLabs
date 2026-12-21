@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ export async function PUT(request: NextRequest) {
     } catch (error: any) {
         console.error('PUT /api/notifications/read-all error:', error);
         return NextResponse.json(
-            { message: 'Internal server error', error: error?.message },
+            { message: 'Internal server error' },
             { status: 500 }
         );
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { formatInternship } from '@/lib/data-formatters';
 import { enrolledCounts } from '@/lib/enrollment-counts';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,7 +47,7 @@ export async function GET(
     } catch (error: any) {
         console.error('API /internships/[id] error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch internship: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch internship: ' + publicError(error) },
             { status: 500 }
         );
     }

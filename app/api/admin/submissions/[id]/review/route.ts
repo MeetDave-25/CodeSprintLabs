@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 import { notifyUser } from '@/lib/notify';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -104,7 +105,7 @@ export async function PUT(
     } catch (error: any) {
         console.error('API /admin/submissions/[id]/review PUT error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to review submission: ' + error?.message },
+            { status: 'error', message: 'Failed to review submission: ' + publicError(error) },
             { status: 500 }
         );
     }

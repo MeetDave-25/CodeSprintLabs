@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatTask } from '@/lib/data-formatters';
 import { ensureInternshipProjectsSchema, projectIdForInternship } from '@/lib/internship-projects';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,7 +57,7 @@ export async function GET(
     } catch (error: any) {
         console.error('API /admin/tasks/[id] GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to fetch task: ' + error?.message },
+            { status: 'error', message: 'Failed to fetch task: ' + publicError(error) },
             { status: 500 }
         );
     }
@@ -129,7 +130,7 @@ export async function PUT(
     } catch (error: any) {
         console.error('API /admin/tasks/[id] PUT error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to update task: ' + error?.message },
+            { status: 'error', message: 'Failed to update task: ' + publicError(error) },
             { status: 500 }
         );
     }
@@ -174,7 +175,7 @@ export async function DELETE(
     } catch (error: any) {
         console.error('API /admin/tasks/[id] DELETE error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to delete task: ' + error?.message },
+            { status: 'error', message: 'Failed to delete task: ' + publicError(error) },
             { status: 500 }
         );
     }

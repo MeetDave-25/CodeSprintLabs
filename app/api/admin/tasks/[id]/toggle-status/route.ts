@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatTask } from '@/lib/data-formatters';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,7 +43,7 @@ export async function PUT(
     } catch (error: any) {
         console.error('API /admin/tasks/[id]/toggle-status PUT error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to toggle task status: ' + error?.message },
+            { status: 'error', message: 'Failed to toggle task status: ' + publicError(error) },
             { status: 500 }
         );
     }

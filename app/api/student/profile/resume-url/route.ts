@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { deleteStoredFileIfUnused } from '@/lib/stored-files';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,6 @@ export async function POST(request: NextRequest) {
         await deleteStoredFileIfUnused(previous[0]?.resumePath);
         return NextResponse.json({ status: 'success', resumeGoogleDriveUrl: url });
     } catch (error: any) {
-        return NextResponse.json({ message: 'Failed to save resume link', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to save resume link' }, { status: 500 });
     }
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ export async function GET(
     } catch (error: any) {
         console.error('API /certificates/verify/[code] GET error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to verify certificate: ' + error?.message },
+            { status: 'error', message: 'Failed to verify certificate: ' + publicError(error) },
             { status: 500 }
         );
     }

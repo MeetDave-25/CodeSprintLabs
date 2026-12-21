@@ -5,6 +5,7 @@ import { fetchEnrollment } from '@/lib/enrollment-documents';
 import { completionState, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { fmtDay, MIN_COMPLETION_SHARE, timelineOf } from '@/lib/internship-timeline';
 import { notifyAdmins } from '@/lib/notify';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -60,6 +61,6 @@ export async function POST(request: NextRequest, { params }: { params: { enrollm
         return NextResponse.json({ status: 'success', data: completionState(updated[0], e.progress) });
     } catch (error: any) {
         console.error('POST /api/student/internship-completion/[enrollmentId]/request error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

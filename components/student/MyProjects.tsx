@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarClock, ExternalLink, FolderKanban, GitBranch, Github, Users } from 'lucide-react';
 import api from '@/lib/api';
+import { safeUrl } from '@/lib/safe-url';
 
 interface Project {
     id: number;
@@ -81,7 +82,7 @@ export default function MyProjects({ internshipId }: { internshipId: string }) {
                                         </span>
                                     )}
                                     {p.repoUrl && (
-                                        <a href={p.repoUrl} target="_blank" rel="noopener noreferrer"
+                                        <a href={safeUrl(p.repoUrl)} target="_blank" rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1.5 text-brand-300 hover:underline">
                                             <Github size={14} /> Repository <ExternalLink size={12} />
                                         </a>

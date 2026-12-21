@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import api from '@/lib/api';
+import { safeUrl } from '@/lib/safe-url';
 
 interface Submission {
     id: string;
@@ -519,7 +520,7 @@ export default function AdminSubmissionsPage() {
                                     <div className="text-sm">
                                         <span className="text-gray-400">Repository:</span>{' '}
                                         <a
-                                            href={submission.repositoryUrl}
+                                            href={safeUrl(submission.repositoryUrl)}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-brand-400 hover:underline"
@@ -631,7 +632,7 @@ export default function AdminSubmissionsPage() {
                                         <label className="text-sm text-gray-400 font-medium">Repository URL</label>
                                         {selectedSubmission.repositoryUrl ? (
                                             <a
-                                                href={selectedSubmission.repositoryUrl}
+                                                href={safeUrl(selectedSubmission.repositoryUrl)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="block mt-1 text-brand-400 hover:underline break-all"

@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { fetchEnrollment, buildCertificatePdf, pdfResponseHeaders } from '@/lib/enrollment-documents';
 import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         });
     } catch (error: any) {
         console.error('GET /api/student/certificates/[id]/download error:', error);
-        return NextResponse.json({ message: 'Internal server error', error: error?.message }, { status: 500 });
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

@@ -28,6 +28,7 @@ import Button from '@/components/ui/Button';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import type { Timeline } from '@/lib/internship-timeline';
+import { safeUrl } from '@/lib/safe-url';
 
 type ProjectStatus = 'planning' | 'active' | 'review' | 'completed';
 
@@ -449,7 +450,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                     </span>
                                                 )}
                                                 {p.repoUrl && (
-                                                    <a href={p.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
+                                                    <a href={safeUrl(p.repoUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
                                                         <Github size={13} /> Repository <ExternalLink size={11} />
                                                     </a>
                                                 )}
@@ -789,12 +790,12 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                         {(c?.githubLink || c?.fileUrl) && (
                                                             <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
                                                                 {c.githubLink && (
-                                                                    <a href={c.githubLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
+                                                                    <a href={safeUrl(c.githubLink)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
                                                                         <Github size={12} /> Code
                                                                     </a>
                                                                 )}
                                                                 {c.fileUrl && (
-                                                                    <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
+                                                                    <a href={safeUrl(c.fileUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-300 hover:underline">
                                                                         <ExternalLink size={12} /> File
                                                                     </a>
                                                                 )}

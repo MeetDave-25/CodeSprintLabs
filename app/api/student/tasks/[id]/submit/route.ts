@@ -4,6 +4,9 @@ import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
 import { notifyAdmins } from '@/lib/notify';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
+import { isHttpUrl } from '@/lib/safe-url';
+import { hit, tooMany } from '@/lib/rate-limit';
+import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +22,9 @@ export async function POST(
         }
 
         const taskId = params.id;
+        const limited = await hit(`submit:${user.id}`, 30, 60 * 60);
+        if (!limited.ok) return tooMany(limited.retryAfter, 'submissions');
+
         await ensureInternshipProjectsSchema();
         const taskRows = await sql`
             SELECT id, title, "projectId" FROM tasks WHERE id = ${taskId} LIMIT 1
@@ -72,6 +78,13 @@ export async function POST(
             screenshotUrl = String(formData.get('screenshotUrl') || '');
         }
 
+        if (githubLink && !isHttpUrl(githubLink.trim())) {
+            return NextResponse.json({ message: 'The project link must be a full web address starting with https://' }, { status: 422 });
+        }
+        if (screenshotUrl && !isHttpUrl(String(screenshotUrl).trim())) {
+            return NextResponse.json({ message: 'The screenshot link must start with https://' }, { status: 422 });
+        }
+        notes = String(notes || '').slice(0, 5000);
         if (!githubLink || !githubLink.trim()) {
             return NextResponse.json({ message: 'GitHub link is required' }, { status: 422 });
         }
@@ -125,7 +138,7 @@ export async function POST(
     } catch (error: any) {
         console.error('API /student/tasks/[id]/submit POST error:', error);
         return NextResponse.json(
-            { status: 'error', message: 'Failed to submit task: ' + error?.message },
+            { status: 'error', message: 'Failed to submit task: ' + publicError(error) },
             { status: 500 }
         );
     }

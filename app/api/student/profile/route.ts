@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { hashPassword } from '@/lib/auth-server';
+import { publicError } from '@/lib/rate-limit';
+import { ensurePasswordChangedColumn } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -64,7 +66,7 @@ export async function GET(request: NextRequest) {
     } catch (error: any) {
         console.error('GET /api/student/profile error:', error);
         return NextResponse.json(
-            { message: 'Internal server error', error: error?.message },
+            { message: 'Internal server error' },
             { status: 500 }
         );
     }
@@ -82,6 +84,10 @@ export async function PUT(request: NextRequest) {
 
         // If changing password, verify current password first
         if (newPassword) {
+            if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 72) {
+                return NextResponse.json({ message: 'The new password must be 8 to 72 characters.' }, { status: 422 });
+            }
+            await ensurePasswordChangedColumn();
             const users = await sql`
                 SELECT password FROM users WHERE id = ${authUser.id} LIMIT 1
             `;
@@ -102,6 +108,7 @@ export async function PUT(request: NextRequest) {
                 name = COALESCE(${name ?? null}, name),
                 avatar = COALESCE(${avatar ?? null}, avatar),
                 password = COALESCE(${hashedPassword}, password),
+                "passwordChangedAt" = CASE WHEN ${hashedPassword}::text IS NULL THEN "passwordChangedAt" ELSE NOW() END,
                 phone = COALESCE(${phone ?? null}, phone),
                 location = COALESCE(${location ?? null}, location),
                 city = COALESCE(${city ?? null}, city),
@@ -123,7 +130,7 @@ export async function PUT(request: NextRequest) {
     } catch (error: any) {
         console.error('PUT /api/student/profile error:', error);
         return NextResponse.json(
-            { message: 'Internal server error', error: error?.message },
+            { message: 'Internal server error' },
             { status: 500 }
         );
     }

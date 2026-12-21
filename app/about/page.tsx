@@ -11,6 +11,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Skeleton } from '@/components/ui/Skeleton';
 import api from '@/lib/api';
 import { publicService } from '@/lib/services';
+import { safeUrl } from '@/lib/safe-url';
 
 interface TeamMember {
     _id: string;
@@ -323,7 +324,7 @@ export default function AboutPage() {
                                                 <div className="flex gap-3 mt-4 pt-4 border-t border-white/10">
                                                     {member.linkedin && (
                                                         <a
-                                                            href={member.linkedin}
+                                                            href={safeUrl(member.linkedin)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="text-gray-400 hover:text-blue-400 transition-colors"
