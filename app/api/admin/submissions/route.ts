@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
 import { formatSubmission } from '@/lib/data-formatters';
+import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,31 +18,23 @@ export async function GET(request: NextRequest) {
         const status = searchParams.get('status');
         const studentId = searchParams.get('studentId');
 
-        let rows;
-        if (status && studentId) {
-            rows = await sql`
-                SELECT * FROM submissions
-                WHERE status = ${status} AND "studentId" = ${studentId}
-                ORDER BY "submittedAt" DESC, created_at DESC
-            `;
-        } else if (status) {
-            rows = await sql`
-                SELECT * FROM submissions
-                WHERE status = ${status}
-                ORDER BY "submittedAt" DESC, created_at DESC
-            `;
-        } else if (studentId) {
-            rows = await sql`
-                SELECT * FROM submissions
-                WHERE "studentId" = ${studentId}
-                ORDER BY "submittedAt" DESC, created_at DESC
-            `;
-        } else {
-            rows = await sql`
-                SELECT * FROM submissions
-                ORDER BY "submittedAt" DESC, created_at DESC
-            `;
-        }
+        await ensureInternshipProjectsSchema();
+        // Each submission with its task's internship and (if any) project team.
+        const rows = await sql`
+            SELECT s.*,
+                   COALESCE(NULLIF(s."taskTitle", ''), t.title) AS "taskTitle",
+                   COALESCE(u.email, '') AS "studentEmail",
+                   i.title AS "internshipTitle",
+                   t."projectId", ip.title AS "projectTitle"
+            FROM submissions s
+            LEFT JOIN tasks t ON t.id::text = s."taskId"
+            LEFT JOIN internships i ON i.id::text = t."internshipId"::text
+            LEFT JOIN internship_projects ip ON ip.id = t."projectId"
+            LEFT JOIN users u ON u.id::text = s."studentId"
+            WHERE (${status}::text IS NULL OR s.status = ${status})
+              AND (${studentId}::text IS NULL OR s."studentId" = ${studentId})
+            ORDER BY s."submittedAt" DESC, s.created_at DESC
+        `;
 
         const submissions = (rows || []).map(formatSubmission);
 

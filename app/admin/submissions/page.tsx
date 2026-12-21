@@ -17,6 +17,8 @@ interface Submission {
     taskTitle: string;
     internship: string;
     internshipTitle?: string;
+    /** Project team the task belongs to; null = task for everyone. */
+    projectTitle: string | null;
     submittedDate: string;
     submittedAt?: string;
     status: 'pending' | 'approved' | 'rejected';
@@ -35,6 +37,8 @@ export default function AdminSubmissionsPage() {
     const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
     const [studentFilter, setStudentFilter] = useState<string>('all');
     const [internshipFilter, setInternshipFilter] = useState<string>('all');
+    // 'all' | 'everyone' (non-team tasks) | a project title
+    const [teamFilter, setTeamFilter] = useState<string>('all');
     const [showFilters, setShowFilters] = useState(false);
     const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
     const [reviewGrade, setReviewGrade] = useState('');
@@ -61,6 +65,7 @@ export default function AdminSubmissionsPage() {
                 taskId: s.taskId,
                 taskTitle: s.taskTitle || 'Unknown Task',
                 internship: s.internshipTitle || s.internship || 'Unknown Internship',
+                projectTitle: s.projectTitle || null,
                 submittedDate: s.submittedAt || s.submittedDate || s.created_at,
                 status: s.status || 'pending',
                 repositoryUrl: s.githubLink || s.url || s.repositoryUrl || '',
@@ -79,6 +84,7 @@ export default function AdminSubmissionsPage() {
     // Get unique students and internships
     const uniqueStudents = Array.from(new Set(submissions.map(s => s.studentName))).sort();
     const uniqueInternships = Array.from(new Set(submissions.map(s => s.internship))).sort();
+    const uniqueTeams = Array.from(new Set(submissions.map(s => s.projectTitle).filter(Boolean))).sort() as string[];
 
     const filteredSubmissions = submissions.filter(submission => {
         const matchesSearch = submission.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -86,7 +92,9 @@ export default function AdminSubmissionsPage() {
         const matchesStatus = statusFilter === 'all' || submission.status === statusFilter;
         const matchesStudent = studentFilter === 'all' || submission.studentName === studentFilter;
         const matchesInternship = internshipFilter === 'all' || submission.internship === internshipFilter;
-        return matchesSearch && matchesStatus && matchesStudent && matchesInternship;
+        const matchesTeam = teamFilter === 'all'
+            || (teamFilter === 'everyone' ? !submission.projectTitle : submission.projectTitle === teamFilter);
+        return matchesSearch && matchesStatus && matchesStudent && matchesInternship && matchesTeam;
     });
 
     const stats = {
@@ -330,7 +338,7 @@ export default function AdminSubmissionsPage() {
                             <CardDescription>Filter submissions by student or internship</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid md:grid-cols-2 gap-4">
+                            <div className="grid md:grid-cols-3 gap-4">
                                 {/* Student Filter */}
                                 <div>
                                     <label className="block text-sm font-medium mb-2">Filter by Student</label>
@@ -364,10 +372,28 @@ export default function AdminSubmissionsPage() {
                                         ))}
                                     </select>
                                 </div>
+
+                                {/* Team Filter */}
+                                <div>
+                                    <label className="block text-sm font-medium mb-2">Filter by Team</label>
+                                    <select
+                                        value={teamFilter}
+                                        onChange={(e) => setTeamFilter(e.target.value)}
+                                        className="w-full px-4 py-3 bg-[#141414] border border-white/10 rounded-lg text-white focus:outline-none focus:border-brand-500 [&>option]:bg-[#141414] [&>option]:text-white"
+                                    >
+                                        <option value="all">All tasks</option>
+                                        <option value="everyone">Tasks for everyone (no team)</option>
+                                        {uniqueTeams.map((team) => (
+                                            <option key={team} value={team}>
+                                                Team: {team} ({submissions.filter(s => s.projectTitle === team).length})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             </div>
 
                             {/* Active Filters Display */}
-                            {(studentFilter !== 'all' || internshipFilter !== 'all') && (
+                            {(studentFilter !== 'all' || internshipFilter !== 'all' || teamFilter !== 'all') && (
                                 <div className="mt-4 flex flex-wrap gap-2">
                                     {studentFilter !== 'all' && (
                                         <div className="flex items-center gap-2 px-3 py-2 bg-brand-500/20 rounded-lg text-sm">
@@ -376,6 +402,14 @@ export default function AdminSubmissionsPage() {
                                                 onClick={() => setStudentFilter('all')}
                                                 className="text-gray-400 hover:text-white"
                                             >
+                                                <X size={14} />
+                                            </button>
+                                        </div>
+                                    )}
+                                    {teamFilter !== 'all' && (
+                                        <div className="flex items-center gap-2 px-3 py-2 bg-sky-500/20 rounded-lg text-sm">
+                                            <span>Team: <strong>{teamFilter === 'everyone' ? 'Everyone (no team)' : teamFilter}</strong></span>
+                                            <button onClick={() => setTeamFilter('all')} className="text-gray-400 hover:text-white">
                                                 <X size={14} />
                                             </button>
                                         </div>
@@ -464,6 +498,11 @@ export default function AdminSubmissionsPage() {
                                                 <Badge variant="default" className="text-xs">
                                                     {submission.internship}
                                                 </Badge>
+                                                {submission.projectTitle && (
+                                                    <span className="rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-300 ring-1 ring-sky-500/25">
+                                                        Team task · {submission.projectTitle}
+                                                    </span>
+                                                )}
                                             </div>
                                             <h3 className="text-xl font-bold mb-1">{submission.taskTitle}</h3>
                                             <div className="text-sm text-gray-400">
@@ -552,7 +591,12 @@ export default function AdminSubmissionsPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <CardTitle>Review Submission</CardTitle>
-                                        <CardDescription>{selectedSubmission.taskTitle}</CardDescription>
+                                        <CardDescription>
+                                            {selectedSubmission.taskTitle}
+                                            {selectedSubmission.projectTitle && (
+                                                <span className="ml-2 text-sky-300">· Team: {selectedSubmission.projectTitle}</span>
+                                            )}
+                                        </CardDescription>
                                     </div>
                                     <button onClick={() => setSelectedSubmission(null)} className="text-gray-400 hover:text-white p-2 hover:bg-white/10 rounded-lg transition-colors">
                                         <X size={20} />
