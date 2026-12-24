@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { adminService } from '@/lib/services';
 import StudentFormModal from '@/components/admin/StudentFormModal';
+import StudentInternships from '@/components/admin/StudentInternships';
 
 interface Student {
     id: string;
@@ -459,20 +460,12 @@ export default function AdminStudentsPage() {
                                     </div>
                                 </div>
 
-                                <div>
-                                    <div className="text-sm text-gray-400 mb-2">Enrolled Internships</div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {selectedStudent.enrolledInternships?.length ? (
-                                            selectedStudent.enrolledInternships.map((internship, idx) => (
-                                                <Badge key={idx} variant="default">
-                                                    {internship}
-                                                </Badge>
-                                            ))
-                                        ) : (
-                                            <span className="text-gray-500">No internships enrolled</span>
-                                        )}
-                                    </div>
-                                </div>
+                                <StudentInternships
+                                    key={getStudentId(selectedStudent)}
+                                    studentId={getStudentId(selectedStudent)}
+                                    studentName={selectedStudent.name}
+                                    onChanged={() => { fetchStudents(); fetchStats(); }}
+                                />
 
                                 <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-white/10">
                                     <div className="text-center">

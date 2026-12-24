@@ -134,6 +134,10 @@ export const adminService = {
     deleteStudent: (id: string) => api.delete(`/admin/students/${id}`),
     createStudent: (data: any) => api.post('/admin/students', data),
     updateStudent: (id: string, data: any) => api.put(`/admin/students/${id}`, data),
+    addStudentToInternship: (id: string, internshipId: string) =>
+        api.post(`/admin/students/${id}/internships`, { internshipId }),
+    removeStudentFromInternship: (id: string, enrollmentId: string, deleteSubmissions: boolean) =>
+        api.delete(`/admin/students/${id}/internships/${enrollmentId}`, { params: deleteSubmissions ? { deleteSubmissions: 1 } : {} }),
 
     // Submissions
     getSubmissions: (filters?: { status?: string; studentId?: string }) =>
