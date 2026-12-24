@@ -19,6 +19,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
 import api from '@/lib/api';
+import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
 
 interface Task {
     id: string;
@@ -56,6 +57,9 @@ export default function CourseDetailPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
     const [selectedTask, setSelectedTask] = useState<any>(null);
+    const [toast, setToast] = useState('');
+    const clearToast = React.useCallback(() => setToast(''), []);
+    const closeSubmit = React.useCallback(() => setSelectedTask(null), []);
 
     useEffect(() => {
         const fetchCourse = async () => {
@@ -398,52 +402,13 @@ export default function CourseDetailPage() {
 
             {/* Task Submission Modal */}
             {selectedTask && (
-                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="max-w-2xl w-full"
-                    >
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Submit Task: {selectedTask.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2">GitHub Repository URL</label>
-                                        <input
-                                            type="url"
-                                            placeholder="https://github.com/username/repo"
-                                            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2">Additional Notes</label>
-                                        <textarea
-                                            rows={4}
-                                            placeholder="Describe your solution..."
-                                            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500 resize-none"
-                                        />
-                                    </div>
-                                    <div className="flex gap-3">
-                                        <Button variant="primary" className="flex-1">
-                                            Submit Task
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            className="flex-1"
-                                            onClick={() => setSelectedTask(null)}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                </div>
+                <TaskSubmitDialog
+                    task={{ id: String(selectedTask.id), title: selectedTask.title, points: selectedTask.points, status: 'not_started' }}
+                    onClose={closeSubmit}
+                    onSubmitted={(_id, message) => { setSelectedTask(null); setToast(message); }}
+                />
             )}
+            <SubmitToast message={toast} onDone={clearToast} />
         </div>
     );
 }

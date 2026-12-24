@@ -8,9 +8,7 @@ import {
     ArrowLeft,
     CheckCircle,
     Clock,
-    Upload,
     Calendar,
-    Target,
     Briefcase,
     Award,
     TrendingUp,
@@ -26,6 +24,8 @@ import {
     Plus
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
+import TaskCard, { statusFromSubmission } from '@/components/student/TaskCard';
+import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
 import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
 import Badge from '@/components/ui/Badge';
@@ -87,6 +87,14 @@ export default function StudentInternshipDetailPage() {
     const [internship, setInternship] = useState<InternshipDetail | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedTask, setSelectedTask] = useState<any>(null);
+    const [toast, setToast] = useState('');
+    const clearToast = React.useCallback(() => setToast(''), []);
+    const closeSubmit = React.useCallback(() => setSelectedTask(null), []);
+    const markTaskStatus = (taskId: string, status: string) =>
+        setInternship((prev: any) => prev && ({
+            ...prev,
+            tasks: prev.tasks.map((t: any) => (t.id === taskId ? { ...t, status, feedback: status === 'pending' ? '' : t.feedback } : t)),
+        }));
     const [completionStatus, setCompletionStatus] = useState<CompletionStatus | null>(null);
     const [isRequestingCompletion, setIsRequestingCompletion] = useState(false);
     const [showCompletionModal, setShowCompletionModal] = useState(false);
@@ -129,7 +137,8 @@ export default function StudentInternshipDetailPage() {
                             points: t.points || 0,
                             difficulty: t.difficulty || 'Medium',
                             dueDate: t.dueDate || t.deadline || new Date().toISOString(),
-                            status: t.completed ? 'completed' : (t.submitted ? 'pending' : 'not_started'),
+                            status: statusFromSubmission(t.submissionStatus),
+                            feedback: t.feedback || '',
                             dayNumber: t.dayNumber,
                             projectTitle: t.projectTitle || null,
                         }))
@@ -300,25 +309,9 @@ export default function StudentInternshipDetailPage() {
         );
     }
 
-    const getDifficultyColor = (difficulty: string) => {
-        switch (difficulty) {
-            case 'Easy': return 'bg-green-500/20 text-green-400';
-            case 'Medium': return 'bg-yellow-500/20 text-yellow-400';
-            case 'Hard': return 'bg-red-500/20 text-red-400';
-            default: return 'bg-gray-500/20 text-gray-400';
-        }
-    };
-
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'completed': 
-            case 'approved': return 'bg-green-500/20 text-green-400';
-            case 'pending': return 'bg-yellow-500/20 text-yellow-400';
-            default: return 'bg-gray-500/20 text-gray-400';
-        }
-    };
-
-    const pendingTasks = internship.tasks.filter((t: any) => t.status === 'pending' || t.status === 'not_started');
+    // To do = not submitted yet or sent back for changes; under review = waiting for the admin.
+    const pendingTasks = internship.tasks.filter((t: any) => t.status === 'not_started' || t.status === 'rejected');
+    const reviewTasks = internship.tasks.filter((t: any) => t.status === 'pending');
     const completedTasks = internship.tasks.filter((t: any) => t.status === 'completed' || t.status === 'approved');
 
     return (
@@ -400,65 +393,33 @@ export default function StudentInternshipDetailPage() {
                     <div className="lg:col-span-2 space-y-6">
                         <MyProjects internshipId={internshipId} />
 
-                        {/* Pending Tasks */}
+                        {/* To do */}
                         <div>
-                            <h2 className="text-2xl font-bold mb-4">Pending Tasks ({pendingTasks.length})</h2>
-                            <div className="space-y-4">
-                                {pendingTasks.map((task: any, index: number) => (
-                                    <motion.div
-                                        key={task.id}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: index * 0.1 }}
-                                    >
-                                        <Card hover3d glow>
-                                            <CardHeader>
-                                                <div className="flex items-start justify-between mb-3">
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                        <Clock size={20} className="text-yellow-400" />
-                                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(task.status)}`}>
-                                                            Pending
-                                                        </span>
-                                                    </div>
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getDifficultyColor(task.difficulty)}`}>
-                                                        {task.difficulty}
-                                                    </span>
-                                                </div>
-                                                {task.projectTitle && (
-                                                    <span className="mb-1 inline-flex w-fit items-center rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
-                                                        Team task · {task.projectTitle}
-                                                    </span>
-                                                )}
-                                                <CardTitle>{task.title}</CardTitle>
-                                                <CardDescription>{task.description}</CardDescription>
-                                            </CardHeader>
-                                            <CardContent>
-                                                <div className="space-y-3">
-                                                    <div className="flex items-center justify-between text-sm">
-                                                        <div className="flex items-center gap-2 text-gray-400">
-                                                            <Calendar size={16} />
-                                                            <span>Due: {new Date(task.dueDate).toLocaleDateString()}</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-2 text-brand-400 font-semibold">
-                                                            <Target size={16} />
-                                                            {task.points} points
-                                                        </div>
-                                                    </div>
-                                                    <Button
-                                                        variant="primary"
-                                                        className="w-full"
-                                                        onClick={() => setSelectedTask(task)}
-                                                    >
-                                                        <Upload size={16} className="mr-2" />
-                                                        Submit Task
-                                                    </Button>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                    </motion.div>
-                                ))}
-                            </div>
+                            <h2 className="text-2xl font-bold mb-4">To Do ({pendingTasks.length})</h2>
+                            {pendingTasks.length === 0 ? (
+                                <p className="rounded-xl border border-white/10 bg-[#141414] px-4 py-6 text-center text-gray-300">
+                                    Nothing to submit right now. 🎉
+                                </p>
+                            ) : (
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {pendingTasks.map((task: any) => (
+                                        <TaskCard key={task.id} task={{ ...task, sourceName: undefined }} onSubmit={() => setSelectedTask(task)} />
+                                    ))}
+                                </div>
+                            )}
                         </div>
+
+                        {/* Under review */}
+                        {reviewTasks.length > 0 && (
+                            <div>
+                                <h2 className="text-2xl font-bold mb-4">Under Review ({reviewTasks.length})</h2>
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {reviewTasks.map((task: any) => (
+                                        <TaskCard key={task.id} task={{ ...task, sourceName: undefined }} onSubmit={() => setSelectedTask(task)} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Completed Tasks */}
                         {completedTasks.length > 0 && (
@@ -640,8 +601,12 @@ export default function StudentInternshipDetailPage() {
                                     <span className="font-bold text-green-400">{internship.tasksCompleted}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-400">Pending</span>
+                                    <span className="text-gray-400">To do</span>
                                     <span className="font-bold text-yellow-400">{pendingTasks.length}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-400">Under review</span>
+                                    <span className="font-bold text-sky-300">{reviewTasks.length}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-gray-400">Total Points</span>
@@ -1036,55 +1001,16 @@ export default function StudentInternshipDetailPage() {
                 </div>
             )}
 
-            {/* Task Submission Modal */}
+            {/* Task submission */}
             {selectedTask && (
-                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="max-w-2xl w-full"
-                    >
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Submit Task: {selectedTask.title}</CardTitle>
-                                <CardDescription>Upload your solution or provide a link</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2">GitHub Repository URL</label>
-                                        <input
-                                            type="url"
-                                            placeholder="https://github.com/username/repo"
-                                            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2">Additional Notes</label>
-                                        <textarea
-                                            rows={4}
-                                            placeholder="Describe your solution..."
-                                            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500 resize-none"
-                                        />
-                                    </div>
-                                    <div className="flex gap-3">
-                                        <Button variant="primary" className="flex-1">
-                                            Submit Task
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            className="flex-1"
-                                            onClick={() => setSelectedTask(null)}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                </div>
+                <TaskSubmitDialog
+                    task={{ ...selectedTask, sourceName: internship?.title }}
+                    onClose={closeSubmit}
+                    onSubmitted={(id, message) => { markTaskStatus(id, 'pending'); setSelectedTask(null); setToast(message); }}
+                    onStatusKnown={(id, status) => markTaskStatus(id, status)}
+                />
             )}
+            <SubmitToast message={toast} onDone={clearToast} />
 
             {/* Withdrawal Request Modal */}
             {showWithdrawModal && (
