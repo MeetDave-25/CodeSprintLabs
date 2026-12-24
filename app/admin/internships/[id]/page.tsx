@@ -47,6 +47,7 @@ interface Internship {
     title: string;
     domain: string;
     duration: string;
+    location?: string;
     price: number;
     enrolled: number;
     isActive: boolean;
@@ -133,6 +134,7 @@ export default function AdminInternshipDetailPage() {
                         title: data.title,
                         domain: data.domain,
                         duration: data.duration,
+                        location: data.location || '',
                         price: data.price || 0,
                         description: data.description,
                         difficulty: data.difficulty || 'Beginner',
@@ -253,6 +255,7 @@ export default function AdminInternshipDetailPage() {
         try {
             const updatedData = {
                 ...formData,
+                location: formData.location?.trim() || 'Remote',
                 startDate: formData.startDate ? formData.startDate : null,
                 endDate: formData.endDate ? formData.endDate : null,
                 applicationDeadline: formData.applicationDeadline ? formData.applicationDeadline : null,
@@ -461,10 +464,14 @@ export default function AdminInternshipDetailPage() {
                                         title: internship.title,
                                         domain: internship.domain,
                                         duration: internship.duration,
+                                        location: internship.location || '',
                                         price: internship.price,
                                         description: internship.description,
                                         difficulty: internship.difficulty,
                                         maxStudents: internship.maxStudents,
+                                        startDate: toDayInput(internship.startDate),
+                                        endDate: toDayInput(internship.endDate),
+                                        applicationDeadline: toDayInput(internship.applicationDeadline),
                                     });
                                     setTasks(internship.tasks || []);
                                     setRequirements(internship.requirements || []);
@@ -585,6 +592,12 @@ export default function AdminInternshipDetailPage() {
                                             label="Domain"
                                             value={formData.domain}
                                             onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
+                                        />
+                                        <Input
+                                            label="Location"
+                                            value={formData.location || ''}
+                                            onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                                            placeholder="e.g., Remote or Ahmedabad, Gujarat"
                                         />
                                         <div className="grid md:grid-cols-2 gap-4">
                                             <Input
@@ -1111,6 +1124,10 @@ export default function AdminInternshipDetailPage() {
                                 <div>
                                     <label className="text-sm text-gray-400">Duration</label>
                                     <div className="font-semibold">{internship.duration}</div>
+                                </div>
+                                <div>
+                                    <label className="text-sm text-gray-400">Location</label>
+                                    <div className="font-semibold break-words">{internship.location || 'Remote'}</div>
                                 </div>
                             </CardContent>
                         </Card>
