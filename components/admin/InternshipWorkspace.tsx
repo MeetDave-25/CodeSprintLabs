@@ -690,9 +690,9 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                         onClick={() => setFocusStudent(null)}
                     >
                         <motion.aside
-                            initial={{ x: 40, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: 40, opacity: 0 }}
+                            initial={{ y: 20, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: 20, opacity: 0 }}
                             transition={{ type: 'spring', damping: 28, stiffness: 260 }}
                             className="h-full w-full max-w-md overflow-y-auto bg-[#111] p-6 ring-1 ring-white/10"
                             data-lenis-prevent
@@ -866,8 +866,8 @@ function ProgressView({
             ) : students.length === 0 ? (
                 <p className="py-6 text-center text-sm text-gray-400">No students on this project yet.</p>
             ) : (
-                <div className="overflow-x-auto rounded-xl ring-1 ring-white/10">
-                    <table className="w-full border-collapse text-sm">
+                <div className="overflow-x-auto rounded-xl md:ring-1 md:ring-white/10">
+                    <table className="table-cards matrix-cards w-full border-collapse text-sm">
                         <thead>
                             <tr className="bg-white/[0.03] text-left text-xs text-gray-400">
                                 <th className="sticky left-0 z-10 min-w-[220px] bg-[#151515] px-4 py-3 font-medium">Student</th>
@@ -899,8 +899,8 @@ function ProgressView({
                                                 </span>
                                             </button>
                                         </td>
-                                        <td className="px-3 py-2.5"><TimelineCell t={s.timeline} /></td>
-                                        <td className="px-3 py-2.5">
+                                        <td data-label="Timeline" className="px-3 py-2.5"><TimelineCell t={s.timeline} /></td>
+                                        <td data-label="Done" className="px-3 py-2.5">
                                             <div className="flex items-center gap-2">
                                                 <div className="h-1.5 w-14 overflow-hidden rounded-full bg-white/10">
                                                     <div className="h-full rounded-full bg-brand-400" style={{ width: `${pct}%` }} />
@@ -911,7 +911,7 @@ function ProgressView({
                                         {s.progress.map((c, i) => {
                                             const m = cellMeta(c.status);
                                             return (
-                                                <td key={c.taskId} className="px-1.5 py-2.5 text-center">
+                                                <td key={c.taskId} data-label={`T${String(i + 1).padStart(2, '0')}`} className="matrix-task px-1.5 py-2.5 text-center">
                                                     <button
                                                         onClick={() => onFocus(s.userId)}
                                                         title={`${tasks[i]?.title} — ${m.label}${c.submittedAt ? ` (${fmtDate(c.submittedAt)})` : ''}`}

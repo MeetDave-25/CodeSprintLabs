@@ -16,6 +16,7 @@ const DEFAULTS = {
     enableEmailAlerts: true,
     maintenanceMode: false,
     allowRegistration: true,
+    christmasTheme: true,
 };
 
 type Settings = typeof DEFAULTS;
@@ -30,6 +31,7 @@ const KEYS: Record<keyof Settings, string> = {
     enableEmailAlerts: 'enable_email_alerts',
     maintenanceMode: 'maintenance_mode',
     allowRegistration: 'allow_registration',
+    christmasTheme: 'christmas_theme',
 };
 
 async function readSettings(): Promise<Settings> {

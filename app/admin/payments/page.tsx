@@ -166,7 +166,7 @@ export default function AdminPaymentsPage() {
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[640px]">
+                            <table className="table-cards w-full min-w-[640px]">
                                 <thead>
                                     <tr className="border-b border-white/10">
                                         <th className="text-left py-3 px-4 text-sm font-semibold text-gray-400">Student</th>
@@ -193,16 +193,16 @@ export default function AdminPaymentsPage() {
                                                     <div className="text-sm text-gray-400">{payment.email || ''}</div>
                                                 </div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Course" className="py-4 px-4">
                                                 <div className="text-sm">{getCourseName(payment)}</div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Amount" className="py-4 px-4">
                                                 <div className="font-semibold text-green-400">₹{payment.amount.toLocaleString()}</div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Method" className="py-4 px-4">
                                                 <div className="text-sm">{getPaymentMethod(payment)}</div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Date" className="py-4 px-4">
                                                 <div className="text-sm">
                                                     {getPaymentDate(payment) 
                                                         ? new Date(getPaymentDate(payment)!).toLocaleDateString() 
@@ -210,7 +210,7 @@ export default function AdminPaymentsPage() {
                                                 </div>
                                                 <div className="text-xs text-gray-400">{payment.transactionId || ''}</div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Status" className="py-4 px-4">
                                                 <Badge variant={
                                                     payment.status === 'completed' ? 'success' :
                                                         payment.status === 'pending' ? 'warning' : 'default'

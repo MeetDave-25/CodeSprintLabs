@@ -6,6 +6,7 @@ import { Settings as SettingsIcon, Save, Bell, Mail, Lock, Globe, Palette, Datab
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import { announceChristmas } from '@/components/christmas/Christmas';
 import { adminService } from '@/lib/services';
 
 interface AdminProfile {
@@ -24,6 +25,7 @@ interface PlatformSettings {
     enableEmailAlerts: boolean;
     maintenanceMode: boolean;
     allowRegistration: boolean;
+    christmasTheme: boolean;
 }
 
 export default function AdminSettingsPage() {
@@ -44,6 +46,7 @@ export default function AdminSettingsPage() {
         enableEmailAlerts: true,
         maintenanceMode: false,
         allowRegistration: true,
+        christmasTheme: true,
     });
 
     // Password change state
@@ -117,6 +120,21 @@ export default function AdminSettingsPage() {
         }
     };
 
+    /** Saved at once: no need to press Save. */
+    const toggleChristmas = async () => {
+        const on = !settings.christmasTheme;
+        setIsSaving(true);
+        try {
+            await adminService.updatePlatformSettings({ christmasTheme: on });
+            setSettings((s) => ({ ...s, christmasTheme: on }));
+            announceChristmas(on);
+        } catch (error: any) {
+            alert(error.response?.data?.message || 'Failed to change the Christmas theme');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError('');
@@ -163,6 +181,26 @@ export default function AdminSettingsPage() {
                 <h1 className="text-2xl sm:text-4xl font-bold mb-2">Settings</h1>
                 <p className="text-gray-400">Configure platform settings and preferences</p>
             </div>
+
+            <Card>
+                <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <div className="font-semibold">🎄 Christmas theme</div>
+                        <p className="text-sm text-gray-400">Santa cap, lights and snow for everyone. {settings.christmasTheme ? 'It is on now.' : 'It is off now.'}</p>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings.christmasTheme}
+                        aria-label="Christmas theme"
+                        disabled={isSaving}
+                        onClick={toggleChristmas}
+                        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${settings.christmasTheme ? 'bg-green-600' : 'bg-gray-700'}`}
+                    >
+                        <span className={`inline-block h-6 w-6 rounded-full bg-white transition-transform ${settings.christmasTheme ? 'translate-x-7' : 'translate-x-1'}`} />
+                    </button>
+                </div>
+            </Card>
 
             <div className="grid lg:grid-cols-2 gap-6">
                 {/* Profile Settings */}

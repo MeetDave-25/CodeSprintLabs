@@ -15,7 +15,7 @@ import {
     Trophy,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
+import PortalShell, { type NavLink, type NavSection } from '@/components/layout/PortalShell';
 import type { CommandItem } from '@/components/ui/CommandPalette';
 
 const sections: NavSection[] = [
@@ -46,6 +46,14 @@ const sections: NavSection[] = [
     },
 ];
 
+/** Phone tab bar. */
+const tabs: NavLink[] = [
+    { href: '/student/dashboard', label: 'Home', icon: LayoutDashboard },
+    { href: '/student/tasks', label: 'Tasks', icon: BookOpen },
+    { href: '/student/my-internships', label: 'Internship', icon: Briefcase },
+    { href: '/student/hub', label: 'Team Hub', icon: MessagesSquare },
+];
+
 const extraCommands: CommandItem[] = [
     { label: 'Verify a certificate', href: '/verify-certificate', icon: ShieldCheck, group: 'Tools', keywords: 'check validate' },
 ];
@@ -57,7 +65,7 @@ export default function StudentLayout({
 }) {
     return (
         <ProtectedRoute requiredRole="student">
-            <PortalShell sections={sections} caption="Student portal" profileHref="/student/profile" extraCommands={extraCommands}>
+            <PortalShell sections={sections} caption="Student portal" profileHref="/student/profile" extraCommands={extraCommands} tabs={tabs}>
                 {children}
             </PortalShell>
         </ProtectedRoute>

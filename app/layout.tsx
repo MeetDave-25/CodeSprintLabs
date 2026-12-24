@@ -5,6 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import SmoothScroll from "@/components/SmoothScroll";
+import { ChristmasProvider } from '@/components/christmas/Christmas';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
 
 const inter = localFont({
@@ -74,6 +75,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    // App-like on phones: the page keeps one size (no pinch or double-tap zoom, no zoom on input focus).
+    minimumScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    viewportFit: 'cover',
     themeColor: '#0b0d0a',
     colorScheme: 'dark',
 };
@@ -113,7 +121,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 </noscript>
                 <SmoothScroll />
                 <AuthProvider>
-                    {children}
+                    <ChristmasProvider>{children}</ChristmasProvider>
                 </AuthProvider>
                 <InstallPrompt />
             </body>

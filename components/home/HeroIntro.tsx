@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import Mascot from '@/components/home/Mascot';
+import { SantaCap, useChristmas } from '@/components/christmas/Christmas';
 import { FloatApproved, FloatStreak } from '@/components/home/AppMock';
 
 /*
@@ -12,6 +13,7 @@ import { FloatApproved, FloatStreak } from '@/components/home/AppMock';
  */
 
 export default function HeroIntro({ activeInternships }: { activeInternships?: number }) {
+    const christmas = useChristmas();
     return (
         <div className="relative min-h-[calc(100svh-56px)] overflow-hidden bg-cream text-ink-950 flex items-center">
             {/* backdrop */}
@@ -20,9 +22,11 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
 
             {/* creature mascot — right side */}
             <div className="pointer-events-none absolute bottom-0 right-[-4%] z-20 aspect-[878/1067] h-[30%] sm:h-[44%] lg:right-[8%] lg:h-[70%]">
-                <Mascot src="/mascot/mascot-wave.webp" alt="CodeSprint mascot waving hello" width={878} height={1067} origin="50% 70%" strength={0.6} className="h-full w-full" />
+                <Mascot src="/mascot/mascot-wave.webp" alt="CodeSprint mascot waving hello" width={878} height={1067} origin="50% 70%" strength={0.6} className="h-full w-full">
+                    {christmas && <SantaCap className="absolute left-[23%] top-[-7%] w-[64%] rotate-[10deg] drop-shadow-lg" />}
+                </Mascot>
                 <div className="absolute -top-2 left-[-6%] hidden rounded-2xl rounded-bl-sm bg-ink-950 px-4 py-2.5 text-sm font-semibold text-white shadow-lg sm:block lg:left-[-20%] lg:top-[6%]">
-                    Hey! Ready to ship? <span className="text-brand-400">👋</span>
+                    {christmas ? 'Merry Christmas! 🎄' : <>Hey! Ready to ship? <span className="text-brand-400">👋</span></>}
                 </div>
             </div>
 
@@ -39,6 +43,7 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
             {/* hero copy */}
             <div className="relative z-30 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8">
                 <div className="max-w-[600px]">
+                    {christmas && <p className="mb-3 text-sm font-semibold text-[#b3141f]">🎄 Merry Christmas from CodeSprint Labs</p>}
                     <Link href="/services" className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/70 py-1.5 pl-1.5 pr-4 text-[13px] backdrop-blur transition-colors hover:bg-white">
                         <span className="rounded-full bg-brand-400 px-2.5 py-0.5 text-xs font-semibold">IT studio</span>
                         Websites · SaaS · AI · Apps

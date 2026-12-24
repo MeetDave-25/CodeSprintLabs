@@ -125,7 +125,7 @@ export default function TasksPage() {
         <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-4xl font-bold mb-2">Daily Tasks</h1>
+                <h1 className="text-2xl sm:text-4xl font-bold mb-2">Daily Tasks</h1>
                 <p className="text-gray-400">Complete tasks from your enrolled internships and courses</p>
             </div>
 

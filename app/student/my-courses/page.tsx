@@ -82,7 +82,7 @@ export default function MyCoursesPage() {
         <div className="p-6 space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-4xl font-bold mb-2">My Courses</h1>
+                <h1 className="text-2xl sm:text-4xl font-bold mb-2">My Courses</h1>
                 <p className="text-gray-400">Track your learning progress and access course materials</p>
             </div>
 

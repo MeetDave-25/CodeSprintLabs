@@ -33,6 +33,8 @@ interface MascotProps {
     origin?: string;
     priority?: boolean;
     rig?: EyeRig;
+    /** Worn by the mascot: moves with it. */
+    children?: React.ReactNode;
 }
 
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
@@ -63,7 +65,7 @@ function Eye({ eye, W, H, ex, ey }: { eye: EyeRig['eyes'][number]; W: number; H:
     );
 }
 
-export default function Mascot({ src, alt, width, height, className, strength = 1, origin = '50% 80%', priority, rig }: MascotProps) {
+export default function Mascot({ src, alt, width, height, className, strength = 1, origin = '50% 80%', priority, rig, children }: MascotProps) {
     const ref = useRef<HTMLDivElement>(null);
     const mx = useMotionValue(0);
     const my = useMotionValue(0);
@@ -146,6 +148,7 @@ export default function Mascot({ src, alt, width, height, className, strength = 
                     )}
                     {/* moving rim light */}
                     <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ background: glow, ...maskStyle(src) }} />
+                    {children}
                 </motion.div>
             </div>
         </div>

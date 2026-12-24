@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { LogoCap } from '@/components/christmas/Christmas';
 import { cn } from '@/lib/utils';
 
 interface LogoMarkProps {
@@ -25,6 +26,7 @@ export const LogoMark: React.FC<LogoMarkProps> = ({ className, size = 32 }) => (
             <path d="M13 12h5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
             <path d="M13 16h3" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
         </svg>
+        <LogoCap />
     </span>
 );
 

@@ -267,8 +267,8 @@ export default function CourseDetailPage() {
 
                     <div className="grid lg:grid-cols-2 gap-12 items-center">
                         <motion.div
-                            initial={{ opacity: 0, x: -30 }}
-                            animate={{ opacity: 1, x: 0 }}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
                         >
                             <Badge variant="info" className="mb-4">{course.category}</Badge>
                             <h1 className="text-4xl md:text-5xl font-bold mb-6">{course.title}</h1>

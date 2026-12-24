@@ -115,7 +115,7 @@ export default function InstallPrompt() {
         <div
             role="dialog"
             aria-label="Install the CodeSprint Labs app"
-            className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-md rounded-2xl border border-white/10 bg-[#121412] p-4 shadow-2xl sm:bottom-5 sm:right-5 sm:left-auto sm:mx-0"
+            className="fixed inset-x-3 bottom-[calc(var(--tabbar)+0.75rem)] z-[90] mx-auto max-w-md rounded-2xl border border-white/10 bg-[#121412] p-4 shadow-2xl lg:bottom-5 sm:right-5 sm:left-auto sm:mx-0"
             style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
             <button onClick={close} className="absolute right-2 top-2 rounded p-1.5 text-gray-500 hover:text-white" aria-label="Not now">

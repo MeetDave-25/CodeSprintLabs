@@ -15,6 +15,7 @@ import {
     X,
     type LucideIcon,
 } from 'lucide-react';
+import { FairyLights } from '@/components/christmas/Christmas';
 import { cn, getInitials } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import Logo from '@/components/ui/Logo';
@@ -39,6 +40,8 @@ interface PortalShellProps {
     /** Extra entries that appear only in the command palette. */
     extraCommands?: CommandItem[];
     profileHref: string;
+    /** The 4 most used pages, shown as a tab bar on phones. "More" opens the full menu. */
+    tabs: NavLink[];
     children: React.ReactNode;
 }
 
@@ -47,7 +50,7 @@ const COLLAPSE_KEY = 'csl.sidebar.collapsed';
 const isActivePath = (pathname: string, href: string) =>
     pathname === href || pathname.startsWith(href + '/');
 
-export default function PortalShell({ sections, caption, extraCommands = [], profileHref, children }: PortalShellProps) {
+export default function PortalShell({ sections, caption, extraCommands = [], profileHref, tabs, children }: PortalShellProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { user, logout } = useAuth();
@@ -139,7 +142,7 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
                                         onClick={onNavigate}
                                         aria-current={active ? 'page' : undefined}
                                         className={cn(
-                                            'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors',
+                                            'group relative flex h-11 items-center lg:h-9 gap-3 rounded-lg px-3 text-sm transition-colors',
                                             compact && 'justify-center px-0',
                                             active
                                                 ? 'bg-white/[0.07] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]'
@@ -199,7 +202,7 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
     );
 
     return (
-        <div className="flex min-h-screen bg-ink-950">
+        <div className="flex min-h-dvh bg-ink-950">
             {/* Desktop sidebar */}
             <aside
                 className={cn(
@@ -257,13 +260,13 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
                             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                            className="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-white/[0.06] bg-ink-900 lg:hidden"
+                            className="fixed inset-y-0 left-0 z-50 flex w-[min(300px,86vw)] flex-col border-r border-white/[0.06] bg-ink-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] lg:hidden"
                         >
                             <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-4">
                                 <Logo caption={caption} size={30} />
                                 <button
                                     onClick={() => setMobileOpen(false)}
-                                    className="rounded-lg p-2 text-gray-400 hover:bg-white/[0.06] hover:text-white"
+                                    className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-white"
                                     aria-label="Close menu"
                                 >
                                     <X size={18} />
@@ -278,10 +281,11 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
 
             {/* Main column */}
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/[0.06] bg-ink-950/75 px-4 backdrop-blur-xl sm:px-6">
+                <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-ink-950/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                  <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-16">
                     <button
                         onClick={() => setMobileOpen(true)}
-                        className="-ml-1 rounded-lg p-2 text-gray-400 hover:bg-white/[0.06] hover:text-white lg:hidden"
+                        className="-ml-2 hidden h-11 w-11 items-center justify-center rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-white sm:flex lg:hidden"
                         aria-label="Open menu"
                     >
                         <Menu size={20} />
@@ -314,7 +318,7 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
 
                     <button
                         onClick={() => setPaletteOpen(true)}
-                        className="rounded-lg p-2 text-gray-400 hover:bg-white/[0.06] hover:text-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-white lg:h-9 lg:w-9"
                         aria-label="Search"
                         title="Search (Ctrl K)"
                     >
@@ -371,12 +375,43 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
                             )}
                         </AnimatePresence>
                     </div>
+                  </div>
+                  <FairyLights />
                 </header>
 
-                <main className="flex-1 min-w-0">
+                <main className="portal min-w-0 flex-1 pb-[var(--tabbar)]">
                     {children}
                 </main>
             </div>
+
+            {/* Phone tab bar */}
+            <nav className="portal-tabs fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Tabs">
+                <div className="mx-auto grid h-[3.75rem] max-w-lg grid-cols-5">
+                    {tabs.map((tab) => {
+                        const active = current?.link.href === tab.href;
+                        return (
+                            <Link
+                                key={tab.href}
+                                href={tab.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn('flex min-w-0 flex-col items-center justify-center gap-1 text-[11px]', active ? 'font-semibold text-brand-300' : 'text-gray-400')}
+                            >
+                                <tab.icon size={21} strokeWidth={active ? 2.3 : 1.8} />
+                                <span className="max-w-full truncate px-0.5">{tab.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        onClick={() => setMobileOpen(true)}
+                        aria-label="More pages"
+                        aria-expanded={mobileOpen}
+                        className={cn('flex flex-col items-center justify-center gap-1 text-[11px]', current && !tabs.some((t) => t.href === current.link.href) ? 'font-semibold text-brand-300' : 'text-gray-400')}
+                    >
+                        <Menu size={21} strokeWidth={1.8} />
+                        More
+                    </button>
+                </div>
+            </nav>
 
             <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={commands} />
         </div>

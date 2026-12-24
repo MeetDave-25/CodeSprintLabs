@@ -338,7 +338,7 @@ export default function StudentInternshipDetailPage() {
                             <Briefcase size={24} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-4xl font-bold">{internship.title}</h1>
+                            <h1 className="text-2xl sm:text-4xl font-bold">{internship.title}</h1>
                             <p className="text-gray-400">{internship.description}</p>
                         </div>
                     </div>

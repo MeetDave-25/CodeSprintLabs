@@ -25,7 +25,7 @@ import {
     Trophy,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
+import PortalShell, { type NavLink, type NavSection } from '@/components/layout/PortalShell';
 import type { CommandItem } from '@/components/ui/CommandPalette';
 
 const sections: NavSection[] = [
@@ -76,6 +76,14 @@ const sections: NavSection[] = [
     },
 ];
 
+/** Phone tab bar. */
+const tabs: NavLink[] = [
+    { href: '/admin/dashboard', label: 'Home', icon: LayoutDashboard },
+    { href: '/admin/students', label: 'Students', icon: Users },
+    { href: '/admin/submissions', label: 'Reviews', icon: FileText },
+    { href: '/admin/enrollment-requests', label: 'Requests', icon: UserCheck },
+];
+
 const extraCommands: CommandItem[] = [
     { label: 'Verify a certificate', href: '/verify-certificate', icon: ShieldCheck, group: 'Tools', keywords: 'check validate' },
 ];
@@ -87,8 +95,8 @@ export default function AdminLayout({
 }) {
     return (
         <ProtectedRoute requiredRole="admin">
-            <PortalShell sections={sections} caption="Admin console" profileHref="/admin/settings" extraCommands={extraCommands}>
-                <div className="admin-portal">{children}</div>
+            <PortalShell sections={sections} caption="Admin console" profileHref="/admin/settings" extraCommands={extraCommands} tabs={tabs}>
+                {children}
             </PortalShell>
         </ProtectedRoute>
     );

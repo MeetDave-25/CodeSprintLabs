@@ -360,22 +360,113 @@
   }
 }
 
-/* ---------------- Admin panel on phones ---------------- */
-@media (max-width: 639px) {
-  /* Cards had padding twice (card + content), which left very little room for text. */
-  .admin-portal .surface.p-6 { padding: 1rem; }
-  .admin-portal .surface.p-6 > .p-6,
-  .admin-portal .surface.p-6 > .p-4 { padding: 0; }
+/* ==========================================================================
+   Phones first: one fixed size, never wider than the screen
+   ========================================================================== */
+html,
+body {
+  /* clip, not hidden: hidden would break sticky headers */
+  overflow-x: clip;
+  max-width: 100%;
+}
 
-  /* Long names, emails and links wrap instead of pushing the page sideways. */
-  .admin-portal :is(h1, h2, h3, h4, p, a) { overflow-wrap: anywhere; }
-
-  /* Grid columns may shrink to the screen instead of growing to fit long content. */
-  .admin-portal .grid > * { min-width: 0; }
-
-  /* Tall dialogs scroll inside the screen instead of being cut off. */
-  .admin-portal .fixed.inset-0.items-center > * { max-height: 90dvh; overflow-y: auto; }
+@media (pointer: coarse) {
+  /* iPhones ignore the viewport zoom lock; this stops pinch and double-tap zoom there too. */
+  html { touch-action: pan-x pan-y; }
 
   /* Below 16px, iPhones zoom the page when a field is tapped. */
-  .admin-portal :is(input, select, textarea) { font-size: 16px; }
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea { font-size: max(16px, 1em) !important; }
 }
+
+/* Height of the phone tab bar in the student and admin areas; things fixed to the bottom sit above it. */
+:root { --tabbar: 0px; }
+@media (max-width: 1023px) {
+  :root:has(.portal-tabs) { --tabbar: calc(3.75rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 767px) {
+  /* Grid columns shrink to the screen instead of growing to fit long content. */
+  .grid > * { min-width: 0; }
+
+  /* Tables become a list of cards. Each cell names itself with data-label. */
+  .table-cards { min-width: 0 !important; }
+  .table-cards,
+  .table-cards tbody { display: block; }
+  .table-cards thead { display: none; }
+  .table-cards tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.875rem;
+  }
+  .table-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    text-align: right;
+  }
+  .table-cards td > * { min-width: 0; overflow-wrap: anywhere; }
+  .table-cards td::before {
+    content: attr(data-label);
+    margin-right: auto;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    color: #9ca3af;
+  }
+  .table-cards td:not([data-label])::before { display: none; }
+  .table-cards td:not([data-label]) { justify-content: flex-start; text-align: left; }
+
+  /* Student x task matrix: one card per student, task marks wrap underneath. */
+  .matrix-cards tr { display: flex; flex-wrap: wrap; gap: 0 0.25rem; }
+  .matrix-cards td { flex: 0 0 100%; background: transparent !important; position: static; }
+  .matrix-cards td.matrix-task { flex: 0 0 auto; flex-direction: column; gap: 0.25rem; padding: 0.375rem 0.25rem; }
+  .matrix-cards td.matrix-task::before { font-size: 0.6875rem; }
+}
+
+/* ---------------- Student and admin areas on phones ---------------- */
+@media (max-width: 639px) {
+  /* Cards had padding twice (card + content), which left very little room for text. */
+  .portal .surface.p-6 { padding: 1rem; }
+  .portal .surface.p-6 > .p-6,
+  .portal .surface.p-6 > .p-4 { padding: 0; }
+
+  /* Long names, emails and links wrap instead of pushing the page sideways. */
+  .portal :is(h1, h2, h3, h4, p, a) { overflow-wrap: anywhere; }
+
+  /* Grid and flex children may shrink to the screen instead of growing to fit long content. */
+  .portal .grid > *,
+  .portal .flex > :is(div, p, h1, h2, h3, h4) { min-width: 0; }
+  .portal .rounded-full { max-width: 100%; }
+  /* Long badges wrap instead of running out of their card. */
+  .portal span.rounded-full { white-space: normal; }
+  .portal .flex > span:not([class]) { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Tall dialogs scroll inside the screen instead of being cut off. */
+  .portal .fixed.inset-0.items-center > * { max-height: 90dvh; overflow-y: auto; }
+}
+
+/* ---------------- Christmas look (switched in Admin > Settings) ---------------- */
+@keyframes snowfall {
+  from { transform: translate3d(0, -5vh, 0); }
+  50% { transform: translate3d(18px, 50vh, 0); }
+  to { transform: translate3d(-10px, 105vh, 0); }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  /* the faint blue ring keeps snow visible on the cream pages */
+  box-shadow: 0 0 0 1px rgba(120, 160, 210, 0.35), 0 0 6px rgba(140, 180, 230, 0.6);
+  animation: snowfall 15s linear infinite;
+}
+@keyframes fairy-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.fairy-bulb { animation: fairy-twinkle 1.8s ease-in-out infinite; }

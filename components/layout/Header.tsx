@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import NotificationDropdown from '@/components/ui/NotificationDropdown';
+import { FairyLights, LogoCap } from '@/components/christmas/Christmas';
 import { cn, getInitials } from '@/lib/utils';
 
 const navLinks = [
@@ -24,11 +25,12 @@ const navLinks = [
 export function Brand({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
     return (
         <Link href="/" className="flex items-center gap-2.5" aria-label="CodeSprint Labs home">
-            <span className={cn('flex h-8 w-8 items-center justify-center rounded-[9px]', tone === 'light' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}>
+            <span className={cn('relative flex h-8 w-8 items-center justify-center rounded-[9px]', tone === 'light' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
                     <path d="M9 7l-5 5 5 5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M13 8h7M13 12h5M13 16h3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
+                <LogoCap />
             </span>
             <span className={cn('text-[16px] font-bold tracking-[-0.01em]', tone === 'light' ? 'text-ink-950' : 'text-white')}>
                 CodeSprint Labs
@@ -84,7 +86,7 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
         <>
             <header
                 className={cn(
-                    'fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150',
+                    'fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150',
                     light ? 'border-black/10 bg-cream/95' : 'border-white/[0.08] bg-ink-950/75'
                 )}
             >
@@ -153,7 +155,7 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
                         )}
                         <button
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className={cn('rounded-lg p-2 lg:hidden', light ? 'text-ink-950' : 'text-gray-300')}
+                            className={cn('-mr-2 flex h-11 w-11 items-center justify-center rounded-lg lg:hidden', light ? 'text-ink-950' : 'text-gray-300')}
                             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                             aria-expanded={mobileMenuOpen}
                         >
@@ -169,7 +171,7 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden lg:hidden"
+                            className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain lg:hidden"
                         >
                             <div className="mx-auto max-w-[1200px] px-5 pb-6 pt-2">
                                 {navLinks.map((link) => (
@@ -195,8 +197,9 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
                         </motion.div>
                     )}
                 </AnimatePresence>
+                <FairyLights />
             </header>
-            <div className="h-14" aria-hidden />
+            <div className="h-[calc(3.5rem+env(safe-area-inset-top))]" aria-hidden />
         </>
     );
 };

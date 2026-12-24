@@ -63,7 +63,7 @@ export default function MyCertificatesPage() {
         <div className="space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">My Certificates</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold mb-2">My Certificates</h1>
                     <p className="text-gray-400">View and download your earned certificates</p>
                 </div>
                 <div className="hidden md:block w-32 h-32 opacity-50">

@@ -196,7 +196,7 @@ export default function StudentDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     className="mb-8"
                 >
-                    <h1 className="text-4xl font-bold mb-2">
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">
                         Welcome back, <span className="gradient-text">{studentData.name}</span>! 👋
                     </h1>
                     <p className="text-gray-400">Here's your learning progress overview</p>

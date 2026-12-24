@@ -215,7 +215,7 @@ export default function AdminCertificatesPage() {
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[640px]">
+                            <table className="table-cards w-full min-w-[640px]">
                                 <thead>
                                     <tr className="border-b border-white/10">
                                         <th className="text-left py-3 px-4 text-sm font-semibold text-gray-400">Student</th>
@@ -241,23 +241,23 @@ export default function AdminCertificatesPage() {
                                                     <div className="text-sm text-gray-400">{getStudentEmail(cert)}</div>
                                                 </div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Program" className="py-4 px-4">
                                                 <div className="text-sm">{getProgramName(cert)}</div>
                                                 {cert.type && (
                                                     <div className="text-xs text-gray-500 capitalize">{cert.type}</div>
                                                 )}
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Code" className="py-4 px-4">
                                                 <div className="font-mono text-sm text-brand-400">{getCertificateCode(cert)}</div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Issued" className="py-4 px-4">
                                                 <div className="text-sm">
                                                     {getIssueDate(cert)
                                                         ? new Date(getIssueDate(cert)!).toLocaleDateString()
                                                         : 'N/A'}
                                                 </div>
                                             </td>
-                                            <td className="py-4 px-4">
+                                            <td data-label="Status" className="py-4 px-4">
                                                 <Badge variant={getCertificateStatus(cert) === 'issued' ? 'success' : 'default'}>
                                                     {getCertificateStatus(cert) === 'issued' ? (
                                                         <><CheckCircle size={12} className="mr-1" /> Issued</>

@@ -142,7 +142,7 @@ export default function MyInternshipsPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">My Internships</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">My Internships</h1>
                     <p className="text-gray-400">View and manage your enrolled internships</p>
                 </div>
                 <Link href="/internships">

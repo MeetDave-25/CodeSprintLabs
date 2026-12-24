@@ -343,8 +343,8 @@ export default function StudentAnalyticsPage() {
                             {topStudents.map((student, i) => (
                                 <motion.div
                                     key={student.id}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: i * 0.04 }}
                                     className="flex items-center gap-4 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
                                     onClick={() => router.push(`/admin/students?highlight=${student.id}`)}

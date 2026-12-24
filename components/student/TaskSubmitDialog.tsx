@@ -202,7 +202,7 @@ export function SubmitToast({ message, onDone }: { message: string; onDone: () =
     return (
         <div
             role="status"
-            className="fixed bottom-6 left-1/2 z-[110] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-green-400/40 bg-[#0f1f14] px-4 py-3 text-sm font-medium text-green-200 shadow-2xl"
+            className="fixed bottom-[calc(var(--tabbar)+1rem)] left-1/2 w-max max-w-[calc(100vw-2rem)] z-[110] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-green-400/40 bg-[#0f1f14] px-4 py-3 text-sm font-medium text-green-200 shadow-2xl"
         >
             <CheckCircle size={18} className="text-green-400" />
             {message}
