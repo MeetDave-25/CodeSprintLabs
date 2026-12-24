@@ -24,7 +24,7 @@ import {
     Plus
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
-import TaskCard, { statusFromSubmission } from '@/components/student/TaskCard';
+import TaskCard, { marksFromSubmission, statusFromSubmission } from '@/components/student/TaskCard';
 import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
 import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
@@ -139,6 +139,7 @@ export default function StudentInternshipDetailPage() {
                             dueDate: t.dueDate || t.deadline || new Date().toISOString(),
                             status: statusFromSubmission(t.submissionStatus),
                             feedback: t.feedback || '',
+                            marks: marksFromSubmission(t),
                             dayNumber: t.dayNumber,
                             projectTitle: t.projectTitle || null,
                         }))
@@ -425,22 +426,9 @@ export default function StudentInternshipDetailPage() {
                         {completedTasks.length > 0 && (
                             <div>
                                 <h2 className="text-2xl font-bold mb-4">Completed Tasks ({completedTasks.length})</h2>
-                                <div className="space-y-3">
+                                <div className="grid gap-4 md:grid-cols-2">
                                     {completedTasks.map((task: any) => (
-                                        <Card key={task.id} className="bg-green-500/5 border-green-500/20">
-                                            <CardContent className="p-4">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-3">
-                                                        <CheckCircle size={20} className="text-green-400" />
-                                                        <div>
-                                                            <div className="font-semibold">{task.title}</div>
-                                                            <div className="text-sm text-gray-400">{task.points} points earned</div>
-                                                        </div>
-                                                    </div>
-                                                    <Badge variant="success">Completed</Badge>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
+                                        <TaskCard key={task.id} task={{ ...task, sourceName: undefined }} onSubmit={() => setSelectedTask(task)} />
                                     ))}
                                 </div>
                             </div>
@@ -611,7 +599,7 @@ export default function StudentInternshipDetailPage() {
                                 <div className="flex justify-between">
                                     <span className="text-gray-400">Total Points</span>
                                     <span className="font-bold gradient-text">
-                                        {completedTasks.reduce((sum: number, t: any) => sum + t.points, 0)}
+                                        {completedTasks.reduce((sum: number, t: any) => sum + (t.marks ?? 0), 0)}
                                     </span>
                                 </div>
                             </CardContent>
@@ -851,7 +839,7 @@ export default function StudentInternshipDetailPage() {
                                     <div className="flex justify-between">
                                         <span className="text-gray-400">Total Points</span>
                                         <span className="font-semibold gradient-text">
-                                            {completedTasks.reduce((sum: number, t: any) => sum + t.points, 0)}
+                                            {completedTasks.reduce((sum: number, t: any) => sum + (t.marks ?? 0), 0)}
                                         </span>
                                     </div>
                                 </div>

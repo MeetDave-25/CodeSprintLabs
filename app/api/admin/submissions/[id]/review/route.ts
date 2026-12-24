@@ -90,7 +90,7 @@ export async function PUT(
                 message: marksEdited
                     ? `Your marks for "${sub.taskTitle || 'a task'}" are now ${awardedPoints}.`
                     : status === 'approved'
-                    ? 'Great job! Your submission has been approved and points awarded.'
+                    ? `Great job! "${sub.taskTitle || 'Your task'}" is approved. You got ${awardedPoints} marks.`
                     : 'Your submission requires changes: ' + (feedback || 'check the details on your tasks page.'),
                 type: 'submission',
                 link: '/student/tasks',

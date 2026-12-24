@@ -17,6 +17,8 @@ export interface TaskCardTask {
     source?: 'internship' | 'course' | string;
     sourceName?: string;
     feedback?: string;
+    /** Marks the reviewer gave (out of `points`); null until approved. */
+    marks?: number | null;
     projectTitle?: string | null;
 }
 
@@ -26,6 +28,11 @@ export function statusFromSubmission(submissionStatus?: string | null): TaskStat
     if (submissionStatus === 'rejected') return 'rejected';
     if (submissionStatus) return 'pending';
     return 'not_started';
+}
+
+/** Marks given for a task row from the API, or null while it is not approved. */
+export function marksFromSubmission(t: { submissionStatus?: string | null; pointsAwarded?: number | string | null }): number | null {
+    return t.submissionStatus === 'approved' ? Number(t.pointsAwarded) || 0 : null;
 }
 
 export function canSubmitTask(status: string) {
@@ -103,12 +110,12 @@ export default function TaskCard({ task, onSubmit }: { task: TaskCardTask; onSub
                 </span>}
             </div>
 
-            {task.status === 'rejected' && task.feedback && (
-                <div className="mt-4 rounded-lg border border-orange-400/40 bg-orange-500/15 p-3">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-orange-200">
+            {(task.status === 'rejected' || task.status === 'approved') && task.feedback && (
+                <div className={`mt-4 rounded-lg border p-3 ${task.status === 'approved' ? 'border-green-400/40 bg-green-500/10' : 'border-orange-400/40 bg-orange-500/15'}`}>
+                    <div className={`mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${task.status === 'approved' ? 'text-green-200' : 'text-orange-200'}`}>
                         <MessageSquare size={13} /> Reviewer feedback
                     </div>
-                    <p className="text-sm leading-relaxed text-orange-50">{task.feedback}</p>
+                    <p className={`whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere] ${task.status === 'approved' ? 'text-green-50' : 'text-orange-50'}`}>{task.feedback}</p>
                 </div>
             )}
 
@@ -126,8 +133,14 @@ export default function TaskCard({ task, onSubmit }: { task: TaskCardTask; onSub
                     <div className="flex items-center gap-3 rounded-lg border border-green-400/40 bg-green-500/15 px-4 py-3">
                         <CheckCircle size={20} className="shrink-0 text-green-300" />
                         <div className="text-sm font-semibold text-green-100">
-                            {task.status === 'approved' ? 'Approved, great work!' : 'Completed'}
+                            {task.status === 'approved' ? 'Approved' : 'Completed'}
                         </div>
+                        {typeof task.marks === 'number' && (
+                            <div className="ml-auto text-right">
+                                <div className="text-xs text-green-200/80">Your marks</div>
+                                <div className="text-lg font-bold leading-tight text-white">{task.marks} / {task.points}</div>
+                            </div>
+                        )}
                     </div>
                 )}
                 {canSubmit && (

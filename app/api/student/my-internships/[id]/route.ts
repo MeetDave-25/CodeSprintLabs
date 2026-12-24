@@ -47,10 +47,10 @@ export async function GET(
 
         await ensureInternshipProjectsSchema();
         const tasks = await sql`
-            SELECT t.*, ip.title as "projectTitle", s.id as "submissionId", s.status as "submissionStatus", s."submittedAt", s.feedback
+            SELECT t.*, ip.title as "projectTitle", s.id as "submissionId", s.status as "submissionStatus", s."submittedAt", s.feedback, s."pointsAwarded"
             FROM tasks t
             LEFT JOIN LATERAL (
-                SELECT id, status, "submittedAt", feedback FROM submissions
+                SELECT id, status, "submittedAt", feedback, "pointsAwarded" FROM submissions
                 WHERE "taskId"::text = t.id::text AND "studentId"::text = ${uid}
                 ORDER BY "submittedAt" DESC NULLS LAST
                 LIMIT 1

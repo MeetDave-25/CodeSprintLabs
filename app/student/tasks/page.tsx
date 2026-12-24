@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 
 import api from '@/lib/api';
-import TaskCard from '@/components/student/TaskCard';
+import TaskCard, { marksFromSubmission } from '@/components/student/TaskCard';
 import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
 
 interface Task {
@@ -23,6 +23,7 @@ interface Task {
     sourceName: string;
     activityId?: string;
     feedback?: string;
+    marks?: number | null;
     projectTitle?: string | null;
 }
 
@@ -70,6 +71,7 @@ export default function TasksPage() {
                     internshipId: t.internshipId,
                     dayNumber: t.dayNumber,
                     feedback: t.feedback || '',
+                    marks: marksFromSubmission(t),
                     projectTitle: t.projectTitle || null,
                 })));
 
@@ -101,7 +103,7 @@ export default function TasksPage() {
 
     const filteredTasks = tasks.filter(task => {
         // Map not_started to pending for filtering purposes
-        const taskStatus = task.status === 'not_started' ? 'pending' : task.status;
+        const taskStatus = task.status === 'not_started' ? 'pending' : task.status === 'approved' ? 'completed' : task.status;
         const matchesStatus = selectedStatus === 'all' || taskStatus === selectedStatus;
         const matchesSource = selectedSource === 'all' || task.source === selectedSource;
         return matchesStatus && matchesSource;
@@ -113,7 +115,7 @@ export default function TasksPage() {
         completed: tasks.filter(t => t.status === 'completed' || t.status === 'approved').length,
         overdue: tasks.filter(t => t.status === 'overdue').length,
         rejected: tasks.filter(t => t.status === 'rejected').length,
-        totalPoints: tasks.filter(t => t.status === 'completed' || t.status === 'approved').reduce((sum, t) => sum + t.points, 0),
+        totalPoints: tasks.filter(t => t.status === 'completed' || t.status === 'approved').reduce((sum, t) => sum + (t.marks ?? 0), 0),
     };
 
     return (
