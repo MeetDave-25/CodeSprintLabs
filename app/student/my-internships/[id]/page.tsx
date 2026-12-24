@@ -26,6 +26,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import TaskCard, { marksFromSubmission, statusFromSubmission } from '@/components/student/TaskCard';
 import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
+import ShareUpdate from '@/components/hub/ShareUpdate';
 import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
 import Badge from '@/components/ui/Badge';
@@ -89,6 +90,8 @@ export default function StudentInternshipDetailPage() {
     const [selectedTask, setSelectedTask] = useState<any>(null);
     const [toast, setToast] = useState('');
     const clearToast = React.useCallback(() => setToast(''), []);
+    const [shareTask, setShareTask] = useState<{ id: string; title: string } | null>(null);
+    const clearShare = React.useCallback(() => setShareTask(null), []);
     const closeSubmit = React.useCallback(() => setSelectedTask(null), []);
     const markTaskStatus = (taskId: string, status: string) =>
         setInternship((prev: any) => prev && ({
@@ -994,10 +997,11 @@ export default function StudentInternshipDetailPage() {
                 <TaskSubmitDialog
                     task={{ ...selectedTask, sourceName: internship?.title }}
                     onClose={closeSubmit}
-                    onSubmitted={(id, message) => { markTaskStatus(id, 'pending'); setSelectedTask(null); setToast(message); }}
+                    onSubmitted={(id, message) => { markTaskStatus(id, 'pending'); setShareTask({ id, title: selectedTask.title }); setSelectedTask(null); setToast(message); }}
                     onStatusKnown={(id, status) => markTaskStatus(id, status)}
                 />
             )}
+            {shareTask && <ShareUpdate key={shareTask.id} task={shareTask} onDone={clearShare} />}
             <SubmitToast message={toast} onDone={clearToast} />
 
             {/* Withdrawal Request Modal */}

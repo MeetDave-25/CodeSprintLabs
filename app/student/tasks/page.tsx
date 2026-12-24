@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import api from '@/lib/api';
 import TaskCard, { marksFromSubmission } from '@/components/student/TaskCard';
 import TaskSubmitDialog, { SubmitToast } from '@/components/student/TaskSubmitDialog';
+import ShareUpdate from '@/components/hub/ShareUpdate';
 
 interface Task {
     id: string;
@@ -45,6 +46,8 @@ export default function TasksPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [toast, setToast] = useState('');
     const clearToast = React.useCallback(() => setToast(''), []);
+    const [shareTask, setShareTask] = useState<{ id: string; title: string } | null>(null);
+    const clearShare = React.useCallback(() => setShareTask(null), []);
     const closeSubmit = React.useCallback(() => setSelectedTask(null), []);
     const openSubmit = (task: Task) => setSelectedTask(task);
 
@@ -289,10 +292,11 @@ export default function TasksPage() {
                 <TaskSubmitDialog
                     task={selectedTask}
                     onClose={closeSubmit}
-                    onSubmitted={(id, message) => { markStatus(id, 'pending'); setSelectedTask(null); setToast(message); }}
+                    onSubmitted={(id, message) => { markStatus(id, 'pending'); setShareTask({ id, title: selectedTask.title }); setSelectedTask(null); setToast(message); }}
                     onStatusKnown={(id, status) => markStatus(id, status)}
                 />
             )}
+            {shareTask && <ShareUpdate key={shareTask.id} task={shareTask} onDone={clearShare} />}
             <SubmitToast message={toast} onDone={clearToast} />
         </div>
     );
