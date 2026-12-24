@@ -206,10 +206,10 @@ export default function AdminCompletionReviewsPage() {
     };
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-4xl font-bold mb-2">Completion Reviews</h1>
+                <h1 className="text-2xl sm:text-4xl font-bold mb-2">Completion Reviews</h1>
                 <p className="text-gray-400">Review internship completions and issue certificates</p>
             </div>
 
@@ -261,7 +261,7 @@ export default function AdminCompletionReviewsPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </form>
-                        <div className="flex gap-2 flex-wrap">
+                        <div className="flex flex-wrap gap-2 flex-wrap">
                             {(['all', 'pending_review', 'reviewed', 'certificate_issued'] as const).map((status) => (
                                 <button
                                     key={status}
@@ -349,7 +349,7 @@ export default function AdminCompletionReviewsPage() {
                                         </div>
 
                                         {/* Actions */}
-                                        <div className="flex gap-2 flex-wrap">
+                                        <div className="flex flex-wrap gap-2 flex-wrap">
                                             {review.completionStatus === 'pending_review' && (
                                                 <Button
                                                     variant="primary"
@@ -449,7 +449,7 @@ export default function AdminCompletionReviewsPage() {
                                 </div>
 
                                 {/* Performance Stats */}
-                                <div className="grid grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 text-center">
                                         <div className="text-2xl font-bold text-green-400">
                                             {selectedReview.tasksCompleted}/{selectedReview.totalTasks}
@@ -521,7 +521,7 @@ export default function AdminCompletionReviewsPage() {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <Button
                                         variant="primary"
                                         className="flex-1"
@@ -557,7 +557,7 @@ export default function AdminCompletionReviewsPage() {
                     >
                         <Card className="max-h-[80vh] overflow-y-auto">
                             <CardHeader className="sticky top-0 bg-[#141414] z-10 border-b border-white/10">
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>Completion Letter Preview</CardTitle>
                                     <Button
                                         variant="ghost"
@@ -642,7 +642,7 @@ export default function AdminCompletionReviewsPage() {
                                     )}
                                 </div>
 
-                                <div className="flex gap-3 mt-6">
+                                <div className="flex flex-wrap gap-3 mt-6">
                                     <Button
                                         variant="outline"
                                         className="flex-1"

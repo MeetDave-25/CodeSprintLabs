@@ -81,11 +81,11 @@ export default function AdminPaymentsPage() {
     const getPaymentDate = (payment: Payment) => payment.date || payment.paymentDate;
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Payment Management</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Payment Management</h1>
                     <p className="text-gray-400">Track and manage all transactions</p>
                 </div>
                 <Button variant="outline" onClick={() => { fetchPayments(); fetchStats(); }}>
@@ -136,7 +136,7 @@ export default function AdminPaymentsPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             {(['all', 'completed', 'pending', 'failed'] as const).map((status) => (
                                 <button
                                     key={status}
@@ -166,7 +166,7 @@ export default function AdminPaymentsPage() {
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full">
+                            <table className="w-full min-w-[640px]">
                                 <thead>
                                     <tr className="border-b border-white/10">
                                         <th className="text-left py-3 px-4 text-sm font-semibold text-gray-400">Student</th>
@@ -222,7 +222,7 @@ export default function AdminPaymentsPage() {
                                                 </Badge>
                                             </td>
                                             <td className="py-4 px-4">
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <Button variant="ghost" size="sm">
                                                         <Eye size={14} />
                                                     </Button>

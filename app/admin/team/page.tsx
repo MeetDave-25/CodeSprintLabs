@@ -260,7 +260,7 @@ export default function AdminTeamPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Team Management</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Team Management</h1>
                     <p className="text-gray-400">Manage your team members displayed on the About page</p>
                 </div>
                 <Button onClick={() => handleOpenModal()} variant="primary">
@@ -402,7 +402,7 @@ export default function AdminTeamPage() {
                                     )}
 
                                     {/* Social Links */}
-                                    <div className="flex gap-2 mb-4">
+                                    <div className="flex flex-wrap gap-2 mb-4">
                                         {member.email && (
                                             <a href={`mailto:${member.email}`} className="text-gray-400 hover:text-white">
                                                 <Mail size={16} />
@@ -426,7 +426,7 @@ export default function AdminTeamPage() {
                                     </div>
 
                                     {/* Actions */}
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <Button
                                             variant="ghost"
                                             size="sm"
@@ -625,7 +625,7 @@ export default function AdminTeamPage() {
                                 </div>
                             </div>
 
-                            <div className="flex gap-3 pt-4 border-t border-white/10">
+                            <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
                                 <Button
                                     type="button"
                                     variant="ghost"

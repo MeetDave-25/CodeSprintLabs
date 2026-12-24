@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { CheckCircle, Clock, AlertCircle, Upload, Calendar, Briefcase, BookOpen, Award, MessageSquare, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, CheckCircle, Clock, AlertCircle, Upload, Calendar, Briefcase, BookOpen, Award, MessageSquare, Users } from 'lucide-react';
 import Button from '@/components/ui/Button';
 
 export type TaskStatus = 'pending' | 'completed' | 'overdue' | 'in_progress' | 'approved' | 'rejected' | 'not_started';
@@ -52,6 +52,9 @@ const DIFFICULTY_STYLE: Record<string, string> = {
 export default function TaskCard({ task, onSubmit }: { task: TaskCardTask; onSubmit: () => void }) {
     const st = STATUS_STYLE[task.status] || STATUS_STYLE.not_started;
     const canSubmit = canSubmitTask(task.status);
+    const [open, setOpen] = useState(false);
+    // Roughly what fits in three lines; longer text gets a "Read full task" toggle.
+    const isLong = (task.description || '').length > 110 || (task.description || '').includes('\n');
 
     return (
         <div className={`flex h-full flex-col rounded-xl border border-white/[0.12] border-t-4 ${st.accent} bg-[#141414] p-5 shadow-lg transition-colors hover:border-white/20`}>
@@ -73,9 +76,19 @@ export default function TaskCard({ task, onSubmit }: { task: TaskCardTask; onSub
             </div>
 
             <h3 className="text-lg font-semibold leading-snug text-white">{task.title}</h3>
-            {task.description && (
-                <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-gray-300">{task.description}</p>
-            )}
+            {task.description && (isLong ? (
+                <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="mt-1.5 block w-full text-left">
+                    <span className={`text-sm leading-relaxed text-gray-300 [overflow-wrap:anywhere] ${open ? 'block whitespace-pre-line' : 'line-clamp-3'}`}>
+                        {task.description}
+                    </span>
+                    <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-brand-300">
+                        {open ? 'Show less' : 'Read full task'}
+                        <ChevronDown size={15} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                    </span>
+                </button>
+            ) : (
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-300 [overflow-wrap:anywhere]">{task.description}</p>
+            ))}
 
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-300">
                 {task.sourceName && <span className="inline-flex min-w-0 items-center gap-1.5">

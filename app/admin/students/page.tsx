@@ -162,14 +162,14 @@ export default function AdminStudentsPage() {
     }));
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Student Management</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Student Management</h1>
                     <p className="text-gray-400">View and manage all enrolled students</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                 <Button variant="primary" onClick={() => setForm({})}>
                     <Plus size={18} className="mr-2" />
                     Add Student
@@ -276,7 +276,7 @@ export default function AdminStudentsPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             {(['all', 'active', 'inactive', 'blocked'] as const).map((status) => (
                                 <button
                                     key={status}
@@ -305,8 +305,46 @@ export default function AdminStudentsPage() {
                             <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
+                        <>
+                        {/* Phones: one card per student */}
+                        <ul className="space-y-3 md:hidden">
+                            {students.map((student) => (
+                                <li key={getStudentId(student)} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <div className="font-semibold [overflow-wrap:anywhere]">{student.name}</div>
+                                            <div className="break-all text-sm text-gray-400">{student.email}</div>
+                                        </div>
+                                        <span className="shrink-0"><StatusBadge status={student.status} /></span>
+                                    </div>
+                                    <div className="mt-2 text-sm text-gray-300">
+                                        {student.enrolledInternships?.length ? student.enrolledInternships.join(', ') : 'No internships'}
+                                    </div>
+                                    <div className="mt-1 text-xs text-gray-400">
+                                        {student.tasksCompleted || 0} tasks done Â· {student.totalPoints || 0} points
+                                    </div>
+                                    <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
+                                        <Button variant="outline" size="sm" onClick={() => setSelectedStudent(student)}>
+                                            <Eye size={14} className="mr-1" /> View
+                                        </Button>
+                                        <Button variant="outline" size="sm" onClick={() => setForm({ id: getStudentId(student) })}>
+                                            <Pencil size={14} className="mr-1" /> Edit
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                                            onClick={() => handleDelete(getStudentId(student), student.name)}
+                                            aria-label={`Delete ${student.name}`}
+                                        >
+                                            <Trash2 size={16} />
+                                        </Button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="hidden overflow-x-auto md:block">
+                            <table className="w-full min-w-[640px]">
                                 <thead>
                                     <tr className="border-b border-white/10">
                                         <th className="text-left py-3 px-4 text-sm font-semibold text-gray-400">Student</th>
@@ -382,6 +420,7 @@ export default function AdminStudentsPage() {
                                     ))}
                                 </tbody>
                             </table>
+                        </div>
 
                             {students.length === 0 && (
                                 <div className="text-center py-12 text-gray-400">
@@ -390,7 +429,7 @@ export default function AdminStudentsPage() {
                                         : 'No students registered yet'}
                                 </div>
                             )}
-                        </div>
+                        </>
                     )}
                 </CardContent>
             </Card>

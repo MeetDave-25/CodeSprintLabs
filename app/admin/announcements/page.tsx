@@ -163,14 +163,14 @@ export default function AdminAnnouncementsPage() {
     };
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Announcements</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Announcements</h1>
                     <p className="text-gray-400">Create and manage platform announcements</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={() => { fetchAnnouncements(); fetchStats(); }}>
                         <RefreshCw size={18} className="mr-2" />
                         Refresh
@@ -226,7 +226,7 @@ export default function AdminAnnouncementsPage() {
                         >
                             <Card hover3d glow>
                                 <CardContent className="p-6">
-                                    <div className="flex items-start justify-between">
+                                    <div className="flex items-start justify-between gap-3">
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-3">
                                                 <Megaphone size={20} className="text-brand-400" />
@@ -257,7 +257,7 @@ export default function AdminAnnouncementsPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="flex gap-2 ml-4">
+                                        <div className="flex flex-wrap gap-2 ml-4">
                                             {getStatus(announcement) === 'draft' && (
                                                 <Button 
                                                     variant="primary" 
@@ -310,7 +310,7 @@ export default function AdminAnnouncementsPage() {
                     >
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <h2 className="text-2xl font-bold">
                                         {editingAnnouncement ? 'Edit Announcement' : 'Create Announcement'}
                                     </h2>
@@ -377,7 +377,7 @@ export default function AdminAnnouncementsPage() {
                                         <label htmlFor="isActive" className="text-sm text-gray-300">Publish immediately</label>
                                     </div>
 
-                                    <div className="flex gap-3 pt-4">
+                                    <div className="flex flex-wrap gap-3 pt-4">
                                         <Button type="button" variant="outline" className="flex-1" onClick={() => setShowCreateModal(false)}>
                                             Cancel
                                         </Button>

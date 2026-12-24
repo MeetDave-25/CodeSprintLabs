@@ -157,10 +157,10 @@ export default function AdminSettingsPage() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-4xl font-bold mb-2">Settings</h1>
+                <h1 className="text-2xl sm:text-4xl font-bold mb-2">Settings</h1>
                 <p className="text-gray-400">Configure platform settings and preferences</p>
             </div>
 
@@ -391,7 +391,7 @@ export default function AdminSettingsPage() {
                         </div>
                         <div className="p-4 bg-white/5 rounded-lg">
                             <div className="font-semibold mb-2">Primary Color</div>
-                            <div className="flex gap-3">
+                            <div className="flex flex-wrap gap-3">
                                 <div className="w-10 h-10 rounded-full bg-brand-400 cursor-pointer ring-2 ring-white"></div>
                                 <div className="w-10 h-10 rounded-full bg-blue-600 cursor-pointer hover:ring-2 hover:ring-white/50 transition-all"></div>
                                 <div className="w-10 h-10 rounded-full bg-green-600 cursor-pointer hover:ring-2 hover:ring-white/50 transition-all"></div>

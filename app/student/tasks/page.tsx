@@ -117,7 +117,7 @@ export default function TasksPage() {
     };
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div>
                 <h1 className="text-4xl font-bold mb-2">Daily Tasks</h1>
@@ -166,7 +166,7 @@ export default function TasksPage() {
 
             {/* My Internships Section */}
             <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
                     <h2 className="text-2xl font-bold">My Internships</h2>
                     <Link href="/internships">
                         <Button variant="outline">
@@ -215,10 +215,10 @@ export default function TasksPage() {
 
             {/* Filters */}
             <div className="space-y-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Filter size={18} className="text-gray-400" />
                     <span className="text-sm text-gray-400">Filter by Status:</span>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         {(['all', 'pending', 'completed', 'overdue'] as const).map((status) => (
                             <button
                                 key={status}
@@ -234,10 +234,10 @@ export default function TasksPage() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Filter size={18} className="text-gray-400" />
                     <span className="text-sm text-gray-400">Filter by Source:</span>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         {(['all', 'internship', 'course'] as const).map((source) => (
                             <button
                                 key={source}

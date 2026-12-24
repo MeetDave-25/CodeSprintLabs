@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, CheckCircle, Clock, XCircle, Eye, ThumbsUp, ThumbsDown, X, Loader2, Trash2 } from 'lucide-react';
+import { Search, Filter, CheckCircle, Clock, XCircle, Eye, ThumbsUp, ThumbsDown, X, Loader2, Trash2, RefreshCw, AlertCircle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
@@ -34,6 +34,7 @@ interface Submission {
 export default function AdminSubmissionsPage() {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
     const [studentFilter, setStudentFilter] = useState<string>('all');
@@ -55,6 +56,7 @@ export default function AdminSubmissionsPage() {
     const fetchSubmissions = async () => {
         try {
             setIsLoading(true);
+            setLoadError('');
             const response = await api.get('/admin/submissions');
             const data = response.data.submissions || response.data.data || [];
             // Normalize data format
@@ -75,8 +77,9 @@ export default function AdminSubmissionsPage() {
                 feedback: s.feedback || ''
             }));
             setSubmissions(normalized);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to fetch submissions:', error);
+            setLoadError(error.response?.data?.message || 'Could not load submissions. Please check your internet and try again.');
         } finally {
             setIsLoading(false);
         }
@@ -244,87 +247,49 @@ export default function AdminSubmissionsPage() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Submissions Review</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Submissions Review</h1>
                     <p className="text-gray-400">Review and grade student task submissions</p>
                 </div>
-                <Button variant="primary" onClick={() => setShowFilters(!showFilters)}>
-                    <Filter size={18} className="mr-2" />
-                    {showFilters ? 'Hide Filters' : 'Show Filters'}
-                </Button>
+                <div className="flex gap-2">
+                    <Button variant="outline" className="flex-1 sm:flex-none" onClick={fetchSubmissions}>
+                        <RefreshCw size={16} className="mr-2" />
+                        Refresh
+                    </Button>
+                    <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setShowFilters(!showFilters)}>
+                        <Filter size={16} className="mr-2" />
+                        {showFilters ? 'Hide Filters' : 'Filters'}
+                    </Button>
+                </div>
             </div>
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="bg-[#141414]/90 backdrop-blur-md">
-                    <CardContent className="p-4">
-                        <div className="text-2xl font-bold gradient-text">{stats.total}</div>
-                        <div className="text-sm text-gray-400">Total Submissions</div>
-                    </CardContent>
-                </Card>
-                <Card className="bg-[#141414]/90 backdrop-blur-md">
-                    <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-yellow-400">{stats.pending}</div>
-                        <div className="text-sm text-gray-400">Pending Review</div>
-                    </CardContent>
-                </Card>
-                <Card className="bg-[#141414]/90 backdrop-blur-md">
-                    <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-green-400">{stats.approved}</div>
-                        <div className="text-sm text-gray-400">Approved</div>
-                    </CardContent>
-                </Card>
-                <Card className="bg-[#141414]/90 backdrop-blur-md">
-                    <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-red-400">{stats.rejected}</div>
-                        <div className="text-sm text-gray-400">Rejected</div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Bulk Action Toolbar */}
-            {(selectedIds.size > 0 || submissions.length > 0) && (
-                <div className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl">
-                    <div className="flex items-center gap-3">
-                        <input
-                            type="checkbox"
-                            checked={filteredSubmissions.length > 0 && selectedIds.size === filteredSubmissions.length}
-                            onChange={toggleSelectAll}
-                            className="w-4 h-4 accent-brand-400 cursor-pointer"
-                        />
-                        <span className="text-sm text-gray-400">
-                            {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select all'}
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        {selectedIds.size > 0 && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-red-500/30"
-                                onClick={() => handleBulkDelete(false)}
-                                disabled={isBulkDeleting}
-                            >
-                                {isBulkDeleting ? <Loader2 size={14} className="mr-2 animate-spin" /> : <Trash2 size={14} className="mr-2" />}
-                                Delete Selected ({selectedIds.size})
-                            </Button>
-                        )}
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-red-500 hover:text-red-400 hover:bg-red-500/10 border border-red-500/40"
-                            onClick={() => handleBulkDelete(true)}
-                            disabled={isBulkDeleting || submissions.length === 0}
-                        >
-                            {isBulkDeleting ? <Loader2 size={14} className="mr-2 animate-spin" /> : <Trash2 size={14} className="mr-2" />}
-                            Delete All ({submissions.length})
-                        </Button>
-                    </div>
+            {loadError && (
+                <div role="alert" className="flex flex-col gap-3 rounded-xl border border-red-400/40 bg-red-500/15 p-4 text-sm text-red-100 sm:flex-row sm:items-center">
+                    <span className="flex flex-1 items-start gap-2">
+                        <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-300" />
+                        {loadError}
+                    </span>
+                    <Button variant="outline" size="sm" onClick={fetchSubmissions}>Try again</Button>
                 </div>
             )}
+
+            {/* Stats Cards */}
+            <div className="grid grid-cols-4 gap-2 sm:gap-4">
+                {[
+                    { label: 'Total', value: stats.total, color: 'text-white' },
+                    { label: 'Pending', value: stats.pending, color: 'text-yellow-400' },
+                    { label: 'Approved', value: stats.approved, color: 'text-green-400' },
+                    { label: 'Rejected', value: stats.rejected, color: 'text-red-400' },
+                ].map((item) => (
+                    <div key={item.label} className="rounded-xl border border-white/10 bg-[#141414] px-2 py-3 text-center sm:p-5 sm:text-left">
+                        <div className={`text-xl font-bold sm:text-2xl ${item.color}`}>{item.value}</div>
+                        <div className="text-xs text-gray-400 sm:text-sm">{item.label}</div>
+                    </div>
+                ))}
+            </div>
 
             {/* Advanced Filters */}
             {showFilters && (
@@ -453,12 +418,12 @@ export default function AdminSubmissionsPage() {
                         </div>
 
                         {/* Status Filter */}
-                        <div className="flex gap-2">
+                        <div className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
                             {(['all', 'pending', 'approved', 'rejected'] as const).map((status) => (
                                 <button
                                     key={status}
                                     onClick={() => setStatusFilter(status)}
-                                    className={`px-4 py-2 rounded-lg capitalize transition-all ${statusFilter === status
+                                    className={`px-1 py-2.5 text-xs sm:px-4 sm:py-2 sm:text-base rounded-lg capitalize transition-all ${statusFilter === status
                                         ? 'bg-brand-400 on-neon hover:bg-brand-300 text-white'
                                         : 'bg-white/10 text-gray-400 hover:bg-white/20'
                                         }`}
@@ -482,16 +447,16 @@ export default function AdminSubmissionsPage() {
                     >
                         <Card hover3d glow className={`bg-[#141414]/95 backdrop-blur-md border-white/20 transition-all ${selectedIds.has(submission.id) ? 'ring-1 ring-brand-400/50' : ''}`}>
                             <CardContent className="p-6">
-                                <div className="flex items-start justify-between mb-4">
-                                    <div className="flex items-start gap-3 flex-1">
+                                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                    <div className="flex min-w-0 flex-1 items-start gap-3">
                                         <input
                                             type="checkbox"
                                             checked={selectedIds.has(submission.id)}
                                             onChange={() => toggleSelect(submission.id)}
                                             className="w-4 h-4 mt-1 accent-brand-400 cursor-pointer flex-shrink-0"
                                         />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="mb-2 flex flex-wrap items-center gap-2">
                                                 {getStatusIcon(submission.status)}
                                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${getStatusColor(submission.status)}`}>
                                                     {submission.status}
@@ -505,32 +470,34 @@ export default function AdminSubmissionsPage() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <h3 className="text-xl font-bold mb-1">{submission.taskTitle}</h3>
+                                            <h3 className="text-lg font-bold mb-1 sm:text-xl">{submission.taskTitle}</h3>
                                             <div className="text-sm text-gray-400">
                                                 Submitted by <span className="text-brand-400 font-semibold">{submission.studentName}</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="text-right text-sm text-gray-400">
-                                        {new Date(submission.submittedDate).toLocaleString()}
+                                    <div className="shrink-0 pl-7 text-xs text-gray-400 sm:pl-0 sm:text-right sm:text-sm">
+                                        {new Date(submission.submittedDate).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                                     </div>
                                 </div>
 
-                                <div className="space-y-2 mb-4 bg-white/5 p-4 rounded-lg">
+                                <div className="space-y-2 mb-4 bg-white/5 p-3 sm:p-4 rounded-lg">
                                     <div className="text-sm">
                                         <span className="text-gray-400">Repository:</span>{' '}
                                         <a
                                             href={safeUrl(submission.repositoryUrl)}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-brand-400 hover:underline"
+                                            className="break-all text-brand-400 hover:underline"
                                         >
                                             {submission.repositoryUrl}
                                         </a>
                                     </div>
-                                    <div className="text-sm">
-                                        <span className="text-gray-400">Notes:</span> {submission.notes}
-                                    </div>
+                                    {submission.notes && (
+                                        <div className="line-clamp-3 text-sm [overflow-wrap:anywhere]">
+                                            <span className="text-gray-400">Notes:</span> {submission.notes}
+                                        </div>
+                                    )}
                                     {submission.grade && (
                                         <div className="text-sm">
                                             <span className="text-gray-400">Grade:</span>{' '}
@@ -544,10 +511,11 @@ export default function AdminSubmissionsPage() {
                                     )}
                                 </div>
 
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <Button
                                         variant="primary"
                                         size="sm"
+                                        className="flex-1 sm:flex-none"
                                         onClick={() => {
                                             setSelectedSubmission(submission);
                                             setReviewGrade(submission.grade?.toString() || '');
@@ -573,9 +541,52 @@ export default function AdminSubmissionsPage() {
                 ))}
             </div>
 
-            {filteredSubmissions.length === 0 && (
-                <div className="text-center py-20">
-                    <p className="text-xl text-gray-400">No submissions found matching your filters</p>
+            {filteredSubmissions.length === 0 && !loadError && (
+                <div className="text-center py-12">
+                    <p className="text-lg text-gray-300">
+                        {submissions.length === 0 ? 'No submissions yet' : 'No submissions match your filters'}
+                    </p>
+                </div>
+            )}
+
+            {/* Bulk Action Toolbar */}
+            {(selectedIds.size > 0 || submissions.length > 0) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 bg-white/5 border border-white/10 rounded-xl">
+                    <div className="flex items-center gap-3">
+                        <input
+                            type="checkbox"
+                            checked={filteredSubmissions.length > 0 && selectedIds.size === filteredSubmissions.length}
+                            onChange={toggleSelectAll}
+                            className="w-4 h-4 accent-brand-400 cursor-pointer"
+                        />
+                        <span className="text-sm text-gray-400">
+                            {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select all'}
+                        </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {selectedIds.size > 0 && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-red-500/30"
+                                onClick={() => handleBulkDelete(false)}
+                                disabled={isBulkDeleting}
+                            >
+                                {isBulkDeleting ? <Loader2 size={14} className="mr-2 animate-spin" /> : <Trash2 size={14} className="mr-2" />}
+                                Delete Selected ({selectedIds.size})
+                            </Button>
+                        )}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-500 hover:text-red-400 hover:bg-red-500/10 border border-red-500/40"
+                            onClick={() => handleBulkDelete(true)}
+                            disabled={isBulkDeleting || submissions.length === 0}
+                        >
+                            {isBulkDeleting ? <Loader2 size={14} className="mr-2 animate-spin" /> : <Trash2 size={14} className="mr-2" />}
+                            Delete All ({submissions.length})
+                        </Button>
+                    </div>
                 </div>
             )}
 
@@ -589,7 +600,7 @@ export default function AdminSubmissionsPage() {
                     >
                         <Card className="bg-[#141414] border-white/20">
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <CardTitle>Review Submission</CardTitle>
                                         <CardDescription>
@@ -646,7 +657,7 @@ export default function AdminSubmissionsPage() {
 
                                     <div className="p-4 bg-white/10 rounded-lg border border-white/10">
                                         <label className="text-sm text-gray-400 font-medium">Student Notes</label>
-                                        <div className="mt-2 text-sm text-white">
+                                        <div className="mt-2 whitespace-pre-wrap text-sm text-white [overflow-wrap:anywhere]">
                                             {selectedSubmission.notes || 'No notes provided'}
                                         </div>
                                     </div>
@@ -680,7 +691,7 @@ export default function AdminSubmissionsPage() {
                                             </div>
 
                                             {/* Action Buttons */}
-                                            <div className="flex gap-3 pt-4">
+                                            <div className="flex flex-wrap gap-3 pt-4">
                                                 <Button
                                                     variant="primary"
                                                     className="flex-1 bg-green-600 hover:bg-green-700"

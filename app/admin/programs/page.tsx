@@ -152,7 +152,7 @@ export default function AdminProgramsPage() {
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Workshops & FDP</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Workshops & FDP</h1>
                     <p className="text-gray-400">Manage workshops and Faculty Development Programs shown on the website.</p>
                 </div>
                 <Button onClick={openAdd} variant="primary"><Plus size={18} className="mr-2" />Add Program</Button>
@@ -208,7 +208,7 @@ export default function AdminProgramsPage() {
                                     </div>
                                     <h3 className="font-semibold">{p.title}</h3>
                                     {p.trainer && <p className="text-sm text-gray-400">{p.trainer}</p>}
-                                    <div className="flex gap-2 mt-4">
+                                    <div className="flex flex-wrap gap-2 mt-4">
                                         <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="flex-1"><Edit size={14} className="mr-1" />Edit</Button>
                                         <Button variant="ghost" size="sm" onClick={() => viewRegs(p)} title="Registrations"><Users size={14} /></Button>
                                         <Button variant="ghost" size="sm" onClick={() => toggle(p.id)}>{p.isActive ? <EyeOff size={14} /> : <Eye size={14} />}</Button>
@@ -233,7 +233,7 @@ export default function AdminProgramsPage() {
                         <form onSubmit={save} className="p-6 space-y-4">
                             <div>
                                 <label className="block text-sm font-medium mb-2">Type</label>
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     {(['workshop', 'fdp'] as const).map((t) => (
                                         <button key={t} type="button" onClick={() => setForm({ ...form, type: t })}
                                             className={`flex-1 py-2 rounded-lg border ${form.type === t ? 'border-brand-400 bg-brand-400/15 text-brand-400' : 'border-white/10 bg-white/5 text-gray-400'}`}>
@@ -294,7 +294,7 @@ export default function AdminProgramsPage() {
                                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="w-4 h-4" /> Show on website</label>
                                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="w-4 h-4" /> Featured</label>
                             </div>
-                            <div className="flex gap-3 pt-4 border-t border-white/10">
+                            <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
                                 <Button type="button" variant="ghost" onClick={() => setShowModal(false)} className="flex-1">Cancel</Button>
                                 <Button type="submit" variant="primary" isLoading={saving} className="flex-1"><Save size={18} className="mr-2" />{editing ? 'Update' : 'Add'}</Button>
                             </div>
@@ -317,7 +317,7 @@ export default function AdminProgramsPage() {
                                 <p className="text-center text-gray-400 py-8">No registrations yet.</p>
                             ) : regs.map((r) => (
                                 <div key={r.id} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-3">
                                         <div className="font-medium">{r.name}</div>
                                         <div className="text-xs text-gray-500">{new Date(r.created_at).toLocaleDateString('en-IN')}</div>
                                     </div>

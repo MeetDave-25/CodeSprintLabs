@@ -216,11 +216,11 @@ export default function AdminDashboard() {
     }
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             {/* Header */}
             <div className="mb-8 flex items-center justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">
                         Admin <span className="gradient-text">Dashboard</span>
                     </h1>
                     <p className="text-gray-400">Overview of platform performance and activities</p>
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
                 {/* Recent Submissions */}
                 <Card>
                     <CardHeader>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <CardTitle>Recent Submissions</CardTitle>
                             {recentSubmissions.filter(s => s.status === 'pending').length > 0 && (
                                 <Badge variant="warning" pulse>

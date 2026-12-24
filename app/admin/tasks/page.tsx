@@ -339,11 +339,11 @@ export default function AdminTaskLibraryPage() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Task Library</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Task Library</h1>
                     <p className="text-gray-400">Create reusable tasks and assign them to internships</p>
                 </div>
                 <Button variant="primary" onClick={() => setShowCreateModal(true)}>
@@ -394,7 +394,7 @@ export default function AdminTaskLibraryPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             {(['all', 'Easy', 'Medium', 'Hard'] as const).map((difficulty) => (
                                 <button
                                     key={difficulty}
@@ -464,7 +464,7 @@ export default function AdminTaskLibraryPage() {
                     >
                         <Card hover3d glow className={`transition-all ${selectedIds.has(task.id) ? 'ring-1 ring-brand-400/50' : ''}`}>
                             <CardContent className="p-6">
-                                <div className="flex items-start justify-between">
+                                <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-start gap-3 flex-1">
                                         <input
                                             type="checkbox"
@@ -519,7 +519,7 @@ export default function AdminTaskLibraryPage() {
                                         </div>
                                     </div>
                                     </div>
-                                    <div className="flex gap-2 ml-4">
+                                    <div className="flex flex-wrap gap-2 ml-4">
                                         <Button
                                             variant="primary"
                                             size="sm"
@@ -639,7 +639,7 @@ export default function AdminTaskLibraryPage() {
                                     </p>
                                 </div>
                             )}
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div>
                                     <label className="block text-sm text-gray-400 mb-1">Difficulty</label>
                                     <select
@@ -674,7 +674,7 @@ export default function AdminTaskLibraryPage() {
                                     />
                                 </div>
                             </div>
-                            <div className="flex gap-3 mt-6">
+                            <div className="flex flex-wrap gap-3 mt-6">
                                 <Button 
                                     variant="primary" 
                                     className="flex-1" 
@@ -732,7 +732,7 @@ export default function AdminTaskLibraryPage() {
                                         ))}
                                     </select>
                                 </div>
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <Button variant="primary" className="flex-1" onClick={handleAssignTask}>
                                         Assign Task
                                     </Button>

@@ -360,3 +360,22 @@
   }
 }
 
+/* ---------------- Admin panel on phones ---------------- */
+@media (max-width: 639px) {
+  /* Cards had padding twice (card + content), which left very little room for text. */
+  .admin-portal .surface.p-6 { padding: 1rem; }
+  .admin-portal .surface.p-6 > .p-6,
+  .admin-portal .surface.p-6 > .p-4 { padding: 0; }
+
+  /* Long names, emails and links wrap instead of pushing the page sideways. */
+  .admin-portal :is(h1, h2, h3, h4, p, a) { overflow-wrap: anywhere; }
+
+  /* Grid columns may shrink to the screen instead of growing to fit long content. */
+  .admin-portal .grid > * { min-width: 0; }
+
+  /* Tall dialogs scroll inside the screen instead of being cut off. */
+  .admin-portal .fixed.inset-0.items-center > * { max-height: 90dvh; overflow-y: auto; }
+
+  /* Below 16px, iPhones zoom the page when a field is tapped. */
+  .admin-portal :is(input, select, textarea) { font-size: 16px; }
+}

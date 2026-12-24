@@ -282,7 +282,7 @@ export default function AdminInternshipDetailPage() {
 
     if (!internship) {
         return (
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="text-center py-20">
                     <h2 className="text-2xl font-bold mb-4">Internship not found</h2>
                     <Button onClick={() => router.push('/admin/internships')}>
@@ -434,10 +434,10 @@ export default function AdminInternshipDetailPage() {
     };
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
                         <Button
                             variant="ghost"
@@ -447,11 +447,11 @@ export default function AdminInternshipDetailPage() {
                             Back
                         </Button>
                         <div>
-                            <h1 className="text-4xl font-bold">{isEditing ? formData.title : internship.title}</h1>
+                            <h1 className="text-2xl sm:text-4xl font-bold">{isEditing ? formData.title : internship.title}</h1>
                             <p className="text-gray-400">Manage internship details and tasks</p>
                         </div>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                         {isEditing ? (
                             <>
                                 <Button variant="outline" onClick={() => {
@@ -642,7 +642,7 @@ export default function AdminInternshipDetailPage() {
                                                     </span>
                                                 ))}
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <input
                                                     type="text"
                                                     value={newLanguage}
@@ -682,7 +682,7 @@ export default function AdminInternshipDetailPage() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <input
                                                     type="text"
                                                     value={newLearning}
@@ -722,7 +722,7 @@ export default function AdminInternshipDetailPage() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <input
                                                     type="text"
                                                     value={newRequirement}
@@ -764,7 +764,7 @@ export default function AdminInternshipDetailPage() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <input
                                                     type="number"
                                                     value={newSyllabusWeek}
@@ -870,7 +870,7 @@ export default function AdminInternshipDetailPage() {
                         {/* Tasks */}
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>Internship Tasks ({tasks.length})</CardTitle>
                                     <Button variant="primary" size="sm" onClick={handleAddTask}>
                                         <Plus size={16} className="mr-1" />
@@ -902,7 +902,7 @@ export default function AdminInternshipDetailPage() {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <Button variant="ghost" size="sm" onClick={() => handleEditTask(task)}>
                                                     <Edit size={14} />
                                                 </Button>
@@ -924,7 +924,7 @@ export default function AdminInternshipDetailPage() {
                         {/* Enrolled Students */}
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle className="flex items-center gap-2">
                                         <Users size={20} />
                                         Enrolled Students ({enrolledStudents.length})
@@ -944,15 +944,15 @@ export default function AdminInternshipDetailPage() {
                                                 key={student.id}
                                                 className="p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all"
                                             >
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex-1">
+                                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                                    <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-10 h-10 rounded-full bg-brand-400 on-neon hover:bg-brand-300 flex items-center justify-center text-white font-bold">
+                                                            <div className="w-10 h-10 shrink-0 rounded-full bg-brand-400 on-neon hover:bg-brand-300 flex items-center justify-center text-white font-bold">
                                                                 {student.studentName?.charAt(0)?.toUpperCase() || 'S'}
                                                             </div>
-                                                            <div>
+                                                            <div className="min-w-0">
                                                                 <div className="font-semibold">{student.studentName}</div>
-                                                                <div className="text-sm text-gray-400">{student.studentEmail}</div>
+                                                                <div className="break-all text-sm text-gray-400">{student.studentEmail}</div>
                                                             </div>
                                                         </div>
                                                         
@@ -982,7 +982,7 @@ export default function AdminInternshipDetailPage() {
                                                         </div>
                                                     </div>
                                                     
-                                                    <div className="ml-4">
+                                                    <div className="shrink-0">
                                                         {student.completionStatus === 'certificate_issued' ? (
                                                             <Button variant="outline" size="sm" className="text-green-400">
                                                                 <Award size={14} className="mr-1" />
@@ -1066,7 +1066,7 @@ export default function AdminInternshipDetailPage() {
                                                     <Calendar size={14} />
                                                     {label}
                                                 </label>
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <input
                                                         type="date"
                                                         value={(formData[key] as string) || ''}
@@ -1152,7 +1152,7 @@ export default function AdminInternshipDetailPage() {
                     >
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>{editingTask.title ? 'Edit Task' : 'Add New Task'}</CardTitle>
                                     <button onClick={() => setShowTaskModal(false)} className="text-gray-400 hover:text-white">
                                         <X size={20} />
@@ -1207,7 +1207,7 @@ export default function AdminInternshipDetailPage() {
                                     value={editingTask.points}
                                     onChange={(e) => setEditingTask({ ...editingTask, points: parseInt(e.target.value) || 0 })}
                                 />
-                                <div className="flex gap-3 pt-4">
+                                <div className="flex flex-wrap gap-3 pt-4">
                                     <Button variant="primary" className="flex-1" onClick={handleSaveTask}>
                                         <Save size={16} className="mr-2" />
                                         Save Task
@@ -1232,7 +1232,7 @@ export default function AdminInternshipDetailPage() {
                     >
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <CardTitle>Complete Internship</CardTitle>
                                         <p className="text-sm text-gray-400 mt-1">
@@ -1328,7 +1328,7 @@ export default function AdminInternshipDetailPage() {
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="flex gap-3 pt-2">
+                                <div className="flex flex-wrap gap-3 pt-2">
                                     <Button 
                                         variant="primary" 
                                         className="flex-1" 

@@ -84,7 +84,7 @@ export default function AdminLayout({
     return (
         <ProtectedRoute requiredRole="admin">
             <PortalShell sections={sections} caption="Admin console" profileHref="/admin/settings" extraCommands={extraCommands}>
-                {children}
+                <div className="admin-portal">{children}</div>
             </PortalShell>
         </ProtectedRoute>
     );

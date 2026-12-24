@@ -9,6 +9,7 @@ import api from '@/lib/api';
 export interface SubmitDialogTask {
     id: string;
     title: string;
+    description?: string;
     points?: number;
     sourceName?: string;
     status: string;
@@ -116,6 +117,13 @@ export default function TaskSubmitDialog({ task, onClose, onSubmitted, onStatusK
                 </div>
 
                 <div className="space-y-5 px-5 py-5 sm:px-6">
+                    {task.description && (
+                        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                            <div className="mb-1 text-sm font-semibold text-white">What to do</div>
+                            <p className="whitespace-pre-line text-sm leading-relaxed text-gray-300 [overflow-wrap:anywhere]">{task.description}</p>
+                        </div>
+                    )}
+
                     {isResubmit && task.feedback && (
                         <div className="rounded-xl border border-orange-400/40 bg-orange-500/15 p-4">
                             <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-orange-200">

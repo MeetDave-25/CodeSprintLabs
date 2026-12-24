@@ -157,11 +157,11 @@ function PortfolioAdmin() {
     const published = items.filter((p) => p.isPublished).length;
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <div className="mx-auto max-w-7xl space-y-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-bold">Portfolio</h1>
+                        <h1 className="text-2xl sm:text-3xl font-bold">Portfolio</h1>
                         <p className="mt-1 text-gray-400">
                             Projects shown on the public <a href="/projects" target="_blank" className="text-brand-300 hover:underline">Our Work</a> page
                             · {published} published, {items.length - published} hidden
@@ -240,7 +240,7 @@ function PortfolioAdmin() {
                             className="my-auto w-full max-w-3xl rounded-2xl bg-[#111] p-6 ring-1 ring-white/10"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-3">
                                 <h3 className="text-xl font-semibold">{draft.id ? 'Edit project' : 'Add project'}</h3>
                                 <button onClick={() => setDraft(null)} className="text-gray-400 hover:text-white" aria-label="Close"><X size={20} /></button>
                             </div>

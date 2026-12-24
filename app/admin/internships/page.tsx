@@ -179,11 +179,11 @@ export default function AdminInternshipsPage() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-4xl font-bold mb-2">Internship Management</h1>
+                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Internship Management</h1>
                     <p className="text-gray-400">Create and manage internship programs</p>
                 </div>
             </div>
@@ -234,7 +234,7 @@ export default function AdminInternshipsPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             {(['all', 'active', 'draft', 'archived'] as const).map((status) => (
                                 <button
                                     key={status}
@@ -263,7 +263,7 @@ export default function AdminInternshipsPage() {
                     >
                         <Card hover3d glow className="h-full">
                             <CardHeader>
-                                <div className="flex items-start justify-between mb-2">
+                                <div className="flex items-start justify-between gap-3 mb-2">
                                     <Badge variant={
                                         internship.status === 'active' ? 'success' :
                                             internship.status === 'draft' ? 'warning' : 'default'
@@ -298,7 +298,7 @@ export default function AdminInternshipsPage() {
                                         <span className="font-semibold text-brand-400">{internship.enrolled}</span>
                                     </div>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -508,7 +508,7 @@ export default function AdminInternshipsPage() {
                                 </div>
 
 
-                                <div className="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                                <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-white/10">
                                     <Button variant="primary" className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600" onClick={handleCreateInternship}>
                                         <Plus size={18} className="mr-2" />
                                         Add Internship

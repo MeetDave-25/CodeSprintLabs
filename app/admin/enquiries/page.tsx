@@ -32,7 +32,7 @@ export default function AdminEnquiriesPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold">Project Enquiries</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold">Project Enquiries</h1>
                 <p className="text-gray-400">Enquiries submitted from the Services page.</p>
             </div>
 

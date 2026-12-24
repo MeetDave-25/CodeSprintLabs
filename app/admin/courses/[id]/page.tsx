@@ -272,10 +272,10 @@ export default function AdminCourseDetailPage() {
     );
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
                         <Button variant="ghost" onClick={() => router.push('/admin/courses')}>
                             <ArrowLeft size={18} className="mr-2" />
@@ -283,13 +283,13 @@ export default function AdminCourseDetailPage() {
                         </Button>
                         <div>
                             <div>
-                                <h1 className="text-4xl font-bold">{isEditing ? formData.title : currentCourse.title}</h1>
+                                <h1 className="text-2xl sm:text-4xl font-bold">{isEditing ? formData.title : currentCourse.title}</h1>
                                 <p className="text-gray-400">Manage course chapters and tasks</p>
                             </div>
                             <p className="text-gray-400">Manage course chapters and tasks</p>
                         </div>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                         {isEditing ? (
                             <>
                                 <Button variant="outline" onClick={() => {
@@ -455,7 +455,7 @@ export default function AdminCourseDetailPage() {
                         {/* Chapters and Tasks */}
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>Course Chapters ({chapters.length})</CardTitle>
                                     <Button variant="primary" size="sm" onClick={handleAddChapter}>
                                         <Plus size={16} className="mr-1" />
@@ -467,7 +467,7 @@ export default function AdminCourseDetailPage() {
                                 <div className="space-y-4">
                                     {chapters.map((chapter, chapterIndex) => (
                                         <div key={chapter.id} className="border border-white/10 rounded-lg p-4">
-                                            <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-start justify-between gap-3 mb-3">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center text-sm font-bold">
                                                         {chapterIndex + 1}
@@ -477,7 +477,7 @@ export default function AdminCourseDetailPage() {
                                                         <p className="text-sm text-gray-400">{chapter.description}</p>
                                                     </div>
                                                 </div>
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <Button variant="ghost" size="sm" onClick={() => {
                                                         setEditingChapter(chapter);
                                                         setShowChapterModal(true);
@@ -506,7 +506,7 @@ export default function AdminCourseDetailPage() {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="flex gap-2">
+                                                        <div className="flex flex-wrap gap-2">
                                                             <Button variant="ghost" size="sm" onClick={() => {
                                                                 setEditingTask({ ...task, chapterId: chapter.id });
                                                                 setShowTaskModal(true);
@@ -583,7 +583,7 @@ export default function AdminCourseDetailPage() {
                     >
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>{editingChapter.title ? 'Edit Chapter' : 'Add New Chapter'}</CardTitle>
                                     <button onClick={() => setShowChapterModal(false)} className="text-gray-400 hover:text-white">
                                         <X size={20} />
@@ -607,7 +607,7 @@ export default function AdminCourseDetailPage() {
                                         placeholder="Chapter description..."
                                     />
                                 </div>
-                                <div className="flex gap-3 pt-4">
+                                <div className="flex flex-wrap gap-3 pt-4">
                                     <Button variant="primary" className="flex-1" onClick={handleSaveChapter}>
                                         <Save size={16} className="mr-2" />
                                         Save Chapter
@@ -632,7 +632,7 @@ export default function AdminCourseDetailPage() {
                     >
                         <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-3">
                                     <CardTitle>{editingTask.title ? 'Edit Task' : 'Add New Task'}</CardTitle>
                                     <button onClick={() => setShowTaskModal(false)} className="text-gray-400 hover:text-white">
                                         <X size={20} />
@@ -674,7 +674,7 @@ export default function AdminCourseDetailPage() {
                                     value={editingTask.points}
                                     onChange={(e) => setEditingTask({ ...editingTask, points: parseInt(e.target.value) || 0 })}
                                 />
-                                <div className="flex gap-3 pt-4">
+                                <div className="flex flex-wrap gap-3 pt-4">
                                     <Button variant="primary" className="flex-1" onClick={handleSaveTask}>
                                         <Save size={16} className="mr-2" />
                                         Save Task

@@ -82,7 +82,7 @@ export default function StudentAnalyticsPage() {
     ];
 
     return (
-        <div className="p-6 space-y-8">
+        <div className="p-4 sm:p-6 space-y-8">
             {/* Header */}
             <div className="flex items-center gap-4">
                 <Button variant="ghost" size="sm" onClick={() => router.push('/admin/students')}>
@@ -91,7 +91,7 @@ export default function StudentAnalyticsPage() {
                 </Button>
             </div>
             <div>
-                <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+                <h1 className="text-2xl sm:text-4xl font-bold mb-2 flex items-center gap-3">
                     <BarChart2 className="text-brand-400" size={36} />
                     Student Analytics
                 </h1>
@@ -316,7 +316,7 @@ export default function StudentAnalyticsPage() {
                                     />
                                 )}
                             </div>
-                            <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                            <div className="flex flex-wrap gap-4 mt-2 text-xs text-gray-500">
                                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 inline-block" />Approved {approvalRate}%</span>
                                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-500 inline-block" />Pending {Number(submissions.total) > 0 ? Math.round((Number(submissions.pending) / Number(submissions.total)) * 100) : 0}%</span>
                                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500 inline-block" />Rejected {Number(submissions.total) > 0 ? Math.round((Number(submissions.rejected) / Number(submissions.total)) * 100) : 0}%</span>

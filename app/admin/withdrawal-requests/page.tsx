@@ -171,11 +171,11 @@ export default function WithdrawalRequestsPage() {
     };
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
+                    <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
                         <UserMinus className="text-orange-400" />
                         Withdrawal Requests
                     </h1>
@@ -225,7 +225,7 @@ export default function WithdrawalRequestsPage() {
                         className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                     />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     {['all', 'pending', 'approved', 'rejected'].map((status) => (
                         <button
                             key={status}
@@ -295,7 +295,7 @@ export default function WithdrawalRequestsPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap gap-2">
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -504,7 +504,7 @@ export default function WithdrawalRequestsPage() {
                                             />
                                         </div>
 
-                                        <div className="flex gap-3">
+                                        <div className="flex flex-wrap gap-3">
                                             <Button
                                                 variant="primary"
                                                 className="flex-1 bg-green-600 hover:bg-green-700"

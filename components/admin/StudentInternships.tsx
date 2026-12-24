@@ -133,7 +133,7 @@ export default function StudentInternships({ studentId, studentName, onChanged }
                 </ul>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <select
                     value={pick}
                     onChange={(e) => setPick(e.target.value)}

@@ -187,7 +187,7 @@ function StudentDatesEditor({ student, onSaved }: { student: Student; onSaved: (
                     : 'Updates their timeline, the 50% minimum period and their documents.'}
             </p>
             {error && <p className="text-xs text-red-400">{error}</p>}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="primary" onClick={save} disabled={saving}>
                     {saving ? 'Saving…' : 'Save dates'}
                 </Button>
@@ -553,7 +553,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                             className="my-auto w-full max-w-2xl rounded-2xl bg-[#111] p-6 ring-1 ring-white/10"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-3">
                                 <h3 className="text-xl font-semibold">{draft.id ? 'Edit project' : 'New project'}</h3>
                                 <button onClick={() => setDraft(null)} className="text-gray-400 hover:text-white" aria-label="Close">
                                     <X size={20} />
@@ -667,7 +667,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
 
                                 {formError && <p className="text-sm text-red-300">{formError}</p>}
 
-                                <div className="flex gap-3 pt-2">
+                                <div className="flex flex-wrap gap-3 pt-2">
                                     <Button variant="primary" className="flex-1" onClick={saveDraft} disabled={saving}>
                                         {saving ? 'Saving…' : draft.id ? 'Save project' : 'Create project'}
                                     </Button>

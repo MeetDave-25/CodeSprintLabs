@@ -505,7 +505,7 @@ export default function AdminEnrollmentRequestsPage() {
                         className="bg-[#0f0f13] border border-white/10 rounded-xl p-4 sm:p-6 w-full max-w-2xl"
                     >
                         {/* Modal header */}
-                        <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-start justify-between gap-3 mb-4">
                             <div>
                                 <h2 className="text-xl sm:text-2xl font-bold">Request Details</h2>
                                 <p className="text-xs text-gray-400">Review and take action</p>
@@ -585,7 +585,7 @@ export default function AdminEnrollmentRequestsPage() {
                                                 <p className="text-xs text-gray-400">Attached with request</p>
                                             </div>
                                         </div>
-                                        <div className="flex gap-2 flex-wrap">
+                                        <div className="flex flex-wrap gap-2 flex-wrap">
                                             <Button variant="outline" size="sm" onClick={() => handleViewResume(selectedRequest.id)}><Eye size={13} className="mr-1" />View</Button>
                                             <Button variant="primary" size="sm" onClick={() => handleDownloadResume(selectedRequest.id, selectedRequest.studentName)}><Download size={13} className="mr-1" />Download</Button>
                                             <Button variant="outline" size="sm" onClick={() => handleClearResume(selectedRequest.id)} className="text-red-400 border-red-400/30 hover:bg-red-500/10"><Trash2 size={13} className="mr-1" />Clear</Button>
@@ -615,7 +615,7 @@ export default function AdminEnrollmentRequestsPage() {
                                         rows={3}
                                         className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder-gray-400 focus:outline-none focus:border-brand-500 mb-3"
                                     />
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <Button variant="primary" className="flex-1" onClick={() => handleApprove(selectedRequest.id)} disabled={isProcessing}>
                                             {isProcessing ? 'Processing...' : <><CheckCircle size={15} className="mr-1.5" />Approve</>}
                                         </Button>

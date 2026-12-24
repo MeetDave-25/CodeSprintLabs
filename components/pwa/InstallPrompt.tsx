@@ -102,7 +102,8 @@ export default function InstallPrompt() {
         return () => clearTimeout(t);
     }, []);
 
-    const hiddenHere = pathname?.startsWith('/auth');
+    // Not on login, and not in the admin panel, where it covered the content on phones.
+    const hiddenHere = pathname?.startsWith('/auth') || pathname?.startsWith('/admin');
     if (!ready || dismissed || installed || hiddenHere || (!canPrompt && !ios)) return null;
 
     const close = () => {
