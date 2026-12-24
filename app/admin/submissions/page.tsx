@@ -27,6 +27,7 @@ interface Submission {
     url?: string;
     notes: string;
     grade?: number;
+    taskPoints: number;
     points?: number;
     feedback?: string;
 }
@@ -73,7 +74,8 @@ export default function AdminSubmissionsPage() {
                 status: s.status || 'pending',
                 repositoryUrl: s.githubLink || s.url || s.repositoryUrl || '',
                 notes: s.notes || '',
-                grade: s.pointsAwarded || s.points || s.grade,
+                grade: s.status === 'approved' ? Number(s.pointsAwarded) || 0 : undefined,
+                taskPoints: Number(s.taskPoints) || 100,
                 feedback: s.feedback || ''
             }));
             setSubmissions(normalized);
@@ -116,15 +118,22 @@ export default function AdminSubmissionsPage() {
 
     const handleApprove = async () => {
         if (!selectedSubmission) return;
+        const marks = Number(reviewGrade);
+        const max = selectedSubmission.taskPoints;
+        if (reviewGrade.trim() === '' || !Number.isInteger(marks) || marks < 0 || marks > max) {
+            alert(`Please enter whole marks from 0 to ${max}`);
+            return;
+        }
+        const isEdit = selectedSubmission.status === 'approved';
         setIsProcessing(true);
         try {
             const response = await api.put(`/admin/submissions/${selectedSubmission.id}/review`, {
                 status: 'approved',
                 feedback: reviewFeedback,
-                points: parseInt(reviewGrade) || 0
+                points: marks
             });
             if (response.data.status === 'success') {
-                alert('Submission approved successfully!');
+                alert(isEdit ? 'Marks updated!' : 'Submission approved successfully!');
                 setSelectedSubmission(null);
                 setReviewGrade('');
                 setReviewFeedback('');
@@ -498,10 +507,10 @@ export default function AdminSubmissionsPage() {
                                             <span className="text-gray-400">Notes:</span> {submission.notes}
                                         </div>
                                     )}
-                                    {submission.grade && (
+                                    {submission.grade !== undefined && (
                                         <div className="text-sm">
-                                            <span className="text-gray-400">Grade:</span>{' '}
-                                            <span className="font-semibold text-brand-400">{submission.grade}/100</span>
+                                            <span className="text-gray-400">Marks:</span>{' '}
+                                            <span className="font-semibold text-brand-400">{submission.grade}/{submission.taskPoints}</span>
                                         </div>
                                     )}
                                     {submission.feedback && (
@@ -523,7 +532,7 @@ export default function AdminSubmissionsPage() {
                                         }}
                                     >
                                         <Eye size={16} className="mr-2" />
-                                        {submission.status === 'pending' ? 'Review' : 'View Details'}
+                                        {submission.status === 'pending' ? 'Review' : submission.status === 'approved' ? 'View / Edit marks' : 'View Details'}
                                     </Button>
                                     <Button
                                         variant="ghost"
@@ -662,18 +671,19 @@ export default function AdminSubmissionsPage() {
                                         </div>
                                     </div>
 
-                                    {selectedSubmission.status === 'pending' && (
+                                    {selectedSubmission.status !== 'rejected' && (
                                         <>
                                             {/* Grade Input */}
                                             <div>
-                                                <label className="block text-sm font-medium mb-2 text-white">Points to Award</label>
+                                                <label className="block text-sm font-medium mb-2 text-white">Marks (out of {selectedSubmission.taskPoints})</label>
                                                 <input
                                                     type="number"
                                                     min="0"
-                                                    max="100"
+                                                    max={selectedSubmission.taskPoints}
+                                                    step="1"
                                                     value={reviewGrade}
                                                     onChange={(e) => setReviewGrade(e.target.value)}
-                                                    placeholder="Enter points (e.g., 10)"
+                                                    placeholder={`0 to ${selectedSubmission.taskPoints}`}
                                                     className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                                                 />
                                             </div>
@@ -703,8 +713,9 @@ export default function AdminSubmissionsPage() {
                                                     ) : (
                                                         <ThumbsUp size={16} className="mr-2" />
                                                     )}
-                                                    {isProcessing ? 'Processing...' : 'Approve'}
+                                                    {isProcessing ? 'Saving...' : selectedSubmission.status === 'approved' ? 'Save marks' : 'Approve'}
                                                 </Button>
+                                                {selectedSubmission.status === 'pending' && (
                                                 <Button
                                                     variant="outline"
                                                     className="flex-1 border-red-500 text-red-400 hover:bg-red-500/10"
@@ -718,26 +729,15 @@ export default function AdminSubmissionsPage() {
                                                     )}
                                                     {isProcessing ? 'Processing...' : 'Reject'}
                                                 </Button>
+                                                )}
                                             </div>
                                         </>
                                     )}
 
-                                    {selectedSubmission.status !== 'pending' && (
-                                        <div className="space-y-3">
-                                            {selectedSubmission.grade !== undefined && (
-                                                <div className="p-4 bg-white/10 rounded-lg border border-white/10">
-                                                    <div className="text-sm text-gray-400 mb-1">Points Awarded</div>
-                                                    <div className="text-2xl font-bold gradient-text">
-                                                        {selectedSubmission.grade} points
-                                                    </div>
-                                                </div>
-                                            )}
-                                            {selectedSubmission.feedback && (
-                                                <div className="p-4 bg-white/10 rounded-lg border border-white/10">
-                                                    <div className="text-sm text-gray-400 mb-1">Feedback</div>
-                                                    <div className="text-sm text-white">{selectedSubmission.feedback}</div>
-                                                </div>
-                                            )}
+                                    {selectedSubmission.status === 'rejected' && selectedSubmission.feedback && (
+                                        <div className="p-4 bg-white/10 rounded-lg border border-white/10">
+                                            <div className="text-sm text-gray-400 mb-1">Feedback</div>
+                                            <div className="text-sm text-white">{selectedSubmission.feedback}</div>
                                         </div>
                                     )}
 

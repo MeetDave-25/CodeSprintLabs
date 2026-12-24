@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
                    COALESCE(NULLIF(s."taskTitle", ''), t.title) AS "taskTitle",
                    COALESCE(u.email, '') AS "studentEmail",
                    i.title AS "internshipTitle",
+                   t.points AS "taskPoints",
                    t."projectId", ip.title AS "projectTitle"
             FROM submissions s
             LEFT JOIN tasks t ON t.id::text = s."taskId"

@@ -19,7 +19,6 @@ export async function PUT(
 
     try {
         const id = params.id;
-        const authUser = await getAuthUser();
         const body = await request.json().catch(() => ({}));
         const { status, feedback = null, points = null } = body;
 
@@ -31,7 +30,7 @@ export async function PUT(
         }
 
         const existing = await sql`
-            SELECT * FROM submissions WHERE id = ${id} LIMIT 1
+            SELECT * FROM submissions WHERE id::text = ${String(id)} LIMIT 1
         `;
 
         if (!existing || existing.length === 0) {
@@ -39,55 +38,58 @@ export async function PUT(
         }
 
         const sub = existing[0];
-        const isAlreadyApproved = sub.status === 'approved';
+        const wasApproved = sub.status === 'approved';
 
-        // Find associated task points if not explicitly specified
         let awardedPoints = 0;
         if (status === 'approved') {
-            if (points !== null && points !== undefined) {
-                awardedPoints = Number(points) || 0;
-            } else if (sub.taskId) {
-                const taskRows = await sql`
-                    SELECT points FROM tasks WHERE id = ${sub.taskId} LIMIT 1
-                `;
-                awardedPoints = Number(taskRows[0]?.points) || 10;
-            } else {
-                awardedPoints = 10;
+            const taskRows = await sql`SELECT points FROM tasks WHERE id::text = ${String(sub.taskId ?? '')} LIMIT 1`;
+            const maxPoints = Number(taskRows[0]?.points) || 100;
+            awardedPoints = points === null || points === '' ? maxPoints : Number(points);
+            if (!Number.isInteger(awardedPoints) || awardedPoints < 0 || awardedPoints > maxPoints) {
+                return NextResponse.json({ message: `Marks must be a whole number from 0 to ${maxPoints}.` }, { status: 422 });
             }
         }
 
-        // Update submission
+        // One statement, so the submission and the student's totals can never disagree. Totals move
+        // by the difference from what this submission counted for before (0 unless it was approved).
         const updated = await sql`
-            UPDATE submissions
-            SET
-                status = ${status},
-                feedback = ${feedback},
-                "pointsAwarded" = ${awardedPoints},
-                "reviewedBy" = ${authUser ? String(authUser.id) : null},
-                "reviewedAt" = NOW(),
-                updated_at = NOW()
-            WHERE id = ${id}
-            RETURNING *
-        `;
-
-        // If newly approved, increment student points and tasksCompleted
-        if (status === 'approved' && !isAlreadyApproved && sub.studentId) {
-            await sql`
-                UPDATE users
-                SET
-                    "totalPoints" = "totalPoints" + ${awardedPoints},
-                    "tasksCompleted" = "tasksCompleted" + 1,
+            WITH old AS (
+                SELECT id, "studentId",
+                       CASE WHEN status = 'approved' THEN COALESCE("pointsAwarded", 0) ELSE 0 END AS pts,
+                       CASE WHEN status = 'approved' THEN 1 ELSE 0 END AS done
+                FROM submissions WHERE id::text = ${String(id)} FOR UPDATE
+            ), upd AS (
+                UPDATE submissions s SET
+                    status = ${status}::text,
+                    feedback = ${feedback}::text,
+                    "pointsAwarded" = ${awardedPoints}::int,
+                    "reviewedBy" = ${String(authUser.id)}::text,
+                    "reviewedAt" = NOW(),
                     updated_at = NOW()
-                WHERE id = ${sub.studentId}
-            `;
-        }
+                FROM old WHERE s.id = old.id
+                RETURNING s.*
+            ), totals AS (
+                UPDATE users u SET
+                    "totalPoints" = GREATEST(0, COALESCE(u."totalPoints", 0) + ${awardedPoints}::int - old.pts),
+                    "tasksCompleted" = GREATEST(0, COALESCE(u."tasksCompleted", 0) + ${status === 'approved' ? 1 : 0}::int - old.done),
+                    updated_at = NOW()
+                FROM old WHERE u.id::text = old."studentId"::text
+                RETURNING u.id
+            )
+            SELECT * FROM upd
+        `;
+        const marksEdited = wasApproved && status === 'approved';
+        const unchanged = marksEdited
+            && Number(sub.pointsAwarded) === awardedPoints && (sub.feedback || '') === (feedback || '');
 
         // Notify student (bell + phone)
-        if (sub.studentId) {
+        if (sub.studentId && !unchanged) {
             await notifyUser({
                 userId: sub.studentId,
-                title: status === 'approved' ? 'Task approved ✅' : 'Task needs changes',
-                message: status === 'approved'
+                title: marksEdited ? 'Marks updated' : status === 'approved' ? 'Task approved ✅' : 'Task needs changes',
+                message: marksEdited
+                    ? `Your marks for "${sub.taskTitle || 'a task'}" are now ${awardedPoints}.`
+                    : status === 'approved'
                     ? 'Great job! Your submission has been approved and points awarded.'
                     : 'Your submission requires changes: ' + (feedback || 'check the details on your tasks page.'),
                 type: 'submission',

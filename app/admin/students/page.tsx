@@ -10,6 +10,7 @@ import Badge from '@/components/ui/Badge';
 import { adminService } from '@/lib/services';
 import StudentFormModal from '@/components/admin/StudentFormModal';
 import StudentInternships from '@/components/admin/StudentInternships';
+import StudentMarks from '@/components/admin/StudentMarks';
 
 interface Student {
     id: string;
@@ -95,6 +96,8 @@ export default function AdminStudentsPage() {
             const response = await adminService.getStudents(params);
             const studentsData = response.data.students || [];
             setStudents(studentsData);
+            // Keep the open detail panel in step with the refreshed list.
+            setSelectedStudent((open) => open && (studentsData.find((s: Student) => getStudentId(s) === getStudentId(open)) || open));
 
             // Extract unique internships from students
             const internships = new Set<string>();
@@ -321,7 +324,7 @@ export default function AdminStudentsPage() {
                                         {student.enrolledInternships?.length ? student.enrolledInternships.join(', ') : 'No internships'}
                                     </div>
                                     <div className="mt-1 text-xs text-gray-400">
-                                        {student.tasksCompleted || 0} tasks done Â· {student.totalPoints || 0} points
+                                        {student.tasksCompleted || 0} tasks done · {student.totalPoints || 0} points
                                     </div>
                                     <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
                                         <Button variant="outline" size="sm" onClick={() => setSelectedStudent(student)}>
@@ -503,6 +506,12 @@ export default function AdminStudentsPage() {
                                     key={getStudentId(selectedStudent)}
                                     studentId={getStudentId(selectedStudent)}
                                     studentName={selectedStudent.name}
+                                    onChanged={() => { fetchStudents(); fetchStats(); }}
+                                />
+
+                                <StudentMarks
+                                    key={`marks-${getStudentId(selectedStudent)}`}
+                                    studentId={getStudentId(selectedStudent)}
                                     onChanged={() => { fetchStudents(); fetchStats(); }}
                                 />
 

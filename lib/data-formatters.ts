@@ -122,6 +122,8 @@ export function formatSubmission(s: any) {
         reviewedBy: s.reviewedBy ? String(s.reviewedBy) : null,
         reviewedAt: s.reviewedAt ? new Date(s.reviewedAt).toISOString() : null,
         pointsAwarded: Number(s.pointsAwarded) || 0,
+        /** Maximum marks for the task. */
+        taskPoints: Number(s.taskPoints) || 100,
         created_at: s.created_at,
         updated_at: s.updated_at,
     };

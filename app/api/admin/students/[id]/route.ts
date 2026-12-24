@@ -34,7 +34,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
         }
 
         const enrollments = await sql`
-            SELECT e.id, e.status, e.created_at AS "createdAt",
+            SELECT e.id, e.status, e.marks, e.created_at AS "createdAt",
                 COALESCE(i.title, 'Internship #' || e."internshipId"::text) AS "internshipTitle"
             FROM enrollment_requests e
             LEFT JOIN internships i ON i.id::text = e."internshipId"::text

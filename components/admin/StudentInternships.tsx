@@ -10,6 +10,7 @@ interface Enrollment {
     id: string | number;
     status: string;
     internshipTitle: string;
+    marks?: number | null;
     createdAt?: string;
 }
 
@@ -116,6 +117,9 @@ export default function StudentInternships({ studentId, studentName, onChanged }
                                         </div>
                                     )}
                                 </div>
+                                {e.marks !== null && e.marks !== undefined && (
+                                    <span className="shrink-0 text-sm font-semibold text-brand-300">{e.marks}/50</span>
+                                )}
                                 <Badge variant={st.variant} className="shrink-0 text-xs">{st.label}</Badge>
                                 <Button
                                     variant="ghost"
