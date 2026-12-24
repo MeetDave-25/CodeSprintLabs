@@ -65,7 +65,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
                     "startDate" = ${startDate.toISOString()}, "endDate" = ${endDate.toISOString()},
                     "plannedEndDate" = ${endDate.toISOString()},
                     "mouGenerated" = true, "offerLetterGenerated" = true,
-                    "withdrawalRequested" = false, "withdrawalStatus" = NULL, "withdrawalReason" = NULL,
+                    "withdrawalRequested" = false, "withdrawalStatus" = 'not_requested', "withdrawalReason" = NULL,
                     updated_at = NOW()
                 WHERE id = ${existing[0].id}
                 RETURNING id

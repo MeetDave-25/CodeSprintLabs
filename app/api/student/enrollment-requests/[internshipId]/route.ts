@@ -34,12 +34,12 @@ export async function POST(
             return NextResponse.json({ message: 'This internship is no longer accepting applications' }, { status: 400 });
         }
 
-        // Check already applied. A rejected application does not block a new one:
-        // the student may apply again (the old request stays as history).
+        // Check already applied. A rejected or withdrawn application does not block a new one:
+        // the student may apply again (the old request stays as history, with its letters).
         const existing = await sql`
             SELECT id, status FROM enrollment_requests
             WHERE "userId"::text = ${String(authUser.id)} AND "internshipId"::text = ${String(internshipId)}
-              AND status <> 'rejected'
+              AND status NOT IN ('rejected', 'withdrawn')
             ORDER BY created_at DESC
             LIMIT 1
         `;
@@ -156,3 +156,29 @@ export async function POST(
     }
 }
 
+// DELETE /api/student/enrollment-requests/[internshipId] - cancel my own application while it is still pending
+export async function DELETE(
+    _request: NextRequest,
+    { params }: { params: { internshipId: string } }
+) {
+    try {
+        const authUser = await getAuthUser();
+        if (!authUser) {
+            return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+        }
+
+        const removed = await sql`
+            DELETE FROM enrollment_requests
+            WHERE "userId"::text = ${String(authUser.id)} AND "internshipId"::text = ${String(params.internshipId)}
+              AND status = 'pending'
+            RETURNING id
+        `;
+        if (removed.length === 0) {
+            return NextResponse.json({ message: 'This application was already reviewed or cancelled. Refresh the page to see its status.' }, { status: 409 });
+        }
+        return NextResponse.json({ status: 'success', message: 'Application cancelled' });
+    } catch (error: any) {
+        console.error('DELETE /api/student/enrollment-requests error:', error);
+        return NextResponse.json({ message: publicError(error) }, { status: 500 });
+    }
+}

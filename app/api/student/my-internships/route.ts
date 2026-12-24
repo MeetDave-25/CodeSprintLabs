@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
-import { DOC_STATUSES, ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
+import { ensureLifecycleSchema } from '@/lib/enrollment-lifecycle';
 import { ensureInternshipProjectsSchema } from '@/lib/internship-projects';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// GET student's enrolled internships
+// GET student's enrolled internships. Withdrawn ones are left out: their letters stay on the
+// Documents page, and the student can apply again from the internship page.
 export async function GET(request: NextRequest) {
     try {
         const authUser = await getAuthUser();
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
             FROM enrollment_requests e
             LEFT JOIN internships i ON i.id::text = e."internshipId"::text
             WHERE e."userId"::text = ${uid}
-              AND e.status = ANY(${DOC_STATUSES})
+              AND e.status IN ('approved', 'completion_requested', 'completed')
             ORDER BY e."approvedAt" DESC NULLS LAST, e.created_at DESC
         `;
 
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
             return {
                 ...r,
                 progress,
-                status: r.enrollmentStatus === 'withdrawn' ? 'withdrawn' : progress >= 100 ? 'completed' : 'active',
+                status: progress >= 100 ? 'completed' : 'active',
             };
         });
 

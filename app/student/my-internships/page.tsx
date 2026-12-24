@@ -52,7 +52,7 @@ export default function MyInternshipsPage() {
     const [internships, setInternships] = useState<Internship[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
-    const [filter, setFilter] = useState<'all' | 'active' | 'completed' | 'withdrawn'>('all');
+    const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
 
     useEffect(() => {
         fetchInternships();
@@ -98,9 +98,6 @@ export default function MyInternshipsPage() {
     };
 
     const getStatusBadge = (internship: Internship) => {
-        if (internship.withdrawalStatus === 'approved') {
-            return <Badge variant="danger"><LogOut size={12} className="mr-1" />Withdrawn</Badge>;
-        }
         if (internship.withdrawalStatus === 'pending') {
             return <Badge variant="warning"><Clock size={12} className="mr-1" />Withdrawal Pending</Badge>;
         }
@@ -118,11 +115,9 @@ export default function MyInternshipsPage() {
         // Status filter
         let matchesFilter = true;
         if (filter === 'active') {
-            matchesFilter = internship.progress < 100 && internship.withdrawalStatus !== 'approved';
+            matchesFilter = internship.progress < 100;
         } else if (filter === 'completed') {
             matchesFilter = internship.progress >= 100;
-        } else if (filter === 'withdrawn') {
-            matchesFilter = internship.withdrawalStatus === 'approved';
         }
         
         return matchesSearch && matchesFilter;
@@ -130,9 +125,8 @@ export default function MyInternshipsPage() {
 
     const stats = {
         total: internships.length,
-        active: internships.filter(i => i.progress < 100 && i.withdrawalStatus !== 'approved').length,
+        active: internships.filter(i => i.progress < 100).length,
         completed: internships.filter(i => i.progress >= 100).length,
-        withdrawn: internships.filter(i => i.withdrawalStatus === 'approved').length,
     };
 
     if (isLoading) {
@@ -160,7 +154,7 @@ export default function MyInternshipsPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
                 <Card className="bg-gradient-to-br from-blue-600/20 to-cyan-600/20 border-blue-500/30">
                     <CardContent className="p-4 text-center">
                         <div className="text-3xl font-bold text-blue-400">{stats.total}</div>
@@ -179,12 +173,6 @@ export default function MyInternshipsPage() {
                         <div className="text-sm text-gray-400">Completed</div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-orange-600/20 to-red-600/20 border-orange-500/30">
-                    <CardContent className="p-4 text-center">
-                        <div className="text-3xl font-bold text-orange-400">{stats.withdrawn}</div>
-                        <div className="text-sm text-gray-400">Withdrawn</div>
-                    </CardContent>
-                </Card>
             </div>
 
             {/* Search and Filter */}
@@ -200,7 +188,7 @@ export default function MyInternshipsPage() {
                     />
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                    {(['all', 'active', 'completed', 'withdrawn'] as const).map((f) => (
+                    {(['all', 'active', 'completed'] as const).map((f) => (
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
@@ -247,9 +235,7 @@ export default function MyInternshipsPage() {
                                 hover3d 
                                 glow
                                 className={`cursor-pointer transition-all ${
-                                    internship.withdrawalStatus === 'approved'
-                                        ? 'border-orange-500/30 bg-gradient-to-br from-orange-900/10 to-red-900/10'
-                                        : internship.withdrawalStatus === 'pending'
+                                    internship.withdrawalStatus === 'pending'
                                         ? 'border-yellow-500/30'
                                         : internship.progress >= 100
                                         ? 'border-green-500/30'
@@ -260,16 +246,8 @@ export default function MyInternshipsPage() {
                                 <CardHeader>
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                                                internship.withdrawalStatus === 'approved'
-                                                    ? 'bg-orange-500/20'
-                                                    : 'bg-brand-400 on-neon hover:bg-brand-300'
-                                            }`}>
-                                                {internship.withdrawalStatus === 'approved' ? (
-                                                    <LogOut size={24} className="text-orange-400" />
-                                                ) : (
-                                                    <Briefcase size={24} className="text-white" />
-                                                )}
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-brand-400 on-neon hover:bg-brand-300`}>
+                                                <Briefcase size={24} className="text-white" />
                                             </div>
                                             <div>
                                                 <CardTitle className="text-lg">{internship.title}</CardTitle>
@@ -281,22 +259,20 @@ export default function MyInternshipsPage() {
                                 </CardHeader>
                                 <CardContent>
                                     {/* Progress Section */}
-                                    {internship.withdrawalStatus !== 'approved' && (
-                                        <div className="mb-4">
-                                            <div className="flex justify-between text-sm mb-2">
-                                                <span className="text-gray-400">Progress</span>
-                                                <span className="font-semibold">{internship.progress}%</span>
-                                            </div>
-                                            <ProgressBar 
-                                                value={internship.progress} 
-                                                variant={internship.progress >= 100 ? 'success' : 'default'} 
-                                            />
-                                            <div className="flex justify-between text-xs text-gray-500 mt-1">
-                                                <span>{internship.tasksCompleted} tasks completed</span>
-                                                <span>{internship.totalTasks} total</span>
-                                            </div>
+                                    <div className="mb-4">
+                                        <div className="flex justify-between text-sm mb-2">
+                                            <span className="text-gray-400">Progress</span>
+                                            <span className="font-semibold">{internship.progress}%</span>
                                         </div>
-                                    )}
+                                        <ProgressBar 
+                                            value={internship.progress} 
+                                            variant={internship.progress >= 100 ? 'success' : 'default'} 
+                                        />
+                                        <div className="flex justify-between text-xs text-gray-500 mt-1">
+                                            <span>{internship.tasksCompleted} tasks completed</span>
+                                            <span>{internship.totalTasks} total</span>
+                                        </div>
+                                    </div>
 
                                     {/* Withdrawal Pending Notice */}
                                     {internship.withdrawalStatus === 'pending' && (
@@ -304,16 +280,6 @@ export default function MyInternshipsPage() {
                                             <div className="flex items-center gap-2 text-yellow-400 text-sm">
                                                 <AlertTriangle size={16} />
                                                 <span>Withdrawal request pending approval</span>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Withdrawn Notice */}
-                                    {internship.withdrawalStatus === 'approved' && (
-                                        <div className="mb-4 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
-                                            <div className="flex items-center gap-2 text-orange-400 text-sm">
-                                                <LogOut size={16} />
-                                                <span>You have withdrawn from this internship</span>
                                             </div>
                                         </div>
                                     )}
@@ -335,13 +301,10 @@ export default function MyInternshipsPage() {
                                     {/* Action Button */}
                                     <div className="mt-4 pt-4 border-t border-white/10">
                                         <Button 
-                                            variant={internship.withdrawalStatus === 'approved' ? 'secondary' : 'primary'} 
+                                            variant="primary"
                                             className="w-full group"
                                         >
-                                            {internship.withdrawalStatus === 'approved' 
-                                                ? 'View Documents' 
-                                                : 'View Details'
-                                            }
+                                            View Details
                                             <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
                                         </Button>
                                     </div>
@@ -364,7 +327,8 @@ export default function MyInternshipsPage() {
                             <p className="text-sm text-gray-400">
                                 Click on any active internship and scroll down to find the "Leave Internship" option. 
                                 You can submit a withdrawal request with your reason, and after admin approval, 
-                                you'll receive a Partial Completion Letter and Relieving Letter.
+                                it leaves this list. Your Partial Completion Letter and Relieving Letter will be on the Documents page, 
+                                and you can apply again anytime.
                             </p>
                         </div>
                     </div>

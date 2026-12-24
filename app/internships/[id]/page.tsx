@@ -55,6 +55,8 @@ export default function InternshipDetailPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isEnrolling, setIsEnrolling] = useState(false);
     const [enrolled, setEnrolled] = useState(false);
+    const [previouslyWithdrawn, setPreviouslyWithdrawn] = useState(false);
+    const [isCancelling, setIsCancelling] = useState(false);
     const [requestPending, setRequestPending] = useState(false);
     // Latest application for this internship was rejected: the student may apply again.
     const [previousRejection, setPreviousRejection] = useState<{ at?: string; note?: string } | null>(null);
@@ -186,6 +188,7 @@ export default function InternshipDetailPage() {
             }
 
             const latest = forThis[0];
+            setPreviouslyWithdrawn(latest?.status === 'withdrawn');
             setPreviousRejection(
                 latest?.status === 'rejected'
                     ? { at: latest.rejectedAt || latest.updated_at, note: latest.adminNote || '' }
@@ -193,6 +196,20 @@ export default function InternshipDetailPage() {
             );
         } catch (err) {
             console.error('Error checking enrollment status:', err);
+        }
+    };
+
+    const handleCancelApplication = async () => {
+        if (!window.confirm('Cancel your application for this internship? You can apply again later.')) return;
+        setIsCancelling(true);
+        try {
+            await api.delete(`/student/enrollment-requests/${internshipId}`);
+            setRequestPending(false);
+            await checkEnrollmentStatus();
+        } catch (error: any) {
+            alert(error?.response?.data?.message || 'Could not cancel your application. Please try again.');
+        } finally {
+            setIsCancelling(false);
         }
     };
 
@@ -447,6 +464,14 @@ export default function InternshipDetailPage() {
                                         >
                                             View My Requests
                                         </Button>
+                                        <Button
+                                            variant="ghost"
+                                            className="mt-2 w-full text-red-300 hover:text-red-200"
+                                            onClick={handleCancelApplication}
+                                            disabled={isCancelling}
+                                        >
+                                            {isCancelling ? 'Cancelling...' : 'Cancel application'}
+                                        </Button>
                                     </div>
                                 ) : (
                                     <div>
@@ -462,6 +487,12 @@ export default function InternshipDetailPage() {
                                                 {internship.enrolled === 1 ? 'student has' : 'students have'} enrolled in this internship
                                             </div>
                                         </div>
+                                        {previouslyWithdrawn && (
+                                            <div className="mb-4 rounded-xl bg-white/5 px-4 py-3 text-sm ring-1 ring-white/10">
+                                                <div className="font-semibold text-white">You left this internship earlier</div>
+                                                <p className="mt-1 text-gray-400">You can apply again. Your earlier letters are on your Documents page.</p>
+                                            </div>
+                                        )}
                                         {previousRejection && (
                                             <div className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm ring-1 ring-red-500/25">
                                                 <div className="font-semibold text-red-300">
@@ -481,7 +512,7 @@ export default function InternshipDetailPage() {
                                             className="w-full"
                                             onClick={() => setShowRequestModal(true)}
                                         >
-                                            {previousRejection ? 'Apply Again' : 'Request Enrollment'}
+                                            {previousRejection || previouslyWithdrawn ? 'Apply Again' : 'Request Enrollment'}
                                         </Button>
                                         <p className="text-xs text-gray-500 text-center mt-2">
                                             Your request will be reviewed by an admin
