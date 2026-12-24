@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import { getAuthUser } from '@/lib/auth-server';
+import { getAuthUser, hashPassword } from '@/lib/auth-server';
+import { parseStudentInput, generatePassword, shapeStudent } from '@/lib/admin-students';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -120,3 +121,58 @@ export async function GET(request: NextRequest) {
     }
 }
 
+/**
+ * Creates a student account. If no password is given, a random one is generated and
+ * returned once in the response so the admin can share it with the student.
+ */
+export async function POST(request: NextRequest) {
+    try {
+        const authUser = await getAuthUser();
+        if (!authUser || authUser.role !== 'admin') {
+            return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+        }
+
+        const body = await request.json().catch(() => ({}));
+        const parsed = parseStudentInput(body, true);
+        if ('error' in parsed) return NextResponse.json({ message: parsed.error }, { status: 422 });
+        const d = parsed.data;
+
+        const taken = await sql`SELECT id FROM users WHERE LOWER(email) = ${d.email!} LIMIT 1`;
+        if (taken.length > 0) {
+            return NextResponse.json({ message: 'An account with this email already exists.' }, { status: 422 });
+        }
+
+        const generated = d.password ? null : generatePassword();
+        const hashed = await hashPassword(d.password || generated!);
+        const now = new Date().toISOString();
+
+        const inserted = await sql`
+            INSERT INTO users (
+                name, email, password, role, phone, city, bio, "collegeName", course,
+                "enrollmentNumber", "rollNumber", status, "joinedDate", email_verified_at,
+                "totalPoints", "tasksCompleted", "coursesCompleted", created_at, updated_at
+            ) VALUES (
+                ${d.name!}, ${d.email!}, ${hashed}, 'student', ${d.phone ?? null}, ${d.city ?? null},
+                ${d.bio ?? null}, ${d.collegeName ?? null}, ${d.course ?? null},
+                ${d.enrollmentNumber ?? null}, ${d.rollNumber ?? null}, ${d.status || 'active'},
+                ${now}, ${now}, ${d.totalPoints ?? 0}, 0, 0, NOW(), NOW()
+            )
+            RETURNING id, name, email, role, avatar, status, phone, city, bio,
+                "collegeName", course, "enrollmentNumber", "rollNumber",
+                "totalPoints", "tasksCompleted", "coursesCompleted", created_at AS "createdAt"
+        `;
+
+        return NextResponse.json(
+            {
+                message: 'Student created successfully',
+                student: { ...shapeStudent(inserted[0]), enrolledInternships: [] },
+                // Shown once to the admin; never stored in plain text.
+                generatedPassword: generated,
+            },
+            { status: 201 }
+        );
+    } catch (error: any) {
+        console.error('POST /api/admin/students error:', error);
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    }
+}

@@ -13,9 +13,13 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
         }
 
-        const [total, active] = await Promise.all([
+        const [total, active, extra] = await Promise.all([
             sql`SELECT COUNT(*) as count FROM users WHERE role = 'student'`,
             sql`SELECT COUNT(*) as count FROM users WHERE role = 'student' AND status = 'active'`,
+            sql`SELECT COUNT(*) FILTER (WHERE status = 'inactive') AS inactive,
+                       COUNT(*) FILTER (WHERE status = 'blocked') AS "blockedOnly",
+                       COALESCE(ROUND(AVG("totalPoints")), 0) AS "avgPoints"
+                FROM users WHERE role = 'student'`,
         ]);
 
         return NextResponse.json({
@@ -23,7 +27,11 @@ export async function GET(request: NextRequest) {
             data: {
                 total: Number(total[0]?.count) || 0,
                 active: Number(active[0]?.count) || 0,
-                blocked: (Number(total[0]?.count) || 0) - (Number(active[0]?.count) || 0),
+                // Kept for older callers: everyone not active.
+                notActive: (Number(total[0]?.count) || 0) - (Number(active[0]?.count) || 0),
+                inactive: Number(extra[0]?.inactive) || 0,
+                blocked: Number(extra[0]?.blockedOnly) || 0,
+                avgPoints: Number(extra[0]?.avgPoints) || 0,
             },
         });
     } catch (error: any) {

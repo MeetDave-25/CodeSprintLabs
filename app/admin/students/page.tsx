@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, UserCheck, UserX, Mail, Phone, Calendar, Award, Eye, X, Loader2, Trash2, BarChart2 } from 'lucide-react';
+import { Search, Filter, UserCheck, UserX, Mail, Phone, Calendar, Award, Eye, X, Loader2, Trash2, BarChart2, Plus, Pencil, Ban } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { adminService } from '@/lib/services';
+import StudentFormModal from '@/components/admin/StudentFormModal';
 
 interface Student {
     id: string;
@@ -37,20 +38,31 @@ interface Stats {
     total: number;
     active: number;
     inactive: number;
+    blocked: number;
     avgPoints: number;
+}
+
+const EMPTY_STATS: Stats = { total: 0, active: 0, inactive: 0, blocked: 0, avgPoints: 0 };
+
+function StatusBadge({ status }: { status: Student['status'] }) {
+    if (status === 'active') return <Badge variant="success"><UserCheck size={12} className="mr-1" /> Active</Badge>;
+    if (status === 'blocked') return <Badge variant="danger"><Ban size={12} className="mr-1" /> Blocked</Badge>;
+    return <Badge variant="default"><UserX size={12} className="mr-1" /> Inactive</Badge>;
 }
 
 export default function AdminStudentsPage() {
     const router = useRouter();
     const [students, setStudents] = useState<Student[]>([]);
-    const [stats, setStats] = useState<Stats>({ total: 0, active: 0, inactive: 0, avgPoints: 0 });
+    const [stats, setStats] = useState<Stats>(EMPTY_STATS);
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'blocked'>('all');
     const [internshipFilter, setInternshipFilter] = useState<string>('all');
     const [showFilters, setShowFilters] = useState(false);
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
     const [availableInternships, setAvailableInternships] = useState<string[]>([]);
+    // null = closed; { id: undefined } = add new; { id } = edit that student
+    const [form, setForm] = useState<{ id?: string } | null>(null);
 
     // Fetch students and stats from API
     useEffect(() => {
@@ -99,7 +111,14 @@ export default function AdminStudentsPage() {
     const fetchStats = async () => {
         try {
             const response = await adminService.getStudentStats();
-            setStats(response.data.stats || { total: 0, active: 0, inactive: 0, avgPoints: 0 });
+            const d = response.data.data || response.data.stats || {};
+            setStats({
+                total: Number(d.total) || 0,
+                active: Number(d.active) || 0,
+                inactive: Number(d.inactive) || 0,
+                blocked: Number(d.blocked) || 0,
+                avgPoints: Number(d.avgPoints) || 0,
+            });
         } catch (error) {
             console.error('Failed to fetch stats:', error);
         }
@@ -111,13 +130,14 @@ export default function AdminStudentsPage() {
             fetchStudents();
             fetchStats();
             setSelectedStudent(null);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to update student status:', error);
+            alert(error?.response?.data?.message || 'Failed to update status');
         }
     };
 
     const handleDelete = async (studentId: string, studentName: string) => {
-        if (window.confirm(`Are you sure you want to delete ${studentName}? This action cannot be undone.`)) {
+        if (window.confirm(`Delete ${studentName}?\n\nThis permanently removes their account, enrollments, submissions and uploaded files. Issued certificates and payment records are kept.\n\nThis cannot be undone.`)) {
             try {
                 await adminService.deleteStudent(studentId);
                 fetchStudents();
@@ -149,11 +169,15 @@ export default function AdminStudentsPage() {
                     <p className="text-gray-400">View and manage all enrolled students</p>
                 </div>
                 <div className="flex gap-3">
+                <Button variant="primary" onClick={() => setForm({})}>
+                    <Plus size={18} className="mr-2" />
+                    Add Student
+                </Button>
                 <Button variant="outline" onClick={() => router.push('/admin/students/analytics')}>
                     <BarChart2 size={18} className="mr-2" />
                     Analytics
                 </Button>
-                <Button variant="primary" onClick={() => setShowFilters(!showFilters)}>
+                <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
                     <Filter size={18} className="mr-2" />
                     {showFilters ? 'Hide Filters' : 'Show Filters'}
                 </Button>
@@ -176,8 +200,8 @@ export default function AdminStudentsPage() {
                 </Card>
                 <Card>
                     <CardContent className="p-4">
-                        <div className="text-2xl font-bold text-red-400">{stats.inactive}</div>
-                        <div className="text-sm text-gray-400">Inactive</div>
+                        <div className="text-2xl font-bold text-red-400">{stats.inactive} · {stats.blocked}</div>
+                        <div className="text-sm text-gray-400">Inactive · Blocked</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -252,7 +276,7 @@ export default function AdminStudentsPage() {
                             />
                         </div>
                         <div className="flex gap-2">
-                            {(['all', 'active', 'inactive'] as const).map((status) => (
+                            {(['all', 'active', 'inactive', 'blocked'] as const).map((status) => (
                                 <button
                                     key={status}
                                     onClick={() => setStatusFilter(status)}
@@ -333,18 +357,15 @@ export default function AdminStudentsPage() {
                                                 </div>
                                             </td>
                                             <td className="py-4 px-4">
-                                                <Badge variant={student.status === 'active' ? 'success' : 'default'}>
-                                                    {student.status === 'active' ? (
-                                                        <><UserCheck size={12} className="mr-1" /> Active</>
-                                                    ) : (
-                                                        <><UserX size={12} className="mr-1" /> Inactive</>
-                                                    )}
-                                                </Badge>
+                                                <StatusBadge status={student.status} />
                                             </td>
                                             <td className="py-4 px-4">
                                                 <div className="flex items-center gap-2">
-                                                    <Button variant="ghost" size="sm" onClick={() => setSelectedStudent(student)}>
+                                                    <Button variant="ghost" size="sm" onClick={() => setSelectedStudent(student)} aria-label="View">
                                                         <Eye size={14} />
+                                                    </Button>
+                                                    <Button variant="ghost" size="sm" onClick={() => setForm({ id: getStudentId(student) })} aria-label="Edit">
+                                                        <Pencil size={14} />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
@@ -471,7 +492,7 @@ export default function AdminStudentsPage() {
                                 {/* Status Management */}
                                 <div className="pt-4 border-t border-white/10">
                                     <div className="text-sm text-gray-400 mb-2">Change Status</div>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <Button
                                             variant={selectedStudent.status === 'active' ? 'primary' : 'outline'}
                                             size="sm"
@@ -486,11 +507,45 @@ export default function AdminStudentsPage() {
                                         >
                                             Inactive
                                         </Button>
+                                        <Button
+                                            variant={selectedStudent.status === 'blocked' ? 'danger' : 'outline'}
+                                            size="sm"
+                                            onClick={() => handleStatusChange(getStudentId(selectedStudent), 'blocked')}
+                                        >
+                                            <Ban size={14} className="mr-1" /> Blocked
+                                        </Button>
                                     </div>
+                                    <p className="mt-2 text-xs text-gray-500">Blocked students are signed out and cannot log in.</p>
+                                </div>
+
+                                <div className="flex flex-wrap justify-end gap-2 pt-4 border-t border-white/10">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                                        onClick={() => handleDelete(getStudentId(selectedStudent), selectedStudent.name)}
+                                    >
+                                        <Trash2 size={14} className="mr-1" /> Delete
+                                    </Button>
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        onClick={() => { const id = getStudentId(selectedStudent); setSelectedStudent(null); setForm({ id }); }}
+                                    >
+                                        <Pencil size={14} className="mr-1" /> Edit details
+                                    </Button>
                                 </div>
                         </div>
                     </motion.div>
                 </div>
+            )}
+
+            {form && (
+                <StudentFormModal
+                    studentId={form.id}
+                    onClose={() => setForm(null)}
+                    onSaved={() => { fetchStudents(); fetchStats(); }}
+                />
             )}
         </div>
     );

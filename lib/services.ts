@@ -132,6 +132,8 @@ export const adminService = {
     updateStudentStatus: (id: string, status: string) =>
         api.put(`/admin/students/${id}/status`, { status }),
     deleteStudent: (id: string) => api.delete(`/admin/students/${id}`),
+    createStudent: (data: any) => api.post('/admin/students', data),
+    updateStudent: (id: string, data: any) => api.put(`/admin/students/${id}`, data),
 
     // Submissions
     getSubmissions: (filters?: { status?: string; studentId?: string }) =>
