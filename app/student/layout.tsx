@@ -11,6 +11,8 @@ import {
     Compass,
     Library,
     ShieldCheck,
+    MessagesSquare,
+    Trophy,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
@@ -23,6 +25,8 @@ const sections: NavSection[] = [
             { href: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { href: '/student/my-internships', label: 'My Internships', icon: Briefcase },
             { href: '/student/tasks', label: 'Daily Tasks', icon: BookOpen },
+            { href: '/student/hub', label: 'Team Hub', icon: MessagesSquare },
+            { href: '/student/team-wall', label: 'Kudos & Ranks', icon: Trophy },
             { href: '/student/my-courses', label: 'My Courses', icon: GraduationCap },
         ],
     },

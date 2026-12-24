@@ -21,6 +21,8 @@ import {
     Presentation,
     Inbox,
     Briefcase,
+    MessagesSquare,
+    Trophy,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import PortalShell, { type NavSection } from '@/components/layout/PortalShell';
@@ -31,6 +33,8 @@ const sections: NavSection[] = [
         title: 'Overview',
         links: [
             { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+            { href: '/admin/hub', label: 'Team Hub', icon: MessagesSquare },
+            { href: '/admin/team-wall', label: 'Kudos & Ranks', icon: Trophy },
         ],
     },
     {
