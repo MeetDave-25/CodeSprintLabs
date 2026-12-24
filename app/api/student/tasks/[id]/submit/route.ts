@@ -22,6 +22,9 @@ export async function POST(
         }
 
         const taskId = params.id;
+        if (!/^\d{1,18}$/.test(String(taskId))) {
+            return NextResponse.json({ message: 'Task not found' }, { status: 404 });
+        }
         const limited = await hit(`submit:${user.id}`, 30, 60 * 60);
         if (!limited.ok) return tooMany(limited.retryAfter, 'submissions');
 
@@ -47,16 +50,21 @@ export async function POST(
             }
         }
 
-        // Check if student already submitted
+        // Latest earlier submission: pending/approved blocks a new one; rejected may be resubmitted.
         const existing = await sql`
-            SELECT id FROM submissions
+            SELECT id, status FROM submissions
             WHERE "studentId" = ${String(user.id)} AND "taskId" = ${String(taskId)}
+            ORDER BY "submittedAt" DESC NULLS LAST, created_at DESC
             LIMIT 1
         `;
-
-        if (existing && existing.length > 0) {
+        const previous = existing[0];
+        if (previous && previous.status !== 'rejected') {
             return NextResponse.json(
-                { message: 'You have already submitted this task' },
+                {
+                    message: previous.status === 'approved'
+                        ? 'This task is already approved.'
+                        : 'You already submitted this task. It is waiting for review.',
+                },
                 { status: 400 }
             );
         }
@@ -78,18 +86,37 @@ export async function POST(
             screenshotUrl = String(formData.get('screenshotUrl') || '');
         }
 
-        if (githubLink && !isHttpUrl(githubLink.trim())) {
-            return NextResponse.json({ message: 'The project link must be a full web address starting with https://' }, { status: 422 });
+        // Students often paste "github.com/user/repo" without https:// - add it for them.
+        githubLink = withScheme(githubLink);
+        screenshotUrl = screenshotUrl ? withScheme(String(screenshotUrl)) : null;
+        if (githubLink && !isHttpUrl(githubLink)) {
+            return NextResponse.json({ message: 'Please enter a valid link, for example https://github.com/your-name/your-repo' }, { status: 422 });
         }
-        if (screenshotUrl && !isHttpUrl(String(screenshotUrl).trim())) {
-            return NextResponse.json({ message: 'The screenshot link must start with https://' }, { status: 422 });
+        if (screenshotUrl && !isHttpUrl(screenshotUrl)) {
+            return NextResponse.json({ message: 'Please enter a valid screenshot link' }, { status: 422 });
         }
         notes = String(notes || '').slice(0, 5000);
         if (!githubLink || !githubLink.trim()) {
             return NextResponse.json({ message: 'GitHub link is required' }, { status: 422 });
         }
 
-        const inserted = await sql`
+        const inserted = previous
+            ? await sql`
+            UPDATE submissions SET
+                "githubLink" = ${githubLink.trim()},
+                notes = ${notes || null},
+                "screenshotUrl" = ${screenshotUrl || null},
+                "submittedAt" = NOW(),
+                status = 'pending',
+                feedback = NULL,
+                "reviewedAt" = NULL,
+                "reviewedBy" = NULL,
+                "pointsAwarded" = 0,
+                updated_at = NOW()
+            WHERE id = ${previous.id}
+            RETURNING *
+        `
+            : await sql`
             INSERT INTO submissions (
                 "studentId",
                 "studentName",
@@ -121,15 +148,15 @@ export async function POST(
         `;
 
         await notifyAdmins({
-            title: 'New task submission',
-            message: `${user.name || 'A student'} submitted "${task.title || 'a task'}" for review.`,
+            title: previous ? 'Task resubmitted' : 'New task submission',
+            message: `${user.name || 'A student'} ${previous ? 'resubmitted' : 'submitted'} "${task.title || 'a task'}" for review.`,
             type: 'submission',
             link: '/admin/submissions',
         });
 
         return NextResponse.json(
             {
-                message: 'Task submitted successfully',
+                message: previous ? 'Task resubmitted for review' : 'Task submitted successfully',
                 submission: formatSubmission(inserted[0]),
                 data: formatSubmission(inserted[0]),
             },
@@ -144,3 +171,9 @@ export async function POST(
     }
 }
 
+/** Trims the link and adds https:// when the student left out the scheme. */
+function withScheme(value: string): string {
+    const v = String(value || '').trim();
+    if (!v) return '';
+    return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
+}
