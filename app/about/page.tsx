@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Target, Users, Award, Zap, ArrowRight, CheckCircle, User, Linkedin, Github, Twitter, BookOpen } from 'lucide-react';
@@ -12,18 +12,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import api from '@/lib/api';
 import { publicService } from '@/lib/services';
 import { safeUrl } from '@/lib/safe-url';
-
-interface TeamMember {
-    _id: string;
-    name: string;
-    role: string;
-    bio?: string;
-    image?: string;
-    linkedin?: string;
-    github?: string;
-    twitter?: string;
-    gradient: string;
-}
+import TeamMemberDialog, { type TeamMember } from '@/components/about/TeamMemberDialog';
 
 interface Stats {
     totalStudents: number;
@@ -36,6 +25,8 @@ interface Stats {
 
 export default function AboutPage() {
     const [team, setTeam] = useState<TeamMember[]>([]);
+    const [openMember, setOpenMember] = useState<TeamMember | null>(null);
+    const closeMember = useCallback(() => setOpenMember(null), []);
     const [loadingTeam, setLoadingTeam] = useState(true);
     const [stats, setStats] = useState<Stats | null>(null);
     const [loadingStats, setLoadingStats] = useState(true);
@@ -296,7 +287,14 @@ export default function AboutPage() {
                                     viewport={{ once: true }}
                                     transition={{ delay: index * 0.1 }}
                                 >
-                                    <Card hover3d className="h-full">
+                                    <Card hover3d className="group relative h-full">
+                                        {/* Covers the whole card; the social links sit above it. */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenMember(member)}
+                                            aria-label={`Read ${member.name}'s bio`}
+                                            className="absolute inset-0 z-[1] cursor-pointer rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
+                                        />
                                         <div className={`h-48 bg-gradient-to-br ${member.gradient} rounded-t-xl flex items-center justify-center`}>
                                             {member.image ? (
                                                 <img
@@ -318,10 +316,13 @@ export default function AboutPage() {
                                                     {member.bio}
                                                 </CardDescription>
                                             )}
-                                            
+                                            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-400 group-hover:text-brand-300" aria-hidden>
+                                                Read full bio <ArrowRight size={14} />
+                                            </span>
+
                                             {/* Social Links */}
                                             {(member.linkedin || member.github || member.twitter) && (
-                                                <div className="flex gap-3 mt-4 pt-4 border-t border-white/10">
+                                                <div className="relative z-[2] flex gap-3 mt-4 pt-4 border-t border-white/10">
                                                     {member.linkedin && (
                                                         <a
                                                             href={safeUrl(member.linkedin)}
@@ -334,7 +335,7 @@ export default function AboutPage() {
                                                     )}
                                                     {member.github && (
                                                         <a
-                                                            href={member.github}
+                                                            href={safeUrl(member.github)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="text-gray-400 hover:text-white transition-colors"
@@ -344,7 +345,7 @@ export default function AboutPage() {
                                                     )}
                                                     {member.twitter && (
                                                         <a
-                                                            href={member.twitter}
+                                                            href={safeUrl(member.twitter)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="text-gray-400 hover:text-blue-400 transition-colors"
@@ -427,6 +428,7 @@ export default function AboutPage() {
             </section>
 
             <Footer />
+            {openMember && <TeamMemberDialog member={openMember} onClose={closeMember} />}
         </div>
     );
 }
