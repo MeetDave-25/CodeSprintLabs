@@ -149,7 +149,7 @@ export default function AdminProgramsPage() {
     ];
 
     return (
-        <div className="space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-bold">Workshops & FDP</h1>

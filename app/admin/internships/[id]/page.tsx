@@ -441,9 +441,10 @@ export default function AdminInternshipDetailPage() {
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                         <Button
                             variant="ghost"
+                            className="-ml-3 px-3 sm:ml-0 sm:px-5"
                             onClick={() => router.push('/admin/internships')}
                         >
                             <ArrowLeft size={18} className="mr-2" />
@@ -551,7 +552,7 @@ export default function AdminInternshipDetailPage() {
                                     <Clock size={20} className="text-blue-400" />
                                 </div>
                                 <div>
-                                    <div className="text-2xl font-bold">{isEditing ? formData.duration : internship.duration}</div>
+                                    <div className="text-lg font-bold sm:text-2xl">{isEditing ? formData.duration : internship.duration}</div>
                                     <div className="text-sm text-gray-400">Duration</div>
                                 </div>
                             </div>
@@ -896,10 +897,10 @@ export default function AdminInternshipDetailPage() {
                                     {tasks.map((task, index) => (
                                         <div
                                             key={task.id}
-                                            className="flex items-center justify-between p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all"
+                                            className="flex items-center justify-between gap-2 p-3 sm:p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all"
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center text-sm font-bold">
+                                            <div className="flex items-center gap-3 sm:gap-4">
+                                                <div className="w-8 h-8 shrink-0 rounded-full bg-brand-500/20 flex items-center justify-center text-sm font-bold">
                                                     {index + 1}
                                                 </div>
                                                 <div>
@@ -915,7 +916,7 @@ export default function AdminInternshipDetailPage() {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex flex-wrap gap-2">
+                                            <div className="flex shrink-0 sm:gap-2">
                                                 <Button variant="ghost" size="sm" onClick={() => handleEditTask(task)}>
                                                     <Edit size={14} />
                                                 </Button>

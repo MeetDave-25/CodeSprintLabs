@@ -218,7 +218,7 @@ export default function AdminDashboard() {
     return (
         <div className="p-4 sm:p-6">
             {/* Header */}
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl sm:text-4xl font-bold mb-2">
                         Admin <span className="gradient-text">Dashboard</span>
@@ -234,18 +234,18 @@ export default function AdminDashboard() {
             <PushPromptCard className="mb-8" />
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
                 {statsCards.map((stat, index) => (
                     <motion.div
                         key={stat.label}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
+                        transition={{ delay: Math.min(index, 8) * 0.1 }}
                     >
-                        <Card hover3d glow>
+                        <Card hover3d glow className="h-full">
                             <CardContent className="p-6">
-                                <div className="flex items-center justify-between mb-4">
-                                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center`}>
+                                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center`}>
                                         <stat.icon size={24} className="text-white" />
                                     </div>
                                     {stat.change && (
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
                                         </div>
                                     )}
                                 </div>
-                                <div className="text-3xl font-bold mb-1">{stat.value}</div>
+                                <div className="text-xl font-bold mb-1 sm:text-3xl lg:text-2xl xl:text-3xl">{stat.value}</div>
                                 <div className="text-sm text-gray-400">{stat.label}</div>
                             </CardContent>
                         </Card>
@@ -284,10 +284,10 @@ export default function AdminDashboard() {
                                 {recentSubmissions.map((submission) => (
                                     <div
                                         key={submission.id}
-                                        className="flex items-center justify-between p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all cursor-pointer"
+                                        className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all cursor-pointer"
                                     >
-                                        <div className="flex items-center space-x-4">
-                                            <div className="w-10 h-10 rounded-full bg-brand-400 on-neon hover:bg-brand-300 flex items-center justify-center">
+                                        <div className="flex items-center gap-3 sm:gap-4">
+                                            <div className="w-10 h-10 shrink-0 rounded-full bg-brand-400 on-neon hover:bg-brand-300 flex items-center justify-center">
                                                 <span className="text-sm font-bold">{submission.student[0]}</span>
                                             </div>
                                             <div>
@@ -295,7 +295,7 @@ export default function AdminDashboard() {
                                                 <div className="text-sm text-gray-400">{submission.task}</div>
                                             </div>
                                         </div>
-                                        <div className="text-right">
+                                        <div className="shrink-0 text-right">
                                             <Badge variant={submission.status === 'pending' ? 'warning' : submission.status === 'approved' ? 'success' : 'default'}>
                                                 {submission.status}
                                             </Badge>
@@ -326,10 +326,10 @@ export default function AdminDashboard() {
                                 {recentEnrollments.map((enrollment, index) => (
                                     <div
                                         key={index}
-                                        className="flex items-center justify-between p-4 rounded-lg bg-white/5"
+                                        className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-lg bg-white/5"
                                     >
-                                        <div className="flex items-center space-x-4">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
+                                        <div className="flex items-center gap-3 sm:gap-4">
+                                            <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
                                                 <span className="text-sm font-bold">{enrollment.student[0]}</span>
                                             </div>
                                             <div>
@@ -337,7 +337,7 @@ export default function AdminDashboard() {
                                                 <div className="text-sm text-gray-400">{enrollment.internship}</div>
                                             </div>
                                         </div>
-                                        <div className="flex items-center text-green-500">
+                                        <div className="flex shrink-0 items-center text-green-500">
                                             <CheckCircle size={16} className="mr-1" />
                                             <span className="text-sm">{enrollment.date}</span>
                                         </div>

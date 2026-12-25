@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
-import { formatCourse } from '@/lib/data-formatters';
+import { formatCourse, safeJson } from '@/lib/data-formatters';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -64,7 +64,7 @@ export async function PUT(
         const level = body.level !== undefined ? body.level : current.level;
         const category = body.category !== undefined ? body.category : current.category;
         const thumbnail = body.thumbnail !== undefined ? body.thumbnail : current.thumbnail;
-        const modules = JSON.stringify(body.modules !== undefined ? body.modules : (current.modules ?? []));
+        const modules = JSON.stringify(body.modules !== undefined ? body.modules : safeJson(current.modules, []));
         const isActive = body.isActive !== undefined ? Boolean(body.isActive) : current.isActive;
 
         const updated = await sql`

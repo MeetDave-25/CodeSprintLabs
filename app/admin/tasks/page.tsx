@@ -42,6 +42,13 @@ export default function AdminTaskLibraryPage() {
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [selectedTask, setSelectedTask] = useState<Task | null>(null);
     const [isCreating, setIsCreating] = useState(false);
+    // Phones show the first lines of a long description until "Show more" is tapped.
+    const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+    const toggleExpanded = (id: string) => setExpandedIds(prev => {
+        const next = new Set(prev);
+        if (!next.delete(id)) next.add(id);
+        return next;
+    });
     
     // Form data for creating task
     const [newTaskData, setNewTaskData] = useState({
@@ -394,12 +401,12 @@ export default function AdminTaskLibraryPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                             {(['all', 'Easy', 'Medium', 'Hard'] as const).map((difficulty) => (
                                 <button
                                     key={difficulty}
                                     onClick={() => setDifficultyFilter(difficulty)}
-                                    className={`px-4 py-2 rounded-lg capitalize transition-all ${difficultyFilter === difficulty
+                                    className={`flex-auto px-2 py-2.5 text-[13px] rounded-lg capitalize transition-all sm:flex-none sm:px-4 sm:py-2 sm:text-base ${difficultyFilter === difficulty
                                             ? 'bg-brand-400 on-neon hover:bg-brand-300 text-white'
                                             : 'bg-white/5 text-gray-400 hover:bg-white/10'
                                         }`}
@@ -414,7 +421,7 @@ export default function AdminTaskLibraryPage() {
 
             {/* Bulk Action Toolbar */}
             {tasks.length > 0 && (
-                <div className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
                     <div className="flex items-center gap-3">
                         <input
                             type="checkbox"
@@ -426,7 +433,7 @@ export default function AdminTaskLibraryPage() {
                             {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select all'}
                         </span>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         {selectedIds.size > 0 && (
                             <Button
                                 variant="ghost"
@@ -460,12 +467,12 @@ export default function AdminTaskLibraryPage() {
                         key={task.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
+                        transition={{ delay: Math.min(index, 8) * 0.05 }}
                     >
                         <Card hover3d glow className={`transition-all ${selectedIds.has(task.id) ? 'ring-1 ring-brand-400/50' : ''}`}>
                             <CardContent className="p-6">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-start gap-3 flex-1">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div className="flex items-start gap-3 sm:flex-1">
                                         <input
                                             type="checkbox"
                                             checked={selectedIds.has(task.id)}
@@ -473,8 +480,8 @@ export default function AdminTaskLibraryPage() {
                                             className="w-4 h-4 mt-1 accent-brand-400 cursor-pointer flex-shrink-0"
                                         />
                                     <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <h3 className="text-xl font-bold">{task.title}</h3>
+                                        <div className="flex flex-wrap items-center gap-2 mb-2 sm:gap-3">
+                                            <h3 className="w-full text-lg font-bold sm:w-auto sm:text-xl">{task.title}</h3>
                                             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getDifficultyColor(task.difficulty)}`}>
                                                 {task.difficulty}
                                             </span>
@@ -482,8 +489,20 @@ export default function AdminTaskLibraryPage() {
                                                 {task.isActive ? 'active' : 'draft'}
                                             </Badge>
                                         </div>
-                                        <p className="text-gray-400 mb-4">{task.description}</p>
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+                                        <div className="mb-4">
+                                            <p className={`text-sm text-gray-400 sm:text-base ${expandedIds.has(task.id) ? '' : 'line-clamp-3 sm:line-clamp-none'}`}>{task.description}</p>
+                                            {(task.description?.length ?? 0) > 110 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleExpanded(task.id)}
+                                                    aria-expanded={expandedIds.has(task.id)}
+                                                    className="-mb-2 min-h-10 pr-4 text-sm font-semibold text-brand-400 sm:hidden"
+                                                >
+                                                    {expandedIds.has(task.id) ? 'Show less' : 'Show more'}
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="grid grid-cols-[auto_auto_1fr] gap-x-5 gap-y-3 md:grid-cols-4 md:gap-4 sm:mb-3">
                                             <div>
                                                 <div className="text-sm text-gray-400">Day</div>
                                                 <div className="font-semibold">Day {task.dayNumber}</div>
@@ -496,12 +515,12 @@ export default function AdminTaskLibraryPage() {
                                                 <div className="text-sm text-gray-400">Domain</div>
                                                 <div className="font-semibold">{task.domain || 'N/A'}</div>
                                             </div>
-                                            <div>
+                                            <div className="col-span-3 md:col-span-1">
                                                 <div className="text-sm text-gray-400">Internship</div>
                                                 <div className="font-semibold text-xs">{getInternshipTitle(task.internshipId)}</div>
                                                 {(projectsByInternship[task.internshipId || '']?.length ?? 0) > 0 ? (
                                                     <select
-                                                        className={`mt-1 w-full max-w-[220px] rounded border border-white/10 bg-[#141414] px-1.5 py-1 text-xs ${task.projectId ? 'text-sky-300' : 'text-gray-300'}`}
+                                                        className={`mt-1 min-h-11 w-full rounded sm:min-h-0 sm:max-w-[220px] border border-white/10 bg-[#141414] px-1.5 py-1 text-xs ${task.projectId ? 'text-sky-300' : 'text-gray-300'}`}
                                                         value={task.projectId || ''}
                                                         disabled={savingTeamFor === task.id}
                                                         onChange={e => handleChangeTeam(task, e.target.value)}
@@ -519,10 +538,11 @@ export default function AdminTaskLibraryPage() {
                                         </div>
                                     </div>
                                     </div>
-                                    <div className="flex flex-wrap gap-2 ml-4">
+                                    <div className="flex gap-2 sm:ml-4 sm:flex-wrap">
                                         <Button
                                             variant="primary"
                                             size="sm"
+                                            className="flex-1 sm:flex-none"
                                             onClick={() => openAssignModal(task)}
                                             title="Assign to another internship"
                                         >

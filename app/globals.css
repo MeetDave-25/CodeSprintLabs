@@ -418,6 +418,10 @@ body {
     font-size: 0.8125rem;
     color: #9ca3af;
   }
+  /* Two lines in one cell stay stacked, next to the cell's name. */
+  .table-cards td[data-label]:has(> div + div) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1rem; }
+  .table-cards td[data-label]:has(> div + div) > div { grid-column: 2; }
+  .table-cards td[data-label]:has(> div + div)::before { grid-row: 1 / span 2; }
   .table-cards td:not([data-label])::before { display: none; }
   .table-cards td:not([data-label]) { justify-content: flex-start; text-align: left; }
 
@@ -428,12 +432,15 @@ body {
   .matrix-cards td.matrix-task::before { font-size: 0.6875rem; }
 }
 
+/* Cards are nearly transparent; one used as a dialog must hide the page behind it. */
+.portal .fixed.inset-0 > .surface,
+.portal .fixed.inset-0 > * > .surface { background: #121212; }
+
 /* ---------------- Student and admin areas on phones ---------------- */
 @media (max-width: 639px) {
   /* Cards had padding twice (card + content), which left very little room for text. */
   .portal .surface.p-6 { padding: 1rem; }
-  .portal .surface.p-6 > .p-6,
-  .portal .surface.p-6 > .p-4 { padding: 0; }
+  .portal .surface.p-6 > :is(.p-6, .p-5, .p-4, .p-3) { padding: 0; }
 
   /* Long names, emails and links wrap instead of pushing the page sideways. */
   .portal :is(h1, h2, h3, h4, p, a) { overflow-wrap: anywhere; }
@@ -445,6 +452,26 @@ body {
   /* Long badges wrap instead of running out of their card. */
   .portal span.rounded-full { white-space: normal; }
   .portal .flex > span:not([class]) { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Text without a class (long links in descriptions) breaks at the edge of its card. */
+  .portal { overflow-wrap: break-word; }
+
+  /* Icons and round avatars keep their size next to long text. */
+  .portal :is(.flex, button) > svg { flex-shrink: 0; }
+  .portal .flex > :is(.w-10.h-10, .w-11.h-11, .w-12.h-12) { flex-shrink: 0; }
+
+  /* Small buttons and checkboxes grow to a size a finger can hit. */
+  .portal :is(button, a).h-8 { min-width: 2.5rem; height: 2.5rem; }
+  .portal input[type='checkbox']:not(.sr-only) { flex-shrink: 0; width: 1.375rem; height: 1.375rem; }
+  .portal .fixed.inset-0 button:has(> svg:only-child),
+  .portal :is(button, a).rounded-md:has(> svg:only-child) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
 
   /* Tall dialogs scroll inside the screen instead of being cut off. */
   .portal .fixed.inset-0.items-center > * { max-height: 90dvh; overflow-y: auto; }

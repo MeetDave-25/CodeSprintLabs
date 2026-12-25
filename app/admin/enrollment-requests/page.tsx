@@ -384,7 +384,7 @@ export default function AdminEnrollmentRequestsPage() {
                             <button
                                 key={status}
                                 onClick={() => setStatusFilter(status)}
-                                className={`py-2 rounded-lg capitalize text-xs sm:text-sm font-medium transition-all ${
+                                className={`py-3 sm:py-2 rounded-lg capitalize text-xs sm:text-sm font-medium transition-all ${
                                     statusFilter === status
                                         ? 'bg-brand-400 text-white'
                                         : 'bg-white/5 text-gray-400 hover:bg-white/10'
@@ -512,7 +512,7 @@ export default function AdminEnrollmentRequestsPage() {
                             </div>
                             <div className="flex items-center gap-2">
                                 {getStatusBadge(selectedRequest.status)}
-                                <button onClick={() => { setShowDetailModal(false); setSelectedRequest(null); setActionNote(''); }} className="ml-2 text-gray-400 hover:text-white p-1">✕</button>
+                                <button onClick={() => { setShowDetailModal(false); setSelectedRequest(null); setActionNote(''); }} aria-label="Close" className="-my-2 -mr-2 ml-1 h-10 w-10 shrink-0 text-gray-400 hover:text-white">✕</button>
                             </div>
                         </div>
 

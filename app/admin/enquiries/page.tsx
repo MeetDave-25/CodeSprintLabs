@@ -30,7 +30,7 @@ export default function AdminEnquiriesPage() {
     }, []);
 
     return (
-        <div className="space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             <div>
                 <h1 className="text-2xl sm:text-3xl font-bold">Project Enquiries</h1>
                 <p className="text-gray-400">Enquiries submitted from the Services page.</p>
@@ -64,7 +64,7 @@ export default function AdminEnquiriesPage() {
                                             {e.phone && <a href={`tel:${e.phone}`} className="flex items-center gap-1 hover:text-white"><Phone size={13} /> {e.phone}</a>}
                                         </div>
                                     </div>
-                                    <div className="text-right">
+                                    <div className="sm:text-right">
                                         {e.service && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-400/15 text-brand-400 text-xs font-semibold"><Briefcase size={12} /> {e.service}</span>}
                                         <div className="text-xs text-gray-500 mt-1">{new Date(e.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                                     </div>

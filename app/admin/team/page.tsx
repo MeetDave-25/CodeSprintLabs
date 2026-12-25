@@ -256,7 +256,7 @@ export default function AdminTeamPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
@@ -270,11 +270,11 @@ export default function AdminTeamPage() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 <Card>
                     <CardContent className="p-6">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                            <div className="hidden w-12 h-12 rounded-xl sm:flex bg-purple-500/20 items-center justify-center">
                                 <Users className="text-purple-400" size={24} />
                             </div>
                             <div>
@@ -287,7 +287,7 @@ export default function AdminTeamPage() {
                 <Card>
                     <CardContent className="p-6">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                            <div className="hidden w-12 h-12 rounded-xl sm:flex bg-green-500/20 items-center justify-center">
                                 <Eye className="text-green-400" size={24} />
                             </div>
                             <div>
@@ -300,7 +300,7 @@ export default function AdminTeamPage() {
                 <Card>
                     <CardContent className="p-6">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-gray-500/20 flex items-center justify-center">
+                            <div className="hidden w-12 h-12 rounded-xl sm:flex bg-gray-500/20 flex items-center justify-center">
                                 <EyeOff className="text-gray-400" size={24} />
                             </div>
                             <div>
@@ -373,7 +373,7 @@ export default function AdminTeamPage() {
                             key={member.id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
+                            transition={{ delay: Math.min(index, 8) * 0.05 }}
                         >
                             <Card className={`h-full ${!member.isActive ? 'opacity-60' : ''}`}>
                                 <div className={`h-32 bg-gradient-to-br ${member.gradient} rounded-t-xl flex items-center justify-center relative`}>

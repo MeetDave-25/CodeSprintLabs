@@ -261,12 +261,12 @@ export default function AdminCompletionReviewsPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </form>
-                        <div className="flex flex-wrap gap-2 flex-wrap">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                             {(['all', 'pending_review', 'reviewed', 'certificate_issued'] as const).map((status) => (
                                 <button
                                     key={status}
                                     onClick={() => setStatusFilter(status)}
-                                    className={`px-4 py-2 rounded-lg capitalize transition-all whitespace-nowrap ${
+                                    className={`flex-auto px-2 py-2.5 text-[13px] rounded-lg capitalize transition-all sm:flex-none sm:px-4 sm:py-2 sm:text-base whitespace-nowrap ${
                                         statusFilter === status
                                             ? 'bg-brand-400 on-neon hover:bg-brand-300 text-white'
                                             : 'bg-white/5 text-gray-400 hover:bg-white/10'
@@ -300,14 +300,14 @@ export default function AdminCompletionReviewsPage() {
                             key={review.id || review._id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
+                            transition={{ delay: Math.min(index, 8) * 0.05 }}
                         >
                             <Card hover3d glow>
                                 <CardContent className="p-6">
                                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                                         {/* Student Info */}
                                         <div className="flex items-start gap-4">
-                                            <div className="w-12 h-12 bg-brand-400 on-neon hover:bg-brand-300 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                            <div className="w-12 h-12 bg-brand-400 on-neon hover:bg-brand-300 rounded-full flex shrink-0 items-center justify-center text-white font-bold text-lg">
                                                 {review.studentName.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
@@ -321,7 +321,7 @@ export default function AdminCompletionReviewsPage() {
                                         </div>
 
                                         {/* Stats */}
-                                        <div className="flex items-center gap-6 text-sm">
+                                        <div className="flex items-center justify-between gap-3 text-sm sm:justify-start sm:gap-6">
                                             <div className="text-center">
                                                 <div className="text-gray-400">Tasks</div>
                                                 <div className="font-bold text-green-400">
@@ -349,7 +349,7 @@ export default function AdminCompletionReviewsPage() {
                                         </div>
 
                                         {/* Actions */}
-                                        <div className="flex flex-wrap gap-2 flex-wrap">
+                                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                             {review.completionStatus === 'pending_review' && (
                                                 <Button
                                                     variant="primary"

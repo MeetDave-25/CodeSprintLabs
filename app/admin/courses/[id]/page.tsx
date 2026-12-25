@@ -75,6 +75,7 @@ export default function AdminCourseDetailPage() {
     const [chapters, setChapters] = useState<Chapter[]>([]);
 
     const [isEditing, setIsEditing] = useState(false);
+    const [busy, setBusy] = useState<'status' | 'delete' | null>(null);
     const [editingTask, setEditingTask] = useState<any>(null);
     const [editingChapter, setEditingChapter] = useState<any>(null);
     const [showTaskModal, setShowTaskModal] = useState(false);
@@ -171,6 +172,37 @@ export default function AdminCourseDetailPage() {
         } catch (error) {
             console.error('Failed to update course', error);
             alert('Failed to update course');
+        }
+    };
+
+    const handleTogglePublish = async () => {
+        if (!currentCourse || busy) return;
+        const publish = currentCourse.status !== 'published';
+        if (!publish && !confirm('Unpublish this course? It will be removed from the website\'s course list.')) return;
+        setBusy('status');
+        try {
+            const res = await api.put(`/admin/courses/${courseId}`, { isActive: publish });
+            const isActive = Boolean(res.data?.data?.isActive ?? publish);
+            setCurrentCourse((c) => c && { ...c, isActive, status: isActive ? 'published' : 'draft' });
+        } catch (error: any) {
+            console.error('Failed to change course status', error);
+            alert(error?.response?.data?.message || 'Could not change the course status. Please try again.');
+        } finally {
+            setBusy(null);
+        }
+    };
+
+    const handleDeleteCourse = async () => {
+        if (!currentCourse || busy) return;
+        if (!confirm(`Delete "${currentCourse.title}"? This cannot be undone. To only hide it from the website, use Unpublish.`)) return;
+        setBusy('delete');
+        try {
+            await api.delete(`/admin/courses/${courseId}`);
+            router.push('/admin/courses');
+        } catch (error: any) {
+            console.error('Failed to delete course', error);
+            alert(error?.response?.data?.message || 'Could not delete the course. Please try again.');
+            setBusy(null);
         }
     };
 
@@ -276,8 +308,8 @@ export default function AdminCourseDetailPage() {
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" onClick={() => router.push('/admin/courses')}>
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+                        <Button variant="ghost" className="-ml-3 px-3 sm:ml-0 sm:px-5" onClick={() => router.push('/admin/courses')}>
                             <ArrowLeft size={18} className="mr-2" />
                             Back
                         </Button>
@@ -286,7 +318,6 @@ export default function AdminCourseDetailPage() {
                                 <h1 className="text-2xl sm:text-4xl font-bold">{isEditing ? formData.title : currentCourse.title}</h1>
                                 <p className="text-gray-400">Manage course chapters and tasks</p>
                             </div>
-                            <p className="text-gray-400">Manage course chapters and tasks</p>
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-3">
@@ -317,7 +348,7 @@ export default function AdminCourseDetailPage() {
                                     <Edit size={18} className="mr-2" />
                                     Edit
                                 </Button>
-                                <Button variant="ghost" className="text-red-400 hover:text-red-300">
+                                <Button variant="ghost" className="text-red-400 hover:text-red-300" onClick={handleDeleteCourse} isLoading={busy === 'delete'} disabled={busy !== null}>
                                     <Trash2 size={18} className="mr-2" />
                                     Delete
                                 </Button>
@@ -466,10 +497,10 @@ export default function AdminCourseDetailPage() {
                             <CardContent>
                                 <div className="space-y-4">
                                     {chapters.map((chapter, chapterIndex) => (
-                                        <div key={chapter.id} className="border border-white/10 rounded-lg p-4">
+                                        <div key={chapter.id} className="border border-white/10 rounded-lg p-3 sm:p-4">
                                             <div className="flex items-start justify-between gap-3 mb-3">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center text-sm font-bold">
+                                                <div className="flex items-start gap-3 sm:items-center">
+                                                    <div className="w-8 h-8 shrink-0 rounded-full bg-brand-500/20 flex items-center justify-center text-sm font-bold">
                                                         {chapterIndex + 1}
                                                     </div>
                                                     <div>
@@ -488,11 +519,11 @@ export default function AdminCourseDetailPage() {
                                             </div>
 
                                             {/* Chapter Tasks */}
-                                            <div className="ml-11 space-y-2">
+                                            <div className="space-y-2 sm:ml-11">
                                                 {chapter.tasks.map((task, taskIndex) => (
                                                     <div key={task.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-all">
                                                         <div className="flex items-center gap-3">
-                                                            <ChevronRight size={16} className="text-gray-400" />
+                                                            <ChevronRight size={16} className="hidden text-gray-400 sm:block" />
                                                             <div>
                                                                 <div className="font-semibold text-sm">{task.title}</div>
                                                                 <div className="flex items-center gap-2 mt-1">
@@ -506,7 +537,7 @@ export default function AdminCourseDetailPage() {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="flex flex-wrap gap-2">
+                                                        <div className="flex shrink-0 sm:gap-2">
                                                             <Button variant="ghost" size="sm" onClick={() => {
                                                                 setEditingTask({ ...task, chapterId: chapter.id });
                                                                 setShowTaskModal(true);
@@ -547,7 +578,7 @@ export default function AdminCourseDetailPage() {
                                     {currentCourse.status}
                                 </Badge>
                                 <div className="mt-4">
-                                    <Button variant="outline" className="w-full">
+                                    <Button variant="outline" className="w-full" onClick={handleTogglePublish} isLoading={busy === 'status'} disabled={busy !== null}>
                                         {currentCourse.status === 'published' ? 'Unpublish' : 'Publish'}
                                     </Button>
                                 </div>

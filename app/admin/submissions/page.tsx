@@ -629,7 +629,7 @@ export default function AdminSubmissionsPage() {
                                     {/* Current Status */}
                                     <div className="flex items-center gap-2 mb-4">
                                         <span className="text-gray-400">Current Status:</span>
-                                        <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${getStatusColor(selectedSubmission.status)}`}>
+                                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold capitalize ${getStatusColor(selectedSubmission.status)}`}>
                                             {getStatusIcon(selectedSubmission.status)}
                                             <span className="ml-2">{selectedSubmission.status}</span>
                                         </span>

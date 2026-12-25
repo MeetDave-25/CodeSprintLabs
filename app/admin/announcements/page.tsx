@@ -170,14 +170,14 @@ export default function AdminAnnouncementsPage() {
                     <h1 className="text-2xl sm:text-4xl font-bold mb-2">Announcements</h1>
                     <p className="text-gray-400">Create and manage platform announcements</p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2">
                     <Button variant="outline" onClick={() => { fetchAnnouncements(); fetchStats(); }}>
                         <RefreshCw size={18} className="mr-2" />
                         Refresh
                     </Button>
-                    <Button variant="primary" onClick={() => { resetForm(); setEditingAnnouncement(null); setShowCreateModal(true); }}>
+                    <Button variant="primary" className="flex-1 sm:flex-none" onClick={() => { resetForm(); setEditingAnnouncement(null); setShowCreateModal(true); }}>
                         <Plus size={18} className="mr-2" />
-                        Create Announcement
+                        <span>Create<span className="hidden sm:inline"> Announcement</span></span>
                     </Button>
                 </div>
             </div>
@@ -222,15 +222,15 @@ export default function AdminAnnouncementsPage() {
                             key={getAnnouncementId(announcement)}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
+                            transition={{ delay: Math.min(index, 8) * 0.1 }}
                         >
                             <Card hover3d glow>
                                 <CardContent className="p-6">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-3">
-                                                <Megaphone size={20} className="text-brand-400" />
-                                                <h3 className="text-xl font-bold">{announcement.title}</h3>
+                                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="sm:flex-1">
+                                            <div className="flex flex-wrap items-center gap-2 mb-3 sm:gap-3">
+                                                <Megaphone size={20} className="hidden text-brand-400 sm:block" />
+                                                <h3 className="w-full text-lg font-bold sm:w-auto sm:text-xl">{announcement.title}</h3>
                                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getPriorityColor(announcement.priority)}`}>
                                                     {announcement.priority}
                                                 </span>
@@ -239,7 +239,7 @@ export default function AdminAnnouncementsPage() {
                                                 </Badge>
                                             </div>
                                             <p className="text-gray-400 mb-4">{getMessage(announcement)}</p>
-                                            <div className="flex items-center gap-6 text-sm text-gray-400">
+                                            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-gray-400">
                                                 <div>
                                                     <span className="font-semibold">Target:</span> {announcement.targetAudience}
                                                 </div>
@@ -257,7 +257,7 @@ export default function AdminAnnouncementsPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="flex flex-wrap gap-2 ml-4">
+                                        <div className="flex flex-wrap gap-2 sm:ml-4">
                                             {getStatus(announcement) === 'draft' && (
                                                 <Button 
                                                     variant="primary" 

@@ -171,7 +171,7 @@ function StudentDatesEditor({ student, onSaved }: { student: Student; onSaved: (
 
     return (
         <div className="mt-3 space-y-3 rounded-lg bg-black/30 p-3 ring-1 ring-white/10">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="text-xs text-gray-400">
                     Start date
                     <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={`${inputCls} mt-1 [color-scheme:dark]`} />
@@ -474,7 +474,7 @@ export default function InternshipWorkspace({ internshipId }: { internshipId: st
                                                 )}
                                                 {p.members.length === 0 ? (
                                                     <p className="mt-3 text-sm text-gray-500">
-                                                        No students yet. <button onClick={() => openEdit(p)} className="text-brand-300 hover:underline">Assign students</button>
+                                                        No students yet. <button onClick={() => openEdit(p)} className="py-2.5 text-brand-300 hover:underline">Assign students</button>
                                                     </p>
                                                 ) : (
                                                     <ul className="mt-3 space-y-2">

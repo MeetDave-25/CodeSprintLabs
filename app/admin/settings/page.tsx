@@ -346,7 +346,7 @@ export default function AdminSettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => setSettings({ ...settings, enableNotifications: !settings.enableNotifications })}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.enableNotifications ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.enableNotifications ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
                             >
                                 <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${settings.enableNotifications ? 'translate-x-5' : 'translate-x-1'}`} />
                             </button>
@@ -359,7 +359,7 @@ export default function AdminSettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => setSettings({ ...settings, enableEmailAlerts: !settings.enableEmailAlerts })}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.enableEmailAlerts ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.enableEmailAlerts ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
                             >
                                 <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${settings.enableEmailAlerts ? 'translate-x-5' : 'translate-x-1'}`} />
                             </button>
@@ -385,7 +385,7 @@ export default function AdminSettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => setSettings({ ...settings, maintenanceMode: !settings.maintenanceMode })}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.maintenanceMode ? 'bg-red-600' : 'bg-gray-700'}`}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.maintenanceMode ? 'bg-red-600' : 'bg-gray-700'}`}
                             >
                                 <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${settings.maintenanceMode ? 'translate-x-5' : 'translate-x-1'}`} />
                             </button>
@@ -398,7 +398,7 @@ export default function AdminSettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => setSettings({ ...settings, allowRegistration: !settings.allowRegistration })}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.allowRegistration ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.allowRegistration ? 'bg-brand-400 on-neon' : 'bg-gray-700'}`}
                             >
                                 <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${settings.allowRegistration ? 'translate-x-5' : 'translate-x-1'}`} />
                             </button>

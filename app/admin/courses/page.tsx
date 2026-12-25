@@ -185,12 +185,12 @@ export default function AdminCoursesPage() {
                                 className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-brand-500"
                             />
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                             {(['all', 'published', 'draft'] as const).map((status) => (
                                 <button
                                     key={status}
                                     onClick={() => setStatusFilter(status)}
-                                    className={`px-4 py-2 rounded-lg capitalize transition-all ${statusFilter === status
+                                    className={`flex-auto px-2 py-2.5 text-[13px] rounded-lg capitalize transition-all sm:flex-none sm:px-4 sm:py-2 sm:text-base ${statusFilter === status
                                         ? 'bg-brand-400 on-neon hover:bg-brand-300 text-white'
                                         : 'bg-white/5 text-gray-400 hover:bg-white/10'
                                         }`}
@@ -210,7 +210,7 @@ export default function AdminCoursesPage() {
                         key={course.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
+                        transition={{ delay: Math.min(index, 8) * 0.1 }}
                     >
                         <Card hover3d glow className="h-full">
                             <CardHeader>
