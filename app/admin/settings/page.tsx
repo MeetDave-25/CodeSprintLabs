@@ -186,7 +186,7 @@ export default function AdminSettingsPage() {
                 <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                         <div className="font-semibold">🎄 Christmas theme</div>
-                        <p className="text-sm text-gray-400">Santa cap, lights and snow for everyone. {settings.christmasTheme ? 'It is on now.' : 'It is off now.'}</p>
+                        <p className="text-sm text-gray-400">Santa's sleigh, caps and snow for everyone. {settings.christmasTheme ? 'It is on now.' : 'It is off now.'}</p>
                     </div>
                     <button
                         type="button"

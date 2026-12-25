@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import NotificationDropdown from '@/components/ui/NotificationDropdown';
-import { FairyLights, LogoCap } from '@/components/christmas/Christmas';
+import { LogoCap } from '@/components/christmas/Christmas';
 import { cn, getInitials } from '@/lib/utils';
 
 const navLinks = [
@@ -197,7 +197,6 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
                         </motion.div>
                     )}
                 </AnimatePresence>
-                <FairyLights />
             </header>
             <div className="h-[calc(3.5rem+env(safe-area-inset-top))]" aria-hidden />
         </>

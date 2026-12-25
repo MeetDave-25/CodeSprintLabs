@@ -15,7 +15,6 @@ import {
     X,
     type LucideIcon,
 } from 'lucide-react';
-import { FairyLights } from '@/components/christmas/Christmas';
 import { cn, getInitials } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import Logo from '@/components/ui/Logo';
@@ -376,7 +375,6 @@ export default function PortalShell({ sections, caption, extraCommands = [], pro
                         </AnimatePresence>
                     </div>
                   </div>
-                  <FairyLights />
                 </header>
 
                 <main className="portal min-w-0 flex-1 pb-[var(--tabbar)]">

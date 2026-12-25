@@ -39,7 +39,7 @@ export function ChristmasProvider({ children }: { children: React.ReactNode }) {
     return (
         <Context.Provider value={on}>
             {children}
-            {on && <Snow />}
+            {on && <Sky />}
         </Context.Provider>
     );
 }
@@ -51,8 +51,8 @@ const FLAKES = [
     [87, 6, 13, -7, 0.8], [94, 8, 17, -3, 0.7],
 ];
 
-/** Light snowfall on the public pages. The student and admin work areas stay calm. */
-function Snow() {
+/** Light snowfall, with Santa flying by, on the public pages. The student and admin work areas stay calm. */
+function Sky() {
     const pathname = usePathname();
     if (pathname.startsWith('/admin') || pathname.startsWith('/student')) return null;
     return (
@@ -64,6 +64,7 @@ function Snow() {
                     style={{ left: `${left}%`, width: size, height: size, opacity, animationDuration: `${fall}s`, animationDelay: `${delay}s` }}
                 />
             ))}
+            <SantaSleigh />
         </div>
     );
 }
@@ -88,29 +89,68 @@ export function LogoCap() {
     return useChristmas() ? <SantaCap className="absolute -left-[20%] -top-[32%] h-[62%] w-[74%] -rotate-[18deg]" /> : null;
 }
 
-const BULBS = ['#ff4d4d', '#ffd23f', '#3ddc84', '#4da3ff'];
-
-/** Fairy lights hanging from the bottom edge of a header (the header must be positioned). */
-export function FairyLights() {
-    if (!useChristmas()) return null;
+function Reindeer({ x, y, lead }: { x: number; y: number; lead?: boolean }) {
+    const leg = (lx: number, back?: boolean) => (
+        <path d={`M${lx} 60v24`} className={back ? 'reindeer-leg back' : 'reindeer-leg'} stroke={back ? '#7d4c26' : '#9a6234'} strokeWidth="5" strokeLinecap="round" />
+    );
     return (
-        <div className="pointer-events-none absolute inset-x-0 top-full h-5 overflow-hidden" aria-hidden>
-            <svg width="100%" height="20">
-                <defs>
-                    <pattern id="fairy-lights" width="128" height="20" patternUnits="userSpaceOnUse">
-                        {BULBS.map((color, i) => (
-                            <g key={color} transform={`translate(${i * 32} 0)`}>
-                                <path d="M0 0Q16 11 32 0" fill="none" stroke="#1f5f3a" strokeWidth="1.5" />
-                                <g className="fairy-bulb" style={{ animationDelay: `${i * 0.45}s` }}>
-                                    <circle cx="16" cy="11" r="6.5" fill={color} opacity=".25" />
-                                    <ellipse cx="16" cy="11" rx="3" ry="4" fill={color} />
-                                </g>
-                            </g>
-                        ))}
-                    </pattern>
-                </defs>
-                <rect width="100%" height="20" fill="url(#fairy-lights)" />
-            </svg>
-        </div>
+        <g transform={`translate(${x} ${y})`} fill="none">
+            {leg(22, true)}
+            {leg(52, true)}
+            <path d="M12 46q-7-3-9-9 8 0 12 5Z" fill="#fff3e2" />
+            <path d="M12 52c0-11 12-14 26-13 8 0 12-2 16-10l5-9 13 5-5 18c-2 13-8 22-20 23-14 2-35 2-35-14Z" fill="#b0743f" />
+            <path d="M20 60c9 5 24 5 32 1 5-3 8-8 10-14 1 14-6 20-16 20-9 1-20 1-26-7Z" fill="#d9a873" />
+            {leg(28)}
+            {leg(58)}
+            <path d="M60 11 53-6m3 7-10-4m13-2 5-9M67 10l5-17m-2 7 10-5m-9-3-2-9" stroke="#8a5a30" strokeWidth="3" strokeLinecap="round" />
+            <path d="M57 14q-9-4-12 2 5 5 12 3Z" fill="#9a6234" />
+            <path d="M56 17c1-8 14-10 19-3l12 8c4 4 1 10-5 10H67c-8 0-12-7-11-15Z" fill="#b0743f" />
+            <path d="M75 23l12-1c4 4 1 10-5 10h-8Z" fill="#d9a873" />
+            <circle cx="70" cy="18" r="2.2" fill="#22150b" />
+            {lead && <circle cx="88" cy="23" r="9" fill="#ff3b3b" opacity=".3" />}
+            <circle cx="88" cy="23" r={lead ? 5 : 3.2} fill={lead ? '#ff2b2b' : '#22150b'} />
+            <path d="M54 30l15 7" stroke="#d6202f" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="63" cy="38" r="3.4" fill="#ffd23f" />
+            <path d="M38 39v27" stroke="#d6202f" strokeWidth="4" />
+        </g>
+    );
+}
+
+/** Santa in his sleigh, pulled by three reindeer. Flies left to right. */
+function SantaSleigh() {
+    return (
+        <svg viewBox="0 -24 520 164" className="santa-sleigh overflow-visible" fill="none">
+            {/* reins */}
+            <path d="M128 58C200 82 330 56 462 36" stroke="#7a1a22" strokeWidth="2.5" />
+            <Reindeer x={196} y={24} />
+            <Reindeer x={296} y={14} />
+            <Reindeer x={400} y={2} lead />
+
+            {/* sack of gifts */}
+            <path d="M22 66C12 34 30 14 48 16c22 0 34 24 28 52Z" fill="#8a5a30" />
+            <path d="M34 20q14 8 28-1" stroke="#ffd23f" strokeWidth="4" strokeLinecap="round" />
+            <path d="M24 2h19v18H24Z" fill="#3ddc84" /><path d="M33.5 2v18M24 10h19" stroke="#fff" strokeWidth="3" />
+            <path d="M46-2l17 4-4 17-16-4Z" fill="#4da3ff" /><path d="M54 0l-4 17" stroke="#fff" strokeWidth="3" />
+
+            {/* Santa */}
+            <path d="M76 80C74 52 84 40 100 40s28 14 28 40Z" fill="#d6202f" />
+            <path d="M76 71h51" stroke="#22150b" strokeWidth="6" /><rect x="97" y="66" width="11" height="10" rx="2" fill="#ffd23f" />
+            <path d="M106 52q14 2 24 6" stroke="#a91422" strokeWidth="11" strokeLinecap="round" />
+            <circle cx="133" cy="59" r="6.5" fill="#fff" />
+            <circle cx="104" cy="26" r="15" fill="#f6c7a4" />
+            <path d="M91 27c-2 18 6 28 15 28s17-9 14-25c-4 5-8 3-11 2-5 3-12 3-18-5Z" fill="#fff" />
+            <circle cx="117" cy="26" r="3.6" fill="#ee9b80" />
+            <circle cx="110" cy="21" r="1.9" fill="#22150b" />
+            <path d="M88 16C88-2 98-12 108-8c6 2 11 12 12 23Z" fill="#d6202f" />
+            <path d="M100-8C88-14 74-6 72 6c8-6 14-4 18 2Z" fill="#a91422" />
+            <circle cx="72" cy="8" r="6" fill="#fff" />
+            <path d="M88 16q16-6 33-1" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+
+            {/* sleigh */}
+            <path d="M8 58c-4-12 10-18 16-8 6 12 14 18 32 18h68c12 0 16-10 24-18 8-6 18 2 12 12-10 14-10 42-42 42H52C22 104 14 84 8 58Z" fill="#c21a28" />
+            <path d="M22 72c8 8 18 10 32 10h70c12 0 18-4 24-12" stroke="#ffd23f" strokeWidth="4" strokeLinecap="round" />
+            <path d="M52 104v14M116 104v14" stroke="#e0a526" strokeWidth="5" />
+            <path d="M22 120h122c16 0 24-8 22-18" stroke="#ffd23f" strokeWidth="6" strokeLinecap="round" />
+        </svg>
     );
 }

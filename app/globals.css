@@ -465,8 +465,28 @@ body {
   box-shadow: 0 0 0 1px rgba(120, 160, 210, 0.35), 0 0 6px rgba(140, 180, 230, 0.6);
   animation: snowfall 15s linear infinite;
 }
-@keyframes fairy-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+/* Santa crosses the screen, then stays away for a while before the next lap. */
+@keyframes santa-fly {
+  0% { transform: translate3d(-100%, 40px, 0) rotate(-3deg); }
+  9% { transform: translate3d(calc(25vw - 50%), 8px, 0) rotate(-2deg); }
+  18% { transform: translate3d(calc(65vw - 50%), 26px, 0) rotate(1deg); }
+  28%, 100% { transform: translate3d(100vw, -10px, 0) rotate(-3deg); }
 }
-.fairy-bulb { animation: fairy-twinkle 1.8s ease-in-out infinite; }
+.santa-sleigh {
+  position: absolute;
+  left: 0;
+  top: calc(4.5rem + env(safe-area-inset-top));
+  width: clamp(250px, 34vw, 460px);
+  animation: santa-fly 45s linear 1.5s infinite backwards;
+  will-change: transform;
+}
+@keyframes reindeer-run {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(22deg); }
+}
+.reindeer-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: reindeer-run 0.42s ease-in-out infinite alternate;
+}
+.reindeer-leg.back { animation-direction: alternate-reverse; }
