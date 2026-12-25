@@ -7,7 +7,7 @@ import sql from '@/lib/db';
  * Tickets name one website user, last 60 seconds, and are never sent to the browser except the
  * one-time login ticket.
  */
-export const HUB_URL = (process.env.HUB_URL || 'https://codesprintlabs-hub.vercel.app').replace(/\/+$/, '');
+export const HUB_URL = (process.env.HUB_URL || 'https://hub.codesprintlabs.com').replace(/\/+$/, '');
 
 export const hubConfigured = () => (process.env.HUB_SSO_SECRET || '').length >= 32;
 
