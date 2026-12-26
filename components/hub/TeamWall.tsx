@@ -25,6 +25,8 @@ interface Team {
 }
 
 const REFRESH_MS = 60_000;
+/** The hub refuses shorter messages. */
+const MIN_CHARS = 20;
 const card = 'rounded-2xl border border-white/[0.12] bg-[#141414]';
 
 function Face({ p, size = 36 }: { p: Person; size?: number }) {
@@ -146,7 +148,7 @@ export default function TeamWall() {
                             </div>
                         </div>
                         {ranked.length === 0 ? (
-                            <p className="p-6 text-center text-gray-400">No one is ranked yet. Give or receive kudos to start.</p>
+                            <p className="p-6 text-center text-gray-400">No one is ranked yet. Send a daily report in the Team Hub to start.</p>
                         ) : (
                             <ol className="divide-y divide-white/[0.07]">
                                 {ranked.map((p, i) => (
@@ -184,7 +186,7 @@ export default function TeamWall() {
                         </div>
                         <div className="mt-3 rounded-2xl border border-dashed border-white/20 p-4 text-sm">
                             <p className="font-semibold text-white">How to earn XP</p>
-                            <p className="mt-0.5 text-gray-400">Reports, tasks and focus sprints are the ones you do in the Team Hub.</p>
+                            <p className="mt-0.5 text-gray-400">These are for daily reports and focus sprints in the Team Hub. Your website tasks earn points separately, when they are approved.</p>
                             <ul className="mt-2 space-y-1 text-gray-300">
                                 {team.rules.map((r) => <li key={r.label} className="flex justify-between gap-4"><span>{r.label}</span><b className="text-right text-white">{r.xp}</b></li>)}
                             </ul>
@@ -268,13 +270,13 @@ function GiveKudos({ team, onClose, onSent }: { team: Team; onClose: () => void;
                     <div className="py-4 text-center">
                         <p className="text-5xl" aria-hidden>{emoji}</p>
                         <p role="status" className="mt-3 text-lg font-bold text-white">Kudos sent to {sentTo}!</p>
-                        <p className="mt-1 text-sm text-gray-400">They will get a notification. You both earned XP.</p>
+                        <p className="mt-1 text-sm text-gray-400">They will get a notification.</p>
                         <Button variant="primary" className="mt-6 w-full" onClick={onClose}>Done</Button>
                     </div>
                 ) : (
                     <form onSubmit={send} className="space-y-4">
                         <div>
-                            <label htmlFor="kudos-to" className="mb-1.5 block text-sm font-medium text-white">Who helped you?</label>
+                            <label htmlFor="kudos-to" className="mb-1.5 block text-sm font-medium text-white">Who helped you with your work?</label>
                             <select id="kudos-to" required value={to} onChange={(e) => setTo(e.target.value)} className={field}>
                                 <option value="" disabled>Pick a teammate</option>
                                 {team.people.map((p) => <option key={p.id} value={p.id}>{p.name}{p.title ? ` · ${p.title}` : ''}</option>)}
@@ -292,12 +294,12 @@ function GiveKudos({ team, onClose, onSent }: { team: Team; onClose: () => void;
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="kudos-msg" className="mb-1.5 block text-sm font-medium text-white">Say thanks</label>
-                            <textarea id="kudos-msg" required maxLength={280} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Thanks for helping me fix the login page!" className={field} />
-                            <p className="mt-1 text-xs text-gray-400">{message.length}/280 · up to {team.perDay} a day · everyone on the team can see it</p>
+                            <label htmlFor="kudos-msg" className="mb-1.5 block text-sm font-medium text-white">What did they help you with?</label>
+                            <textarea id="kudos-msg" required minLength={MIN_CHARS} maxLength={280} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Thanks for helping me fix the login page!" className={field} />
+                            <p className="mt-1 text-xs text-gray-400">{message.length}/280 · up to {team.perDay} a day, only for work · everyone on the team can see it</p>
                         </div>
                         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-                        <Button type="submit" variant="primary" className="w-full" disabled={busy || !to || !message.trim()}>
+                        <Button type="submit" variant="primary" className="w-full" disabled={busy || !to || message.trim().length < MIN_CHARS}>
                             {busy ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Heart size={16} className="mr-2" />} {busy ? 'Sending...' : 'Send kudos'}
                         </Button>
                     </form>
