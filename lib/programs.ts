@@ -51,6 +51,7 @@ export async function ensureProgramsSchema() {
         )
     `;
     await sql`ALTER TABLE programs ADD COLUMN IF NOT EXISTS "lmsUrl" TEXT`;
+    await sql`ALTER TABLE program_registrations ADD COLUMN IF NOT EXISTS "lmsAddedAt" TIMESTAMPTZ`;
     ensured = true;
 }
 

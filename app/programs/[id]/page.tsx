@@ -145,9 +145,9 @@ export default function ProgramDetailPage() {
                                         {program.lmsUrl && (
                                             <div className="mt-6 border-t border-white/10 pt-6">
                                                 <p className="mb-4 text-sm text-gray-400">
-                                                    Next, create your free account in our learning portal (LMS) with the same email. If it asks for an access code, use the one we share with you.
+                                                    Once we approve you, we add you to this program in our learning portal (LMS) and send you your link to start.
                                                 </p>
-                                                <LmsLink href={program.lmsUrl} primary />
+                                                <LmsLink href={program.lmsUrl} />
                                             </div>
                                         )}
                                     </div>
@@ -175,7 +175,7 @@ export default function ProgramDetailPage() {
                                         </form>
                                         {program.lmsUrl && (
                                             <div className="mt-5 border-t border-white/10 pt-5">
-                                                <p className="mb-3 text-sm text-gray-400">Already registered? Your lessons, quizzes and certificate are in the LMS.</p>
+                                                <p className="mb-3 text-sm text-gray-400">Already approved? Your lessons, quizzes and certificate are in the LMS.</p>
                                                 <LmsLink href={program.lmsUrl} />
                                             </div>
                                         )}
@@ -191,10 +191,10 @@ export default function ProgramDetailPage() {
     );
 }
 
-function LmsLink({ href, primary }: { href: string; primary?: boolean }) {
+function LmsLink({ href }: { href: string }) {
     return (
         <a href={href} target="_blank" rel="noopener"
-            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold transition-colors ${primary ? 'bg-brand-400 text-ink-950 hover:bg-brand-300' : 'border border-white/20 text-white hover:bg-white/10'}`}>
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/20 px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-white/10">
             Open in LMS <ExternalLink size={16} aria-hidden />
         </a>
     );

@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-    Plus, Search, Edit, Trash2, Eye, EyeOff, X, Save, Presentation, GraduationCap, Users, Image as ImageIcon, Mail, Phone,
+    Plus, Search, Edit, Trash2, Eye, EyeOff, X, Save, Presentation, GraduationCap, Users, Image as ImageIcon,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { Card, CardContent } from '@/components/ui/Card';
+import ProgramRegistrations from '@/components/admin/ProgramRegistrations';
 import api from '@/lib/api';
 
 interface Program {
@@ -50,7 +51,6 @@ export default function AdminProgramsPage() {
     const [form, setForm] = useState({ ...EMPTY });
 
     const [regsFor, setRegsFor] = useState<Program | null>(null);
-    const [regs, setRegs] = useState<any[]>([]);
 
     const load = async () => {
         setLoading(true);
@@ -137,11 +137,6 @@ export default function AdminProgramsPage() {
     const toggle = async (id: string) => {
         try { await api.post(`/admin/programs/${id}/toggle-status`); load(); loadStats(); } catch {}
     };
-    const viewRegs = async (p: Program) => {
-        setRegsFor(p); setRegs([]);
-        try { const res = await api.get('/admin/program-registrations', { params: { programId: p.id } }); setRegs(res.data?.data || []); } catch {}
-    };
-
     const statCards = [
         { label: 'Total', value: stats.total, icon: Presentation, c: 'text-brand-400 bg-brand-400/15' },
         { label: 'Workshops', value: stats.workshops, icon: Presentation, c: 'text-blue-400 bg-blue-500/15' },
@@ -212,7 +207,7 @@ export default function AdminProgramsPage() {
                                     {p.trainer && <p className="text-sm text-gray-400">{p.trainer}</p>}
                                     <div className="flex flex-wrap gap-2 mt-4">
                                         <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="flex-1"><Edit size={14} className="mr-1" />Edit</Button>
-                                        <Button variant="ghost" size="sm" onClick={() => viewRegs(p)} title="Registrations"><Users size={14} /></Button>
+                                        <Button variant="ghost" size="sm" onClick={() => setRegsFor(p)} title="Registrations"><Users size={14} /></Button>
                                         <Button variant="ghost" size="sm" onClick={() => toggle(p.id)}>{p.isActive ? <EyeOff size={14} /> : <Eye size={14} />}</Button>
                                         <Button variant="ghost" size="sm" onClick={() => del(p.id)} className="text-red-400 hover:text-red-300"><Trash2 size={14} /></Button>
                                     </div>
@@ -308,36 +303,7 @@ export default function AdminProgramsPage() {
                 </div>
             )}
 
-            {/* Registrations modal */}
-            {regsFor && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-                        className="bg-[#1a1a2e] border border-white/10 rounded-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
-                        <div className="flex items-center justify-between p-6 border-b border-white/10">
-                            <div><h2 className="text-lg font-bold">Registrations</h2><p className="text-sm text-gray-400">{regsFor.title}</p></div>
-                            <button onClick={() => setRegsFor(null)} className="text-gray-400 hover:text-white"><X size={24} /></button>
-                        </div>
-                        <div className="p-6 space-y-3">
-                            {regs.length === 0 ? (
-                                <p className="text-center text-gray-400 py-8">No registrations yet.</p>
-                            ) : regs.map((r) => (
-                                <div key={r.id} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                                    <div className="flex items-center justify-between gap-3">
-                                        <div className="font-medium">{r.name}</div>
-                                        <div className="text-xs text-gray-500">{new Date(r.created_at).toLocaleDateString('en-IN')}</div>
-                                    </div>
-                                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-400">
-                                        <a href={`mailto:${r.email}`} className="flex items-center gap-1 hover:text-white"><Mail size={13} /> {r.email}</a>
-                                        {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 hover:text-white"><Phone size={13} /> {r.phone}</a>}
-                                        {r.organisation && <span>{r.organisation}</span>}
-                                    </div>
-                                    {r.message && <p className="mt-2 text-sm text-gray-300">{r.message}</p>}
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
-                </div>
-            )}
+            {regsFor && <ProgramRegistrations program={regsFor} onClose={() => setRegsFor(null)} />}
         </div>
     );
 }
