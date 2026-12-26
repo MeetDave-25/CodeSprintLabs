@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
-import { ensureProgramsSchema, formatProgram, isProgramType } from '@/lib/programs';
+import { ensureProgramsSchema, formatProgram, isProgramType, parseLmsUrl } from '@/lib/programs';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -31,6 +31,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         await ensureProgramsSchema();
         const b = await request.json().catch(() => ({}));
         const type = isProgramType(b.type) ? b.type : null;
+        // Left out of the request = unchanged; empty = remove the link.
+        const lms = b.lmsUrl === undefined ? { url: null } : parseLmsUrl(b.lmsUrl);
+        if ('error' in lms) return NextResponse.json({ message: lms.error }, { status: 422 });
         const highlights = Array.isArray(b.highlights) ? JSON.stringify(b.highlights) : null;
 
         const updated = await sql`
@@ -47,6 +50,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
                 seats = COALESCE(${b.seats ?? null}, seats),
                 image = COALESCE(${b.image ?? null}, image),
                 highlights = COALESCE(${highlights}::jsonb, highlights),
+                "lmsUrl" = COALESCE(${lms.url}, "lmsUrl"),
                 "isActive" = COALESCE(${b.isActive ?? null}, "isActive"),
                 "isFeatured" = COALESCE(${b.isFeatured ?? null}, "isFeatured"),
                 "order" = COALESCE(${b.order ?? null}, "order"),

@@ -50,7 +50,24 @@ export async function ensureProgramsSchema() {
             created_at TIMESTAMPTZ DEFAULT NOW()
         )
     `;
+    await sql`ALTER TABLE programs ADD COLUMN IF NOT EXISTS "lmsUrl" TEXT`;
     ensured = true;
+}
+
+/**
+ * Checks the LMS link typed in the admin form. Only a program page on our own LMS is accepted,
+ * because the link is shown to the public. Returns '' when the box was left empty.
+ */
+export function parseLmsUrl(v: unknown): { url: string } | { error: string } {
+    const raw = String(v ?? '').trim();
+    if (!raw) return { url: '' };
+    const error = 'LMS link: open the program in the LMS and copy its page link, like https://codesprintlabs-lms.vercel.app/programs/your-program';
+    let u: URL;
+    try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`); } catch { return { error }; }
+    const ours = u.hostname === 'codesprintlabs-lms.vercel.app' || /^(learn|lms)\.codesprintlabs\.com$/.test(u.hostname);
+    const path = u.pathname.replace(/\/+$/, '');
+    if (!ours || !/^https?:$/.test(u.protocol) || u.port || u.username || u.password || !/^\/programs\/[a-z0-9-]+$/i.test(path)) return { error };
+    return { url: `https://${u.hostname}${path}` };
 }
 
 export function toList(v: any): string[] {
@@ -78,6 +95,7 @@ export function formatProgram(p: any) {
         seats: p.seats ?? null,
         image: p.image || null,
         highlights: toList(p.highlights),
+        lmsUrl: p.lmsUrl || '',
         isActive: p.isActive ?? true,
         isFeatured: p.isFeatured ?? false,
         order: p.order ?? 0,

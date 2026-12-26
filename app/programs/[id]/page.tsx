@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Presentation, GraduationCap, Clock, MapPin, Calendar, Users, IndianRupee, Check, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Presentation, GraduationCap, Clock, MapPin, Calendar, Users, IndianRupee, Check, ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Button from '@/components/ui/Button';
@@ -24,6 +24,7 @@ interface Program {
     seats: number | null;
     image: string | null;
     highlights: string[];
+    lmsUrl?: string;
 }
 
 const fmtDate = (d: string | null) =>
@@ -141,6 +142,14 @@ export default function ProgramDetailPage() {
                                         <CheckCircle2 size={48} className="text-brand-400 mx-auto mb-4" />
                                         <h3 className="text-xl font-bold mb-2">Registration received!</h3>
                                         <p className="text-gray-400">Thank you. Our team will get back to you about <span className="text-white">{program.title}</span>.</p>
+                                        {program.lmsUrl && (
+                                            <div className="mt-6 border-t border-white/10 pt-6">
+                                                <p className="mb-4 text-sm text-gray-400">
+                                                    Next, create your free account in our learning portal (LMS) with the same email. If it asks for an access code, use the one we share with you.
+                                                </p>
+                                                <LmsLink href={program.lmsUrl} primary />
+                                            </div>
+                                        )}
                                     </div>
                                 ) : (
                                     <>
@@ -164,6 +173,12 @@ export default function ProgramDetailPage() {
                                             {error && <p className="text-sm text-red-400">{error}</p>}
                                             <Button type="submit" variant="primary" className="w-full" isLoading={submitting}>Register</Button>
                                         </form>
+                                        {program.lmsUrl && (
+                                            <div className="mt-5 border-t border-white/10 pt-5">
+                                                <p className="mb-3 text-sm text-gray-400">Already registered? Your lessons, quizzes and certificate are in the LMS.</p>
+                                                <LmsLink href={program.lmsUrl} />
+                                            </div>
+                                        )}
                                     </>
                                 )}
                             </div>
@@ -173,6 +188,15 @@ export default function ProgramDetailPage() {
             </section>
             <Footer />
         </div>
+    );
+}
+
+function LmsLink({ href, primary }: { href: string; primary?: boolean }) {
+    return (
+        <a href={href} target="_blank" rel="noopener"
+            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold transition-colors ${primary ? 'bg-brand-400 text-ink-950 hover:bg-brand-300' : 'border border-white/20 text-white hover:bg-white/10'}`}>
+            Open in LMS <ExternalLink size={16} aria-hidden />
+        </a>
     );
 }
 

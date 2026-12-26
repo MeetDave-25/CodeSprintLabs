@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getAuthUser } from '@/lib/auth-server';
-import { ensureProgramsSchema, formatProgram, isProgramType } from '@/lib/programs';
+import { ensureProgramsSchema, formatProgram, isProgramType, parseLmsUrl } from '@/lib/programs';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -47,14 +47,16 @@ export async function POST(request: NextRequest) {
         if (!b.title || !String(b.title).trim()) {
             return NextResponse.json({ message: 'Title is required' }, { status: 422 });
         }
+        const lms = parseLmsUrl(b.lmsUrl);
+        if ('error' in lms) return NextResponse.json({ message: lms.error }, { status: 422 });
         const highlights = Array.isArray(b.highlights) ? b.highlights : [];
 
         const result = await sql`
-            INSERT INTO programs (type, title, description, "trainer", mode, location, "startDate", duration, fee, seats, image, highlights, "isActive", "isFeatured", "order", created_at, updated_at)
+            INSERT INTO programs (type, title, description, "trainer", mode, location, "startDate", duration, fee, seats, image, highlights, "lmsUrl", "isActive", "isFeatured", "order", created_at, updated_at)
             VALUES (
                 ${type}, ${String(b.title).trim()}, ${b.description || null}, ${b.trainer || null}, ${b.mode || null},
                 ${b.location || null}, ${b.startDate || null}, ${b.duration || null}, ${b.fee || null},
-                ${b.seats ?? null}, ${b.image || null}, ${JSON.stringify(highlights)}::jsonb,
+                ${b.seats ?? null}, ${b.image || null}, ${JSON.stringify(highlights)}::jsonb, ${lms.url || null},
                 ${b.isActive !== false}, ${b.isFeatured === true}, ${b.order ?? 0}, NOW(), NOW()
             )
             RETURNING *

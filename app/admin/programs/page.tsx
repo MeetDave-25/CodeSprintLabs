@@ -24,6 +24,7 @@ interface Program {
     seats: number | null;
     image: string | null;
     highlights: string[];
+    lmsUrl: string;
     isActive: boolean;
     isFeatured: boolean;
     order: number;
@@ -32,7 +33,7 @@ interface Program {
 const EMPTY = {
     type: 'workshop' as 'workshop' | 'fdp',
     title: '', description: '', trainer: '', mode: 'Online', location: '',
-    startDate: '', duration: '', fee: '', seats: '', image: '', highlights: '',
+    startDate: '', duration: '', fee: '', seats: '', image: '', highlights: '', lmsUrl: '',
     isActive: true, isFeatured: false, order: 0,
 };
 
@@ -76,7 +77,7 @@ export default function AdminProgramsPage() {
             mode: p.mode || 'Online', location: p.location || '',
             startDate: p.startDate ? p.startDate.slice(0, 10) : '', duration: p.duration || '',
             fee: p.fee || '', seats: p.seats != null ? String(p.seats) : '', image: p.image || '',
-            highlights: (p.highlights || []).join('\n'), isActive: p.isActive, isFeatured: p.isFeatured, order: p.order || 0,
+            highlights: (p.highlights || []).join('\n'), lmsUrl: p.lmsUrl || '', isActive: p.isActive, isFeatured: p.isFeatured, order: p.order || 0,
         });
         setShowModal(true);
     };
@@ -204,6 +205,7 @@ export default function AdminProgramsPage() {
                                 <CardContent className="p-4">
                                     <div className="flex items-center gap-2 mb-1.5">
                                         <span className="px-2 py-0.5 rounded-full bg-brand-400/15 text-brand-400 text-[10px] font-semibold uppercase">{p.type === 'fdp' ? 'FDP' : 'Workshop'}</span>
+                                        {p.lmsUrl && <span className="px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 text-[10px] font-semibold">LMS linked</span>}
                                         {!p.isActive && <span className="px-2 py-0.5 rounded bg-gray-700 text-[10px]">Hidden</span>}
                                     </div>
                                     <h3 className="font-semibold">{p.title}</h3>
@@ -290,6 +292,9 @@ export default function AdminProgramsPage() {
                                 <textarea value={form.highlights} onChange={(e) => setForm({ ...form, highlights: e.target.value })} rows={3}
                                     className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none" placeholder={'Hands-on sessions\nCertificate of participation\nIndustry mentor'} />
                             </div>
+                            <Input label="LMS link (optional)" inputMode="url" value={form.lmsUrl} onChange={(e) => setForm({ ...form, lmsUrl: e.target.value })}
+                                placeholder="https://codesprintlabs-lms.vercel.app/programs/..."
+                                hint="Open this program in the LMS and paste its page link here. An “Open in LMS” button then shows on the website." />
                             <div className="flex flex-wrap items-center gap-6">
                                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="w-4 h-4" /> Show on website</label>
                                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="w-4 h-4" /> Featured</label>
