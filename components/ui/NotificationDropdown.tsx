@@ -18,6 +18,9 @@ interface Notification {
     createdAt: string;
 }
 
+/** Each check is a paid server call for every open tab, so keep it slow. Phone alerts are instant anyway. */
+const REFRESH_MS = 3 * 60_000;
+
 export default function NotificationDropdown() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -28,24 +31,28 @@ export default function NotificationDropdown() {
     const fetchNotifications = async () => {
         try {
             const res = await api.get('/notifications');
-            if (res.data.status === 'success') {
-                setNotifications(res.data.data.data); // data.data because paginated
-            }
-
-            const countRes = await api.get('/notifications/unread-count');
-            if (countRes.data.status === 'success') {
-                setUnreadCount(countRes.data.count);
-            }
+            setNotifications(res.data.notifications ?? []);
+            setUnreadCount(res.data.unread ?? 0);
         } catch (error) {
             console.error("Failed to fetch notifications", error);
         }
     };
 
-    // Initial fetch and poll every 30 seconds
+    // Only while the tab is on screen; coming back to it checks again if the last check is old.
     useEffect(() => {
-        fetchNotifications();
-        const interval = setInterval(fetchNotifications, 30000);
-        return () => clearInterval(interval);
+        let last = 0;
+        const refresh = () => {
+            if (document.visibilityState !== 'visible' || Date.now() - last < REFRESH_MS - 1000) return;
+            last = Date.now();
+            fetchNotifications();
+        };
+        refresh();
+        const interval = setInterval(refresh, REFRESH_MS);
+        document.addEventListener('visibilitychange', refresh);
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', refresh);
+        };
     }, []);
 
     // Close on click outside
@@ -63,7 +70,7 @@ export default function NotificationDropdown() {
         try {
             await api.put(`/notifications/${id}/read`);
             setNotifications(prev => prev.map(n => (n.id === id || n._id === id) ? { ...n, read: true } : n));
-            setUnreadCount(prev => Math.max(0, prev - 1));
+            if (notifications.some(n => (n.id === id || n._id === id) && !n.read)) setUnreadCount(prev => Math.max(0, prev - 1));
 
             if (link) {
                 setIsOpen(false);
@@ -95,7 +102,7 @@ export default function NotificationDropdown() {
     return (
         <div className="relative" ref={dropdownRef}>
             <button
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => { if (!isOpen) fetchNotifications(); setIsOpen(!isOpen); }}
                 className="relative rounded-lg p-2 text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white" aria-label="Notifications"
             >
                 <Bell size={20} />

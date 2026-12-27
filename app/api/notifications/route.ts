@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
         const offset = (page - 1) * limit;
 
         const notifications = await sql`
-            SELECT id, title, message, type, "read" as "isRead", "createdAt"
+            SELECT id, title, message, type, link, "read", "read" as "isRead", "createdAt"
             FROM notifications
             WHERE "userId" = ${authUser.id}
             ORDER BY "createdAt" DESC
@@ -27,12 +27,13 @@ export async function GET(request: NextRequest) {
         `;
 
         const countResult = await sql`
-            SELECT COUNT(*) as total FROM notifications WHERE "userId" = ${authUser.id}
+            SELECT COUNT(*) as total, COUNT(*) FILTER (WHERE "read" = false) as unread FROM notifications WHERE "userId" = ${authUser.id}
         `;
 
         return NextResponse.json({
             notifications,
             total: Number(countResult[0]?.total) || 0,
+            unread: Number(countResult[0]?.unread) || 0,
         });
     } catch (error: any) {
         console.error('GET /api/notifications error:', error);
