@@ -11,10 +11,16 @@ interface Player extends Person {
     xp: number; weekXp: number; streak: number; level: number; levelName: string;
     nextLevelXp: number | null; progress: number; badges: string[];
 }
+interface PointsRow {
+    id: string; name: string; color: string | null; me: boolean;
+    points: number; weekPoints: number; tasks: number; weekTasks: number; rank: number; weekRank: number;
+}
 interface Team {
     me: { id: string; role: string };
     mine: Player | null;
     players: Player[];
+    /** Marks from approved tasks on this website. */
+    points?: PointsRow[];
     shipper: (Player & { lastWeekXp: number }) | null;
     badges: { id: string; emoji: string; name: string; hint: string; earnedBy: number }[];
     rules: { label: string; xp: string }[];
@@ -45,7 +51,8 @@ function Face({ p, size = 36 }: { p: Person; size?: number }) {
 export default function TeamWall() {
     const [team, setTeam] = useState<Team | null>(null);
     const [error, setError] = useState('');
-    const [mode, setMode] = useState<'week' | 'all'>('week');
+    const [mode, setMode] = useState<'week' | 'all'>('all');
+    const [board, setBoard] = useState<'points' | 'xp'>('points');
     const [giving, setGiving] = useState(false);
 
     const load = useCallback(async () => {
@@ -87,6 +94,11 @@ export default function TeamWall() {
     const { me, mine, shipper } = team;
     const score = (p: Player) => (mode === 'week' ? p.weekXp : p.xp);
     const ranked = [...team.players].sort((a, b) => score(b) - score(a) || b.xp - a.xp);
+    const week = mode === 'week';
+    const byPoints = (team.points ?? [])
+        .map((p) => ({ ...p, score: week ? p.weekPoints : p.points, n: week ? p.weekTasks : p.tasks, place: week ? p.weekRank : p.rank }))
+        .filter((p) => p.score > 0)
+        .sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
     const nameOf = (p: Person) => (p.id === me.id ? 'You' : p.name);
 
     return (
@@ -147,7 +159,34 @@ export default function TeamWall() {
                                 ))}
                             </div>
                         </div>
-                        {ranked.length === 0 ? (
+                        <div className="space-y-2 border-b border-white/10 px-4 py-3">
+                            <div className="flex rounded-lg bg-white/5 p-1 sm:inline-flex">
+                                {([['points', 'Task points'], ['xp', 'XP']] as const).map(([v, label]) => (
+                                    <button key={v} type="button" aria-pressed={board === v} onClick={() => setBoard(v)}
+                                        className={cn('flex-1 whitespace-nowrap rounded-md px-4 py-1.5 text-sm font-medium', board === v ? 'on-neon bg-brand-400' : 'text-gray-300 hover:text-white')}>
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                            <p className="text-xs text-gray-400">{board === 'points' ? 'Marks from approved tasks on this website.' : 'From daily reports, focus sprints and kudos in the Team Hub.'}</p>
+                        </div>
+                        {board === 'points' ? (byPoints.length === 0 ? (
+                            <p className="p-6 text-center text-gray-400">{week ? 'No tasks approved this week yet.' : 'No task points yet.'}</p>
+                        ) : (
+                            <ol className="divide-y divide-white/[0.07]">
+                                {byPoints.map((p) => (
+                                    <li key={p.id} className={cn('flex items-center gap-3 px-4 py-3', p.me && 'bg-brand-400/10')}>
+                                        <span className={cn('w-7 shrink-0 text-center font-bold', p.place <= 3 ? 'text-xl' : 'text-sm text-gray-400')}>{['🥇', '🥈', '🥉'][p.place - 1] ?? p.place}</span>
+                                        <Face p={{ ...p, color: p.color || '#6a45f5' }} />
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate font-semibold text-white">{p.name}{p.me ? ' (you)' : ''}</div>
+                                            <div className="truncate text-xs text-gray-400">{p.n} {p.n === 1 ? 'task' : 'tasks'} approved</div>
+                                        </div>
+                                        <div className="shrink-0 font-bold tabular-nums text-white">{p.score} <span className="text-xs font-medium text-gray-400">points</span></div>
+                                    </li>
+                                ))}
+                            </ol>
+                        )) : ranked.length === 0 ? (
                             <p className="p-6 text-center text-gray-400">No one is ranked yet. Send a daily report in the Team Hub to start.</p>
                         ) : (
                             <ol className="divide-y divide-white/[0.07]">
