@@ -128,6 +128,9 @@ export const adminService = {
     getStudents: (filters?: { status?: string; internship?: string; search?: string }) =>
         api.get('/admin/students', { params: filters }),
     getStudentStats: () => api.get('/admin/students/stats'),
+    getIndustryMapping: () => api.get('/admin/industry-mapping'),
+    downloadIndustryMapping: (filters: { internshipId?: string; college?: string; status?: string }) =>
+        api.get('/admin/industry-mapping', { params: { ...filters, format: 'xlsx' }, responseType: 'blob' }),
     getStudent: (id: string) => api.get(`/admin/students/${id}`),
     updateStudentStatus: (id: string, status: string) =>
         api.put(`/admin/students/${id}/status`, { status }),

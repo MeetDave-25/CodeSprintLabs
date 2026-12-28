@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, UserCheck, UserX, Mail, Phone, Calendar, Award, Eye, X, Loader2, Trash2, BarChart2, Plus, Pencil, Ban } from 'lucide-react';
+import { Search, Filter, UserCheck, UserX, Mail, Phone, Calendar, Award, Eye, X, Loader2, Trash2, BarChart2, Plus, Pencil, Ban, FileSpreadsheet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -11,6 +11,7 @@ import { adminService } from '@/lib/services';
 import StudentFormModal from '@/components/admin/StudentFormModal';
 import StudentInternships from '@/components/admin/StudentInternships';
 import StudentMarks from '@/components/admin/StudentMarks';
+import IndustryMappingModal from '@/components/admin/IndustryMappingModal';
 
 interface Student {
     id: string;
@@ -65,6 +66,9 @@ export default function AdminStudentsPage() {
     const [availableInternships, setAvailableInternships] = useState<string[]>([]);
     // null = closed; { id: undefined } = add new; { id } = edit that student
     const [form, setForm] = useState<{ id?: string } | null>(null);
+
+    const [showMapping, setShowMapping] = useState(false);
+    const closeMapping = useCallback(() => setShowMapping(false), []);
 
     // Fetch students and stats from API
     useEffect(() => {
@@ -176,6 +180,10 @@ export default function AdminStudentsPage() {
                 <Button variant="primary" onClick={() => setForm({})}>
                     <Plus size={18} className="mr-2" />
                     Add Student
+                </Button>
+                <Button variant="outline" onClick={() => setShowMapping(true)}>
+                    <FileSpreadsheet size={18} className="mr-2" />
+                    Industry Mapping
                 </Button>
                 <Button variant="outline" onClick={() => router.push('/admin/students/analytics')}>
                     <BarChart2 size={18} className="mr-2" />
@@ -580,6 +588,8 @@ export default function AdminStudentsPage() {
                     </motion.div>
                 </div>
             )}
+
+            {showMapping && <IndustryMappingModal onClose={closeMapping} />}
 
             {form && (
                 <StudentFormModal
