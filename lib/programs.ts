@@ -1,4 +1,5 @@
 import sql from '@/lib/db';
+import { LMS_URL } from '@/lib/lms-url';
 
 /** Showcase programs (Workshops and Faculty Development Programs) and their registrations. */
 export type ProgramType = 'workshop' | 'fdp';
@@ -62,10 +63,10 @@ export async function ensureProgramsSchema() {
 export function parseLmsUrl(v: unknown): { url: string } | { error: string } {
     const raw = String(v ?? '').trim();
     if (!raw) return { url: '' };
-    const error = 'LMS link: open the program in the LMS and copy its page link, like https://codesprintlabs-lms.vercel.app/programs/your-program';
+    const error = `LMS link: open the program in the LMS and copy its page link, like ${LMS_URL}/programs/your-program`;
     let u: URL;
     try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`); } catch { return { error }; }
-    const ours = u.hostname === 'codesprintlabs-lms.vercel.app' || /^(learn|lms)\.codesprintlabs\.com$/.test(u.hostname);
+    const ours = u.origin === LMS_URL || /^(learn|lms)\.codesprintlabs\.com$/.test(u.hostname);
     const path = u.pathname.replace(/\/+$/, '');
     if (!ours || !/^https?:$/.test(u.protocol) || u.port || u.username || u.password || !/^\/programs\/[a-z0-9-]+$/i.test(path)) return { error };
     return { url: `https://${u.hostname}${path}` };

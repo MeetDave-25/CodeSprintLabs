@@ -10,6 +10,7 @@ import Input from '@/components/ui/Input';
 import { Card, CardContent } from '@/components/ui/Card';
 import ProgramRegistrations from '@/components/admin/ProgramRegistrations';
 import api from '@/lib/api';
+import { LMS_URL } from '@/lib/lms-url';
 
 interface Program {
     id: string;
@@ -288,7 +289,7 @@ export default function AdminProgramsPage() {
                                     className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none" placeholder={'Hands-on sessions\nCertificate of participation\nIndustry mentor'} />
                             </div>
                             <Input label="LMS link (optional)" inputMode="url" value={form.lmsUrl} onChange={(e) => setForm({ ...form, lmsUrl: e.target.value })}
-                                placeholder="https://codesprintlabs-lms.vercel.app/programs/..."
+                                placeholder={`${LMS_URL}/programs/...`}
                                 hint="Open this program in the LMS and paste its page link here. An “Open in LMS” button then shows on the website." />
                             <div className="flex flex-wrap items-center gap-6">
                                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="w-4 h-4" /> Show on website</label>

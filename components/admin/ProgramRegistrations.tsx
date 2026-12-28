@@ -21,8 +21,8 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 const inviteText = (name: string, title: string, i: Invite) =>
     `Hi ${name},\n\nYour registration for "${title}" is approved, and you are added to it in the CodeSprint Labs learning portal (LMS).\n\n` +
     (i.setupUrl
-        ? `Set your password and start here:\n${i.setupUrl}\n\nThis link is only for you. It works once and expires in 14 days.`
-        : `Sign in with your LMS account to start:\n${i.openUrl}`) +
+        ? `Set your password and start here:\n${i.setupUrl}\n\nThis link is only for you. It works once and expires in 14 days.\n\nIf you have a codesprintlabs.com account with this email, you can also sign in with that password.`
+        : `Sign in with your codesprintlabs.com email and password (or your LMS password) to start:\n${i.openUrl}`) +
     '\n\nCodeSprint Labs';
 
 /** Who registered for a workshop / FDP. Approving adds them to the program in the LMS. */

@@ -13,6 +13,7 @@ import {
     ShieldCheck,
     MessagesSquare,
     Trophy,
+    MonitorPlay,
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import PortalShell, { type NavLink, type NavSection } from '@/components/layout/PortalShell';
@@ -28,6 +29,7 @@ const sections: NavSection[] = [
             { href: '/student/hub', label: 'Team Hub', icon: MessagesSquare },
             { href: '/student/team-wall', label: 'Kudos & Ranks', icon: Trophy },
             { href: '/student/my-courses', label: 'My Courses', icon: GraduationCap },
+            { href: '/student/lms', label: 'LMS', icon: MonitorPlay },
         ],
     },
     {
