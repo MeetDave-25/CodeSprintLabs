@@ -153,7 +153,7 @@ export async function GET() {
 
         return NextResponse.json(
             { status: 'success', data },
-            { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=20' } }
+            { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
         );
     } catch (error) {
         console.error('GET /api/public/live-activity error:', error);

@@ -30,7 +30,7 @@ interface Team {
     perDay: number;
 }
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 3 * 60_000;
 /** The hub refuses shorter messages. */
 const MIN_CHARS = 20;
 const card = 'rounded-2xl border border-white/[0.12] bg-[#141414]';
@@ -65,10 +65,15 @@ export default function TeamWall() {
         }
     }, []);
 
-    // Kudos given in the hub show up here too: refresh every minute and when the tab is opened again.
+    // Kudos given in the hub show up here too: refresh now and then while the tab is on screen.
     useEffect(() => {
+        let last = Date.now();
         load();
-        const refresh = () => { if (document.visibilityState === 'visible') load(); };
+        const refresh = () => {
+            if (document.visibilityState !== 'visible' || Date.now() - last < REFRESH_MS - 1000) return;
+            last = Date.now();
+            load();
+        };
         const timer = setInterval(refresh, REFRESH_MS);
         document.addEventListener('visibilitychange', refresh);
         return () => {

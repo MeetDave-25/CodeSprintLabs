@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { PUBLIC_CACHE } from '@/lib/public-cache';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
                 twitter: m.twitter || null,
                 gradient: m.gradient || 'from-brand-400 to-brand-300',
             })),
-        });
+        }, { headers: PUBLIC_CACHE });
     } catch (error: any) {
         console.error('GET /api/team error:', error);
         return NextResponse.json(

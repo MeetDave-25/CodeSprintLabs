@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
  * are shown; on load the most recent ones are replayed so the scene is alive.
  */
 
-const POLL_MS = 15000;
+const POLL_MS = 60_000;
 const REPLAY_COUNT = 6;
 const REPLAY_GAP_MS = 1400;
 const NEON = '#c6ff2e';
@@ -639,6 +639,7 @@ export default function LiveLab() {
     const queue = useRef<LiveEvent[]>([]);
     const visible = useRef(false);
     const retryTimer = useRef<ReturnType<typeof setTimeout>>();
+    const failures = useRef(0);
 
     const [data, setData] = useState<LiveData | null>(null);
     const [failed, setFailed] = useState(false);
@@ -657,6 +658,7 @@ export default function LiveLab() {
             const d: LiveData = json.data;
             setData(d);
             setFailed(false);
+            failures.current = 0;
             setUpdatedAt(Date.now());
             engineRef.current?.setInternships(d.internships);
 
@@ -672,9 +674,12 @@ export default function LiveLab() {
             }
         } catch {
             setFailed(true);
+            // Wait longer after each failure, so a broken server isn't asked again and again.
+            const wait = Math.min(4000 * 2 ** failures.current++, 5 * 60_000);
+            clearTimeout(retryTimer.current);
             retryTimer.current = setTimeout(() => {
                 if (visible.current && document.visibilityState === 'visible') load();
-            }, 4000);
+            }, wait);
         }
     }, []);
 
@@ -878,7 +883,7 @@ export default function LiveLab() {
                         Join an orbit
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-950 text-brand-400 transition-transform group-hover:rotate-45"><ArrowUpRight size={16} /></span>
                     </Link>
-                    <span className="font-mono text-[11.5px] text-white/40">Names are shown as first name + initial. Updates every 15 seconds.</span>
+                    <span className="font-mono text-[11.5px] text-white/40">Names are shown as first name + initial. Updates every minute.</span>
                 </div>
             </div>
         </section>

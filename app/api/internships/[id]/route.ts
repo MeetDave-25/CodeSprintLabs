@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { PUBLIC_CACHE } from '@/lib/public-cache';
 import { formatInternship } from '@/lib/data-formatters';
 import { enrolledCounts } from '@/lib/enrollment-counts';
 import { publicError } from '@/lib/rate-limit';
@@ -43,7 +44,7 @@ export async function GET(
         return NextResponse.json({
             status: 'success',
             data,
-        });
+        }, { headers: PUBLIC_CACHE });
     } catch (error: any) {
         console.error('API /internships/[id] error:', error);
         return NextResponse.json(

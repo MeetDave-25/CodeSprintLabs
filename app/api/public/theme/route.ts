@@ -10,7 +10,7 @@ export async function GET() {
         const rows = await sql`SELECT value FROM settings WHERE key = 'christmas_theme' LIMIT 1`;
         return NextResponse.json(
             { christmas: rows[0]?.value !== 'false' },
-            { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=60' } }
+            { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600' } }
         );
     } catch (error) {
         console.error('GET /api/public/theme error:', error);

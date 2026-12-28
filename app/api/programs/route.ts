@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { PUBLIC_CACHE } from '@/lib/public-cache';
 import { ensureProgramsSchema, formatProgram, isProgramType } from '@/lib/programs';
 
 export const runtime = 'nodejs';
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
             ORDER BY "order" ASC, "startDate" ASC NULLS LAST, id DESC
         `;
 
-        return NextResponse.json({ status: 'success', data: rows.map(formatProgram) });
+        return NextResponse.json({ status: 'success', data: rows.map(formatProgram) }, { headers: PUBLIC_CACHE });
     } catch (error: any) {
         console.error('GET /api/programs error:', error);
         return NextResponse.json({ status: 'success', data: [] });
