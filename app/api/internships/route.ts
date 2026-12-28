@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { PUBLIC_CACHE } from '@/lib/public-cache';
 import { formatInternship } from '@/lib/data-formatters';
 import { enrolledCounts } from '@/lib/enrollment-counts';
+import { freeInternshipsOpen, takesApplications } from '@/lib/enrollment-window';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -59,8 +60,11 @@ export async function GET(request: NextRequest) {
         }
 
         // Show the real number of enrolled students, not the stored counter.
-        const counts = await enrolledCounts(filtered.map((r: any) => r.id));
-        const data = filtered.map((row: any) => formatInternship({ ...row, enrolled: counts.get(String(row.id)) ?? 0 }));
+        const [counts, freeOpen] = await Promise.all([enrolledCounts(filtered.map((r: any) => r.id)), freeInternshipsOpen()]);
+        const data = filtered.map((row: any) => ({
+            ...formatInternship({ ...row, enrolled: counts.get(String(row.id)) ?? 0 }),
+            takesApplications: takesApplications(row.price, freeOpen),
+        }));
 
         return NextResponse.json({
             status: 'success',

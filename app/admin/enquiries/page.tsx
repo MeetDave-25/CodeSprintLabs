@@ -32,8 +32,8 @@ export default function AdminEnquiriesPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <div>
-                <h1 className="text-2xl sm:text-3xl font-bold">Project Enquiries</h1>
-                <p className="text-gray-400">Enquiries submitted from the Services page.</p>
+                <h1 className="text-2xl sm:text-3xl font-bold">Enquiries</h1>
+                <p className="text-gray-400">Projects from the Services page, and people who want an internship.</p>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -49,7 +49,7 @@ export default function AdminEnquiriesPage() {
                 <Card><CardContent className="p-12 text-center">
                     <Inbox className="mx-auto text-gray-500 mb-4" size={48} />
                     <h3 className="text-xl font-semibold mb-2">No enquiries yet</h3>
-                    <p className="text-gray-400">Project enquiries from the Services page will appear here.</p>
+                    <p className="text-gray-400">Project and internship enquiries will appear here.</p>
                 </CardContent></Card>
             ) : (
                 <div className="space-y-3">

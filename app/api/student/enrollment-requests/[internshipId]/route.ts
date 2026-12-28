@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth-server';
 import { validateApplicant } from '@/lib/applicant-profile';
 import { ensureApplicantColumns } from '@/lib/applicant-schema';
 import { notifyAdmins, notifyUser } from '@/lib/notify';
+import { freeInternshipsOpen, takesApplications } from '@/lib/enrollment-window';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -24,7 +25,7 @@ export async function POST(
         const internshipId = params.internshipId;
 
         // Check internship exists
-        const internships = await sql`SELECT id, title, "isActive", "maxStudents" FROM internships WHERE id::text = ${String(internshipId)} LIMIT 1`;
+        const internships = await sql`SELECT id, title, price, "isActive", "maxStudents" FROM internships WHERE id::text = ${String(internshipId)} LIMIT 1`;
         if (!internships || internships.length === 0) {
             return NextResponse.json({ message: 'Internship not found' }, { status: 404 });
         }
@@ -51,6 +52,13 @@ export async function POST(
                     : ['approved', 'completion_requested', 'completed'].includes(st) ? 'You are already enrolled in this internship.'
                         : `You already have a ${st} application for this internship`;
             return NextResponse.json({ message }, { status: 400 });
+        }
+
+        if (!takesApplications(internship.price, await freeInternshipsOpen())) {
+            return NextResponse.json({
+                code: 'FREE_PERIOD_OVER',
+                message: 'The free internship period is over. If you still want to take this internship, please contact our admin.',
+            }, { status: 403 });
         }
 
         const body = await request.json().catch(() => ({}));

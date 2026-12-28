@@ -17,6 +17,7 @@ const DEFAULTS = {
     maintenanceMode: false,
     allowRegistration: true,
     christmasTheme: true,
+    freeInternshipsOpen: false,
 };
 
 type Settings = typeof DEFAULTS;
@@ -32,6 +33,7 @@ const KEYS: Record<keyof Settings, string> = {
     maintenanceMode: 'maintenance_mode',
     allowRegistration: 'allow_registration',
     christmasTheme: 'christmas_theme',
+    freeInternshipsOpen: 'free_internships_open',
 };
 
 async function readSettings(): Promise<Settings> {

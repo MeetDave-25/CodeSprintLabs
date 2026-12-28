@@ -3,6 +3,7 @@ import sql from '@/lib/db';
 import { PUBLIC_CACHE } from '@/lib/public-cache';
 import { formatInternship } from '@/lib/data-formatters';
 import { enrolledCounts } from '@/lib/enrollment-counts';
+import { freeInternshipsOpen, takesApplications } from '@/lib/enrollment-window';
 import { publicError } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -38,8 +39,11 @@ export async function GET(
             ORDER BY "dayNumber" ASC, created_at ASC
         `;
 
-        const counts = await enrolledCounts([internship.id]);
-        const data = formatInternship({ ...internship, enrolled: counts.get(String(internship.id)) ?? 0 }, tasks || []);
+        const [counts, freeOpen] = await Promise.all([enrolledCounts([internship.id]), freeInternshipsOpen()]);
+        const data = {
+            ...formatInternship({ ...internship, enrolled: counts.get(String(internship.id)) ?? 0 }, tasks || []),
+            takesApplications: takesApplications(internship.price, freeOpen),
+        };
 
         return NextResponse.json({
             status: 'success',

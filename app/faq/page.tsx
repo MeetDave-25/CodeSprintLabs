@@ -18,7 +18,7 @@ const faqs: { category: string; items: FaqItem[] }[] = [
         items: [
             {
                 question: 'How do I enroll in an internship?',
-                answer: 'Create a free account, browse the available internship programs, and click "Apply Now" on the one you want. Your request is reviewed by the team and you receive an offer letter once approved.',
+                answer: 'Create a free account, browse the available internship programs, and and click "Apply Now" on the one you want. If the free period is over, you can contact our admin from the same page. You receive an offer letter once your place is approved.',
             },
             {
                 question: 'How many internships can I do at once?',
@@ -81,7 +81,7 @@ const faqs: { category: string; items: FaqItem[] }[] = [
         items: [
             {
                 question: 'Is it free to create an account?',
-                answer: 'Yes. Creating an account and applying to internships is free. Some courses have a one-time fee.',
+                answer: 'Yes. Creating an account is free. Some internships and courses have a fee.',
             },
             {
                 question: 'How do I reset my password?',

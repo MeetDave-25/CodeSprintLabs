@@ -26,6 +26,7 @@ interface PlatformSettings {
     maintenanceMode: boolean;
     allowRegistration: boolean;
     christmasTheme: boolean;
+    freeInternshipsOpen: boolean;
 }
 
 export default function AdminSettingsPage() {
@@ -47,6 +48,7 @@ export default function AdminSettingsPage() {
         maintenanceMode: false,
         allowRegistration: true,
         christmasTheme: true,
+        freeInternshipsOpen: false,
     });
 
     // Password change state
@@ -135,6 +137,20 @@ export default function AdminSettingsPage() {
         }
     };
 
+    /** Saved at once. Visitors see the change within a minute or so. */
+    const toggleFreeInternships = async () => {
+        const open = !settings.freeInternshipsOpen;
+        setIsSaving(true);
+        try {
+            await adminService.updatePlatformSettings({ freeInternshipsOpen: open });
+            setSettings((s) => ({ ...s, freeInternshipsOpen: open }));
+        } catch (error: any) {
+            alert(error.response?.data?.message || 'Failed to change this setting');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError('');
@@ -181,6 +197,30 @@ export default function AdminSettingsPage() {
                 <h1 className="text-2xl sm:text-4xl font-bold mb-2">Settings</h1>
                 <p className="text-gray-400">Configure platform settings and preferences</p>
             </div>
+
+            <Card>
+                <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <div className="font-semibold">Free internships</div>
+                        <p className="text-sm text-gray-400">
+                            {settings.freeInternshipsOpen
+                                ? 'Open: anyone can apply for the free internships.'
+                                : 'Closed: when people click enroll, they see "The free internship period is over" and can contact you. Internships with a price still take applications.'}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings.freeInternshipsOpen}
+                        aria-label="Free internships"
+                        disabled={isSaving}
+                        onClick={toggleFreeInternships}
+                        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${settings.freeInternshipsOpen ? 'bg-green-600' : 'bg-gray-700'}`}
+                    >
+                        <span className={`inline-block h-6 w-6 rounded-full bg-white transition-transform ${settings.freeInternshipsOpen ? 'translate-x-7' : 'translate-x-1'}`} />
+                    </button>
+                </div>
+            </Card>
 
             <Card>
                 <div className="flex items-center justify-between gap-4">

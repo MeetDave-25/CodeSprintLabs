@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -23,6 +23,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
+import FreePeriodOver from '@/components/internships/FreePeriodOver';
 import ApplicantFields from '@/components/internships/ApplicantFields';
 import { EMPTY_APPLICANT, validateApplicant, type ApplicantProfile } from '@/lib/applicant-profile';
 
@@ -42,6 +43,8 @@ interface Internship {
     whatYouWillLearn: string[];
     syllabus: any[];
     price?: number;
+    /** False once the free period is over (internships with a price always take applications). */
+    takesApplications?: boolean;
 }
 
 
@@ -61,6 +64,7 @@ export default function InternshipDetailPage() {
     // Latest application for this internship was rejected: the student may apply again.
     const [previousRejection, setPreviousRejection] = useState<{ at?: string; note?: string } | null>(null);
     const [showRequestModal, setShowRequestModal] = useState(false);
+    const closeRequestModal = useCallback(() => setShowRequestModal(false), []);
     const [enrollMessage, setEnrollMessage] = useState('');
     const [applicant, setApplicant] = useState<ApplicantProfile>(EMPTY_APPLICANT);
     const [applicantErrors, setApplicantErrors] = useState<Partial<Record<keyof ApplicantProfile, string>>>({});
@@ -286,6 +290,9 @@ export default function InternshipDetailPage() {
                 router.push('/auth/login');
             } else if (error.response?.status === 422 && error.response.data?.errors) {
                 setApplicantErrors(error.response.data.errors);
+            } else if (error.response?.data?.code === 'FREE_PERIOD_OVER') {
+                // It closed while this page was open: the window now shows the message instead of the form.
+                setInternship((cur) => cur && { ...cur, takesApplications: false });
             } else if (error.response?.data?.message) {
                 const message = error.response.data.message;
                 alert(message);
@@ -476,9 +483,11 @@ export default function InternshipDetailPage() {
                                 ) : (
                                     <div>
                                         <div className="text-center mb-6">
-                                            <div className="text-3xl font-bold gradient-text mb-2">
-                                                {internship.price ? `₹${internship.price}` : 'FREE'}
-                                            </div>
+                                            {(internship.price || internship.takesApplications !== false) && (
+                                                <div className="text-3xl font-bold gradient-text mb-2">
+                                                    {internship.price ? `₹${internship.price}` : 'FREE'}
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="mb-5 flex items-center justify-center gap-3 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
                                             <Users size={18} className="text-brand-400" />
@@ -515,7 +524,9 @@ export default function InternshipDetailPage() {
                                             {previousRejection || previouslyWithdrawn ? 'Apply Again' : 'Request Enrollment'}
                                         </Button>
                                         <p className="text-xs text-gray-500 text-center mt-2">
-                                            Your request will be reviewed by an admin
+                                            {internship.price
+                                                ? 'Our admin will contact you about the payment before your place is confirmed'
+                                                : 'Your request will be reviewed by an admin'}
                                         </p>
                                     </div>
                                 )}
@@ -552,8 +563,19 @@ export default function InternshipDetailPage() {
                 </div>
             </div>
 
+            {/* The free period is over: say so, and offer ways to reach the admin */}
+            {showRequestModal && internship.takesApplications === false && (
+                <FreePeriodOver
+                    internshipId={internshipId}
+                    title={internship.title}
+                    signedIn={isAuthenticated}
+                    phone={applicant.phone}
+                    onClose={closeRequestModal}
+                />
+            )}
+
             {/* Enrollment Request Modal */}
-            {showRequestModal && (
+            {showRequestModal && internship.takesApplications !== false && (
                 <div className="fixed inset-0 bg-black/50 flex justify-center z-50 p-4 overflow-y-auto overscroll-contain" data-lenis-prevent>
                     <div className="bg-[#0f0f13] border border-white/10 rounded-xl p-6 w-full max-w-lg mx-auto my-auto">
                         <h2 className="text-2xl font-bold mb-2">Request Enrollment</h2>

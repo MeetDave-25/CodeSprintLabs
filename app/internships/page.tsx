@@ -196,7 +196,7 @@ function InternshipsPageContent() {
                                                 </Button>
                                             </Link>
                                         ) : (
-                                            <Link href={`/auth/login?redirect=/internships/${internship.id}`} className="w-full">
+                                            <Link href={`/auth/login?returnUrl=/internships/${internship.id}`} className="w-full">
                                                 <Button variant="outline" className="w-full group">
                                                     Login to Enroll
                                                     <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={16} />

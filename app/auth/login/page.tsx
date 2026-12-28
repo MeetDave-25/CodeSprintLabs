@@ -20,7 +20,8 @@ function getReturnUrl(role: UserRole): string | null {
     if (typeof window === 'undefined') return null;
     const url = new URLSearchParams(window.location.search).get('returnUrl');
     if (!url || !url.startsWith('/') || url.startsWith('//')) return null;
-    return url.startsWith(role === 'admin' ? '/admin' : '/student') ? url : null;
+    const areas = role === 'admin' ? ['/admin'] : ['/student', '/internships/'];
+    return areas.some((a) => url.startsWith(a)) ? url : null;
 }
 
 export default function LoginPage() {
