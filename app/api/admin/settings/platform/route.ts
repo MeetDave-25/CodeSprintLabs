@@ -16,7 +16,7 @@ const DEFAULTS = {
     enableEmailAlerts: true,
     maintenanceMode: false,
     allowRegistration: true,
-    christmasTheme: true,
+    newYearTheme: true,
     freeInternshipsOpen: false,
 };
 
@@ -32,7 +32,7 @@ const KEYS: Record<keyof Settings, string> = {
     enableEmailAlerts: 'enable_email_alerts',
     maintenanceMode: 'maintenance_mode',
     allowRegistration: 'allow_registration',
-    christmasTheme: 'christmas_theme',
+    newYearTheme: 'new_year_theme',
     freeInternshipsOpen: 'free_internships_open',
 };
 

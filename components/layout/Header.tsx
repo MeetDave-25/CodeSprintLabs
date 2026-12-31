@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import NotificationDropdown from '@/components/ui/NotificationDropdown';
-import { LogoCap } from '@/components/christmas/Christmas';
+import { BrandYear } from '@/components/newyear/NewYear';
 import { cn, getInitials } from '@/lib/utils';
 
 const navLinks = [
@@ -22,7 +22,7 @@ const navLinks = [
 ];
 
 /** Simple brand mark + wordmark. */
-export function Brand({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+export function Brand({ tone = 'light', inHeader }: { tone?: 'light' | 'dark'; inHeader?: boolean }) {
     return (
         <Link href="/" className="flex items-center gap-2.5" aria-label="CodeSprint Labs home">
             <span className={cn('relative flex h-8 w-8 items-center justify-center rounded-[9px]', tone === 'light' ? 'bg-ink-950 text-brand-400' : 'bg-brand-400 text-ink-950')}>
@@ -30,11 +30,11 @@ export function Brand({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
                     <path d="M9 7l-5 5 5 5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M13 8h7M13 12h5M13 16h3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
-                <LogoCap />
             </span>
             <span className={cn('text-[16px] font-bold tracking-[-0.01em]', tone === 'light' ? 'text-ink-950' : 'text-white')}>
                 CodeSprint Labs
             </span>
+            <BrandYear tone={tone} inHeader={inHeader} />
         </Link>
     );
 }
@@ -91,7 +91,7 @@ const Header: React.FC<HeaderProps> = ({ variant = 'dark' }) => {
                 )}
             >
                 <nav className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-5" aria-label="Primary">
-                    <Brand tone={light ? 'light' : 'dark'} />
+                    <Brand tone={light ? 'light' : 'dark'} inHeader />
 
                     <div className="hidden items-center gap-8 lg:flex">
                         {navLinks.map((link) => (

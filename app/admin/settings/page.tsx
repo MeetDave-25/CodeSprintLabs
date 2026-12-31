@@ -6,7 +6,7 @@ import { Settings as SettingsIcon, Save, Bell, Mail, Lock, Globe, Palette, Datab
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { announceChristmas } from '@/components/christmas/Christmas';
+import { announceNewYear } from '@/components/newyear/NewYear';
 import { adminService } from '@/lib/services';
 
 interface AdminProfile {
@@ -25,7 +25,7 @@ interface PlatformSettings {
     enableEmailAlerts: boolean;
     maintenanceMode: boolean;
     allowRegistration: boolean;
-    christmasTheme: boolean;
+    newYearTheme: boolean;
     freeInternshipsOpen: boolean;
 }
 
@@ -47,7 +47,7 @@ export default function AdminSettingsPage() {
         enableEmailAlerts: true,
         maintenanceMode: false,
         allowRegistration: true,
-        christmasTheme: true,
+        newYearTheme: true,
         freeInternshipsOpen: false,
     });
 
@@ -123,15 +123,15 @@ export default function AdminSettingsPage() {
     };
 
     /** Saved at once: no need to press Save. */
-    const toggleChristmas = async () => {
-        const on = !settings.christmasTheme;
+    const toggleNewYear = async () => {
+        const on = !settings.newYearTheme;
         setIsSaving(true);
         try {
-            await adminService.updatePlatformSettings({ christmasTheme: on });
-            setSettings((s) => ({ ...s, christmasTheme: on }));
-            announceChristmas(on);
+            await adminService.updatePlatformSettings({ newYearTheme: on });
+            setSettings((s) => ({ ...s, newYearTheme: on }));
+            announceNewYear(on);
         } catch (error: any) {
-            alert(error.response?.data?.message || 'Failed to change the Christmas theme');
+            alert(error.response?.data?.message || 'Failed to change the New Year theme');
         } finally {
             setIsSaving(false);
         }
@@ -225,19 +225,19 @@ export default function AdminSettingsPage() {
             <Card>
                 <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                        <div className="font-semibold">🎄 Christmas theme</div>
-                        <p className="text-sm text-gray-400">Santa's sleigh, caps and snow for everyone. {settings.christmasTheme ? 'It is on now.' : 'It is off now.'}</p>
+                        <div className="font-semibold">New Year theme</div>
+                        <p className="text-sm text-gray-400">A small 2027 beside the name and a line on the home page. It ends by itself on 15 January. {settings.newYearTheme ? 'It is on now.' : 'It is off now.'}</p>
                     </div>
                     <button
                         type="button"
                         role="switch"
-                        aria-checked={settings.christmasTheme}
-                        aria-label="Christmas theme"
+                        aria-checked={settings.newYearTheme}
+                        aria-label="New Year theme"
                         disabled={isSaving}
-                        onClick={toggleChristmas}
-                        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${settings.christmasTheme ? 'bg-green-600' : 'bg-gray-700'}`}
+                        onClick={toggleNewYear}
+                        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${settings.newYearTheme ? 'bg-green-600' : 'bg-gray-700'}`}
                     >
-                        <span className={`inline-block h-6 w-6 rounded-full bg-white transition-transform ${settings.christmasTheme ? 'translate-x-7' : 'translate-x-1'}`} />
+                        <span className={`inline-block h-6 w-6 rounded-full bg-white transition-transform ${settings.newYearTheme ? 'translate-x-7' : 'translate-x-1'}`} />
                     </button>
                 </div>
             </Card>

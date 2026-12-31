@@ -5,7 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import SmoothScroll from "@/components/SmoothScroll";
-import { ChristmasProvider } from '@/components/christmas/Christmas';
+import { NewYearProvider } from '@/components/newyear/NewYear';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
 
 const inter = localFont({
@@ -121,7 +121,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 </noscript>
                 <SmoothScroll />
                 <AuthProvider>
-                    <ChristmasProvider>{children}</ChristmasProvider>
+                    <NewYearProvider>{children}</NewYearProvider>
                 </AuthProvider>
                 <InstallPrompt />
             </body>
