@@ -70,12 +70,61 @@ export function BrandYear({ tone, inHeader }: { tone: 'light' | 'dark'; inHeader
     );
 }
 
-/** One line above the home page headline. */
-export function NewYearLine() {
-    if (!useNewYear()) return null;
+/** Seconds left until 2027 on the visitor's own clock, 0 once it is here. */
+function useSecondsLeft(on: boolean) {
+    const [left, setLeft] = useState<number | null>(null);
+    useEffect(() => {
+        if (!on) return;
+        const midnight = new Date(2027, 0, 1).getTime();
+        let timer: ReturnType<typeof setTimeout>;
+        const tick = () => {
+            const ms = Math.max(0, midnight - Date.now());
+            setLeft(Math.ceil(ms / 1000));
+            // Wake up just as the next second starts; stop at midnight.
+            if (ms > 0) timer = setTimeout(tick, (ms % 1000) + 5);
+        };
+        tick();
+        return () => clearTimeout(timer);
+    }, [on]);
+    return left;
+}
+
+/** Large 2027 beside the mascot. It fills with colour through 31 December and is full at midnight. */
+export function NewYearBackdrop() {
+    const on = useNewYear();
+    const left = useSecondsLeft(on);
+    if (!on || left === null) return null;
+    const filled = Math.round(Math.max(0, 1 - left / 86400) * 1000) / 10;
     return (
-        // Out of the flow, so nothing moves when it appears.
-        <p className="new-year-line absolute bottom-full left-0 mb-4 flex h-6 items-center gap-3 whitespace-nowrap text-[15px] text-ink-950">
+        <div aria-hidden className="new-year-line pointer-events-none absolute inset-0 select-none">
+            <span className="new-year-numerals font-serif italic" style={{ '--filled': `${filled}%` } as React.CSSProperties}>2027</span>
+        </div>
+    );
+}
+
+/** One line above the home page headline: a countdown, then the greeting from midnight. */
+export function NewYearLine() {
+    const on = useNewYear();
+    const left = useSecondsLeft(on);
+    if (!on || left === null) return null;
+    // Out of the flow, so nothing moves when it appears.
+    const line = 'new-year-line absolute bottom-full left-0 mb-4 flex h-6 items-center gap-3 whitespace-nowrap text-[15px] text-ink-950';
+    if (left > 0) {
+        const parts: [number, string][] = [[Math.floor(left / 3600), 'h'], [Math.floor(left / 60) % 60, 'm'], [left % 60, 's']];
+        return (
+            <p key="countdown" role="timer" className={line}>
+                <span className="font-serif text-[24px] italic">2027</span> in
+                <span className="h-px w-6 bg-ink-950/30" aria-hidden />
+                <span className="flex gap-2.5 font-mono text-[17px] tabular-nums">
+                    {parts.map(([n, unit]) => (
+                        <span key={unit}>{String(n).padStart(2, '0')}<span className="ml-0.5 text-[12px] text-cream-muted">{unit}</span></span>
+                    ))}
+                </span>
+            </p>
+        );
+    }
+    return (
+        <p key="greeting" className={line}>
             Happy New Year
             <span className="h-px w-10 bg-ink-950/30" aria-hidden />
             <Year className="font-serif text-[24px] italic" />

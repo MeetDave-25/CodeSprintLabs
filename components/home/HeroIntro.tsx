@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import Mascot from '@/components/home/Mascot';
-import { NewYearLine } from '@/components/newyear/NewYear';
+import { NewYearBackdrop, NewYearLine } from '@/components/newyear/NewYear';
 import { FloatApproved, FloatStreak } from '@/components/home/AppMock';
 
 /*
@@ -18,6 +18,8 @@ export default function HeroIntro({ activeInternships }: { activeInternships?: n
             {/* backdrop */}
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(10,10,10,0.09)_1px,transparent_1px)] [background-size:22px_22px]" />
             <div className="pointer-events-none absolute left-1/2 top-[58%] h-[70vh] w-[70vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(198,255,46,0.55),transparent)]" />
+
+            <NewYearBackdrop />
 
             {/* creature mascot — right side */}
             <div className="pointer-events-none absolute bottom-0 right-[-4%] z-20 aspect-[878/1067] h-[30%] sm:h-[44%] lg:right-[8%] lg:h-[70%]">

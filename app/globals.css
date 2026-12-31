@@ -489,3 +489,27 @@ body {
   from { opacity: 0; }
 }
 .new-year-line { animation: new-year-in 0.5s ease-out; }
+.new-year-numerals {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  font-size: 16vw;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  /* Room for the slanted 7, which leans out of its box. */
+  padding: 0 0.2em 0 0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(10, 10, 10, 0.2);
+  background: linear-gradient(to top, rgba(198, 255, 46, 0.7) calc(16% + var(--filled) * 0.74), transparent 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@media (min-width: 1024px) {
+  .new-year-numerals {
+    left: auto;
+    right: max(0px, calc(50% - 600px));
+    bottom: auto;
+    top: 2vh;
+    font-size: min(17vw, 28vh, 248px);
+  }
+}

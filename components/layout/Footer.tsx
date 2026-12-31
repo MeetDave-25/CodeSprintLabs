@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { FACILITY } from '@/components/home/facility';
 import { Brand } from '@/components/layout/Header';
+import ThisYear from '@/components/ui/ThisYear';
 import { cn } from '@/lib/utils';
 import { InstallAppLink } from '@/components/pwa/InstallPrompt';
 
@@ -57,7 +58,6 @@ const columns = [
  */
 const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) => {
     const light = variant === 'light';
-    const year = new Date().getFullYear();
 
     return (
         <footer className={cn(light && 'bg-cream px-3 pb-3 md:px-4 md:pb-4')}>
@@ -94,7 +94,7 @@ const Footer: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'dark' }) 
                 )}
 
                 <div className="mx-auto flex max-w-[1200px] flex-col gap-3 border-t border-white/10 px-5 py-6 text-xs text-white/45 md:flex-row md:items-center md:justify-between md:px-8">
-                    <span>Copyright © {year} CodeSprint Labs. All rights reserved.</span>
+                    <span>Copyright © <ThisYear /> CodeSprint Labs. All rights reserved.</span>
                     <span>
                         Made with <span role="img" aria-label="love">❤️</span> by{' '}
                         <a href="https://www.meetdave.tech" target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-brand-300 hover:text-brand-200 hover:underline">

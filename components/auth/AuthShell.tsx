@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Award, CheckCircle2, Flame, ShieldCheck } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
+import ThisYear from '@/components/ui/ThisYear';
 
 interface AuthShellProps {
     title: string;
@@ -45,7 +46,7 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
                     </motion.div>
                 </div>
 
-                <p className="text-center text-xs text-gray-600">© {new Date().getFullYear()} CodeSprint Labs</p>
+                <p className="text-center text-xs text-gray-600">© <ThisYear /> CodeSprint Labs</p>
             </div>
 
             {/* Brand panel */}
